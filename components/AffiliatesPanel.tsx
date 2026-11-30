@@ -44,12 +44,12 @@ export default function AffiliatesPanel() {
 		<div className='rounded-2xl border border-black/5 bg-white p-6 shadow-sm'>
 			<div className='mb-6 flex flex-wrap items-start justify-between gap-4'>
 				<div>
-					<h2 className='text-xl font-semibold text-[#1f1f1f]'>Affiliate Payouts</h2>
-					<p className='mt-1 text-sm text-[#6a6a6a]'>Conversions include placed orders</p>
+					<h1 className='text-xl font-semibold text-[#1f1f1f]'>Affiliate Payouts</h1>
+					<p className='mt-1 text-sm text-[#595959]'>Conversions include placed orders</p>
 				</div>
 				<label className='flex items-center gap-2 rounded-lg border border-black/10 bg-white px-3 py-2'>
 					<CalendarDays
-						className='h-4 w-4 text-[#6a6a6a]'
+						className='h-4 w-4 text-[#595959]'
 						aria-hidden='true'
 					/>
 					<span className='sr-only'>Payout month</span>
@@ -64,25 +64,25 @@ export default function AffiliatesPanel() {
 
 			{error && <div className='mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800'>{error}</div>}
 			{loading ? (
-				<div className='py-10 text-sm text-[#6a6a6a]'>Calculating affiliate payouts…</div>
+				<div className='py-10 text-sm text-[#595959]'>Calculating affiliate payouts…</div>
 			) : report ? (
 				<>
 					<div className='mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4'>
 						<div className='rounded-xl bg-[#f4f4f7] p-4'>
-							<div className='flex items-center gap-2 text-sm text-[#6a6a6a]'>
+							<div className='flex items-center gap-2 text-sm text-[#595959]'>
 								<Users className='h-4 w-4' /> Affiliates
 							</div>
 							<p className='mt-2 text-2xl font-semibold text-[#1f1f1f]'>{report.affiliates.length}</p>
 						</div>
 						<div className='rounded-xl bg-[#f4f4f7] p-4'>
-							<div className='flex items-center gap-2 text-sm text-[#6a6a6a]'>
+							<div className='flex items-center gap-2 text-sm text-[#595959]'>
 								<ReceiptText className='h-4 w-4' /> Conversions
 							</div>
 							<p className='mt-2 text-2xl font-semibold text-[#1f1f1f]'>{report.usageCount}</p>
-							<p className='mt-1 text-xs text-[#7a7a7a]'>{report.paidUsageCount} paid</p>
+							<p className='mt-1 text-xs text-[#595959]'>{report.paidUsageCount} paid</p>
 						</div>
 						<div className='rounded-xl bg-[#f4f4f7] p-4'>
-							<div className='flex items-center gap-2 text-sm text-[#6a6a6a]'>
+							<div className='flex items-center gap-2 text-sm text-[#595959]'>
 								<BadgeDollarSign className='h-4 w-4' /> Affiliate revenue
 							</div>
 							<p className='mt-2 text-2xl font-semibold text-[#1f1f1f]'>{money.format(report.commissionableRevenue)}</p>
@@ -92,14 +92,14 @@ export default function AffiliatesPanel() {
 								<BadgeDollarSign className='h-4 w-4' /> Total owed
 							</div>
 							<p className='mt-2 text-2xl font-semibold text-deep-tidal-teal'>{money.format(report.totalCommission)}</p>
-							{report.pendingCommission > 0 && <p className='mt-1 text-xs text-[#6a6a6a]'>{money.format(report.pendingCommission)} pending payment</p>}
+							{report.pendingCommission > 0 && <p className='mt-1 text-xs text-[#595959]'>{money.format(report.pendingCommission)} pending payment</p>}
 						</div>
 					</div>
 
 					{report.affiliates.length === 0 ? (
 						<div className='rounded-xl border border-dashed border-black/10 px-4 py-12 text-center'>
 							<p className='font-medium text-[#2f2f2f]'>No affiliate conversions for this month</p>
-							<p className='mt-1 text-sm text-[#6a6a6a]'>Assign an affiliate name and commission percentage to a promo code, then paid orders using that code will appear here.</p>
+							<p className='mt-1 text-sm text-[#595959]'>Assign an affiliate name and commission percentage to a promo code, then paid orders using that code will appear here.</p>
 						</div>
 					) : (
 						<div className='space-y-3'>
@@ -110,30 +110,30 @@ export default function AffiliatesPanel() {
 									<summary className='grid cursor-pointer list-none gap-3 px-4 py-4 sm:grid-cols-[minmax(180px,1.4fr)_repeat(3,minmax(100px,0.7fr))_24px] sm:items-center [&::-webkit-details-marker]:hidden'>
 										<div>
 											<p className='font-semibold text-[#1f1f1f]'>{affiliate.affiliateName}</p>
-											<p className='text-sm font-mono text-[#6a6a6a]'>
+											<p className='text-sm font-mono text-[#595959]'>
 												{affiliate.code} · {affiliate.commissionPercentage}%
 											</p>
 										</div>
 										<div>
-											<p className='text-xs uppercase tracking-wide text-[#8d8d8d]'>Conversions</p>
+											<p className='text-xs uppercase tracking-wide text-[#595959]'>Conversions</p>
 											<p className='font-semibold'>
-												{affiliate.usageCount} <span className='text-xs font-normal text-[#7a7a7a]'>({affiliate.paidUsageCount} paid)</span>
+												{affiliate.usageCount} <span className='text-xs font-normal text-[#595959]'>({affiliate.paidUsageCount} paid)</span>
 											</p>
 										</div>
 										<div>
-											<p className='text-xs uppercase tracking-wide text-[#8d8d8d]'>Revenue</p>
+											<p className='text-xs uppercase tracking-wide text-[#595959]'>Revenue</p>
 											<p className='font-semibold'>{money.format(affiliate.commissionableRevenue)}</p>
 										</div>
 										<div>
-											<p className='text-xs uppercase tracking-wide text-[#8d8d8d]'>Owed</p>
+											<p className='text-xs uppercase tracking-wide text-[#595959]'>Owed</p>
 											<p className='font-semibold text-deep-tidal-teal'>{money.format(affiliate.totalCommission)}</p>
-											{affiliate.pendingCommission > 0 && <p className='text-xs text-[#7a7a7a]'>{money.format(affiliate.pendingCommission)} pending</p>}
+											{affiliate.pendingCommission > 0 && <p className='text-xs text-[#595959]'>{money.format(affiliate.pendingCommission)} pending</p>}
 										</div>
-										<ChevronDown className='hidden h-5 w-5 text-[#6a6a6a] transition-transform group-open:rotate-180 sm:block' />
+										<ChevronDown className='hidden h-5 w-5 text-[#595959] transition-transform group-open:rotate-180 sm:block' />
 									</summary>
 									<div className='overflow-x-auto border-t border-black/5 bg-white'>
 										<table className='min-w-full text-left text-sm'>
-											<thead className='bg-[#f4f4f7] text-xs uppercase tracking-wide text-[#7a7a7a]'>
+											<thead className='bg-[#f4f4f7] text-xs uppercase tracking-wide text-[#595959]'>
 												<tr>
 													<th className='px-4 py-3'>Order</th>
 													<th className='px-4 py-3'>Date</th>
@@ -161,7 +161,7 @@ export default function AffiliatesPanel() {
 														<td className='px-4 py-3 text-right'>{money.format(order.orderTotal)}</td>
 														<td className='px-4 py-3 text-right'>{money.format(order.commissionableAmount)}</td>
 														<td
-															className={`px-4 py-3 text-right font-semibold ${order.paymentStatus === 'paid' ? 'text-deep-tidal-teal' : 'text-[#7a7a7a]'}`}>
+															className={`px-4 py-3 text-right font-semibold ${order.paymentStatus === 'paid' ? 'text-deep-tidal-teal' : 'text-[#595959]'}`}>
 															{money.format(order.commissionAmount)}
 															{order.paymentStatus !== 'paid' && <span className='ml-1 text-xs font-normal'>(pending)</span>}
 														</td>

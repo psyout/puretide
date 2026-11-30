@@ -172,6 +172,7 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 
 				<div
 					id='product-collection'
+						aria-busy={showSkeleton}
 					className='relative scroll-mt-28'>
 					{showSkeleton && (
 						<div className='grid grid-cols-1 items-start gap-3 min-[400px]:grid-cols-2 min-[400px]:gap-5 min-[680px]:grid-cols-3 lg:items-stretch lg:gap-6 xl:grid-cols-4'>
@@ -193,7 +194,8 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 					{visibleProducts.length > 0 ? (
 						<div
 							className={`grid grid-cols-1 items-start gap-3 transition-opacity duration-300 min-[400px]:grid-cols-2 min-[400px]:gap-5 min-[680px]:grid-cols-3 lg:items-stretch lg:gap-6 xl:grid-cols-4 ${showSkeleton ? 'pointer-events-none absolute inset-0 opacity-0' : 'opacity-100'}`}
-							aria-hidden={showSkeleton}>
+								aria-hidden={showSkeleton}
+								inert={showSkeleton}>
 							{visibleProducts.map((product) => (
 								<div
 									key={product.id}

@@ -107,14 +107,14 @@ export default function AbandonedCartsPanel() {
 		}
 	};
 
-	if (loading || !settings) return <div className='rounded-2xl border border-black/5 bg-white p-6 shadow-sm text-[#6a6a6a]'>Loading abandoned carts…</div>;
+	if (loading || !settings) return <div className='rounded-2xl border border-black/5 bg-white p-6 shadow-sm text-[#595959]'>Loading abandoned carts…</div>;
 
 	return (
 		<div className='rounded-2xl border border-black/5 bg-white p-6 shadow-sm'>
 			<div className='flex flex-wrap items-start justify-between gap-4 mb-5'>
 				<div>
-					<h2 className='text-xl font-semibold text-[#1f1f1f]'>Abandoned Carts</h2>
-					<p className='text-sm text-[#7a7a7a] mt-1'>One consent-based reminder per cart</p>
+					<h1 className='text-xl font-semibold text-[#1f1f1f]'>Abandoned Carts</h1>
+					<p className='text-sm text-[#595959] mt-1'>One consent-based reminder per cart</p>
 				</div>
 				<button
 					onClick={() => void load()}
@@ -129,7 +129,7 @@ export default function AbandonedCartsPanel() {
 			)}
 			{readiness && (
 				<div className='rounded-xl border border-black/10 p-4 mb-4'>
-					<h3 className='font-semibold mb-2'>Readiness</h3>
+					<h2 className='font-semibold mb-2'>Readiness</h2>
 					<div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-sm'>
 						{Object.entries({
 							Deployment: readiness.deploymentEnabled,
@@ -147,15 +147,15 @@ export default function AbandonedCartsPanel() {
 					</div>
 				</div>
 			)}
-			{error && <div className='rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 mb-4'>{error}</div>}
-			{message && <div className='rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 mb-4'>{message}</div>}
+			{error && <div role='alert' className='rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 mb-4'>{error}</div>}
+			{message && <div role='status' aria-live='polite' className='rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 mb-4'>{message}</div>}
 
 			<div className='grid grid-cols-2 md:grid-cols-6 gap-3 mb-6'>
 				{(['waiting', 'sending', 'sent', 'recovered', 'suppressed', 'failed'] as CartStatus[]).map((status) => (
 					<div
 						key={status}
 						className='rounded-xl bg-[#f4f4f7] p-3'>
-						<p className='text-xs uppercase text-[#7a7a7a]'>{status}</p>
+						<p className='text-xs uppercase text-[#595959]'>{status}</p>
 						<p className='text-2xl font-semibold'>{counts[status]}</p>
 					</div>
 				))}
@@ -205,14 +205,15 @@ export default function AbandonedCartsPanel() {
 			</div>
 
 			<div className='rounded-xl border border-black/10 p-4 mb-6'>
-				<h3 className='font-semibold mb-2'>Test delivery</h3>
-				<p className='text-sm text-[#7a7a7a] mb-3'>Uses the most recent captured test cart and never changes its send status.</p>
+				<h2 className='font-semibold mb-2'>Test delivery</h2>
+				<p className='text-sm text-[#595959] mb-3'>Uses the most recent captured test cart and never changes its send status.</p>
 				<div className='flex flex-col sm:flex-row gap-2'>
 					<input
 						type='email'
 						value={testEmail}
 						onChange={(event) => setTestEmail(event.target.value)}
 						placeholder='Your test email'
+						aria-label='Test delivery email address'
 						className='flex-1 rounded-lg border border-black/10 px-3 py-2'
 					/>
 					<button
@@ -225,12 +226,12 @@ export default function AbandonedCartsPanel() {
 			</div>
 
 			{carts.length === 0 ? (
-				<p className='py-8 text-[#6a6a6a]'>No opted-in carts have been captured.</p>
+				<p className='py-8 text-[#595959]'>No opted-in carts have been captured.</p>
 			) : (
 				<div className='overflow-x-auto'>
 					<table className='w-full min-w-[900px]'>
 						<thead>
-							<tr className='text-left text-xs uppercase tracking-wide text-[#9b9b9b]'>
+							<tr className='text-left text-xs uppercase tracking-wide text-[#595959]'>
 								<th className='pb-3 pr-5'>Customer</th>
 								<th className='pb-3 pr-5'>Items</th>
 								<th className='pb-3 pr-5'>Status</th>
@@ -246,7 +247,7 @@ export default function AbandonedCartsPanel() {
 									className='border-t border-black/5'>
 									<td className='py-4 pr-5'>
 										<div className='font-medium'>{cart.firstName || 'Customer'}</div>
-										<div className='text-[#6a6a6a]'>{cart.email}</div>
+										<div className='text-[#595959]'>{cart.email}</div>
 									</td>
 									<td className='py-4 pr-5'>{cart.items.reduce((sum, item) => sum + item.quantity, 0)}</td>
 									<td className='py-4 pr-5'>
@@ -261,6 +262,7 @@ export default function AbandonedCartsPanel() {
 												<button
 													onClick={() => void action('retry', cart.id)}
 													disabled={actionId !== null}
+									aria-label={`Retry reminder for ${cart.email}`}
 													className='rounded-lg bg-[#111] px-3 py-1.5 text-xs font-semibold text-white'>
 													Retry
 												</button>
@@ -269,6 +271,7 @@ export default function AbandonedCartsPanel() {
 												<button
 													onClick={() => void action('suppress', cart.id)}
 													disabled={actionId !== null}
+									aria-label={`Suppress reminders for ${cart.email}`}
 													className='rounded-lg border border-black/10 px-3 py-1.5 text-xs font-semibold'>
 													Suppress
 												</button>

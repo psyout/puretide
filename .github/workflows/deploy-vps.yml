@@ -204,6 +204,12 @@ jobs:
             test -f .env
             test -d data
 
+            # Preserve the pre-migration SQLite file before the native driver
+            # first opens it. A rollback can read this standard SQLite file.
+            if [ -f data/orders.sqlite ] && [ ! -f data/orders.before-native-sqlite.sqlite ]; then
+              cp -p data/orders.sqlite data/orders.before-native-sqlite.sqlite
+            fi
+
             echo 'Updating manual e-transfer environment flags...'
             cp .env \".env.backup.\$(date +%Y%m%d_%H%M%S)\"
             if grep -q '^ETRANSFER_PROVIDER=' .env; then

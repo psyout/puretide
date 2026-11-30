@@ -19,6 +19,8 @@ type CachedEntry<T> = {
 
 const productCache = new Map<string, CachedEntry<any>>();
 const promoCache = new Map<string, CachedEntry<any>>();
+let promoInFlight: Promise<Awaited<ReturnType<typeof readSheetPromoCodes>>> | null = null;
+let promoGeneration = 0;
 const clientCache = new Map<string, CachedEntry<any>>();
 const friendsFamilyCache = new Map<string, CachedEntry<any>>();
 const promotionCampaignCache = new Map<string, CachedEntry<any>>();
@@ -30,7 +32,6 @@ function isExpired(entry: CachedEntry<any>): boolean {
 function getFromCache<T>(cache: Map<string, CachedEntry<T>>, key: string): T | null {
 	const entry = cache.get(key);
 	if (!entry || isExpired(entry)) {
-		cache.delete(key);
 		return null;
 	}
 	return entry.data;
@@ -82,26 +83,35 @@ export async function getCachedSheetPromoCodes() {
 	const cacheKey = 'promos';
 	const cached = getFromCache(promoCache, cacheKey);
 	if (cached) return cached;
+	if (promoInFlight) return promoInFlight;
 
-	try {
-		const promos = await readSheetPromoCodes();
-		setCache(promoCache, cacheKey, promos, PROMO_CODE_CACHE_TTL_MS);
-		return promos;
-	} catch (error) {
-		// If cache has stale data, return it as fallback
-		const staleEntry = promoCache.get(cacheKey);
-		if (staleEntry) {
-			console.warn('Using stale promo cache due to fetch error:', error);
-			return staleEntry.data;
+	const generation = promoGeneration;
+	const request = (async () => {
+		try {
+			const promos = await readSheetPromoCodes();
+			if (generation === promoGeneration) setCache(promoCache, cacheKey, promos, PROMO_CODE_CACHE_TTL_MS);
+			return promos;
+		} catch (error) {
+			const staleEntry = promoCache.get(cacheKey);
+			if (staleEntry) {
+				console.warn('Using stale promo cache due to fetch error:', error);
+				return staleEntry.data;
+			}
+			throw error;
 		}
-		throw error;
+	})();
+	promoInFlight = request;
+	try {
+		return await request;
+	} finally {
+		if (promoInFlight === request) promoInFlight = null;
 	}
 }
 
 export async function getCachedAutomaticSitewidePromo() {
-	// This value controls prices across the entire checkout flow. Read the sheet
-	// directly once in the root layout instead of relying on per-worker caches.
-	return getAutomaticSitewidePromo(await readSheetPromoCodes());
+	// Checkout endpoints read the sheet again before accepting an order. The
+	// layout only needs a short-lived display value, shared with promo lookups.
+	return getAutomaticSitewidePromo(await getCachedSheetPromoCodes());
 }
 
 // Promotion campaign caching
@@ -201,6 +211,8 @@ export async function refreshSheetCaches() {
 	]);
 
 	setCache(promoCache, 'promos', promos, PROMO_CODE_CACHE_TTL_MS);
+	promoGeneration++;
+	promoInFlight = null;
 	setCache(clientCache, 'clients', clients, PROMO_CACHE_TTL_MS);
 	setCache(friendsFamilyCache, 'friends-family', friendsFamily, PROMO_CACHE_TTL_MS);
 	setCache(promotionCampaignCache, 'promotion-campaigns', promotionCampaigns, PROMO_CACHE_TTL_MS);
@@ -224,6 +236,8 @@ export function invalidateProductCache() {
 
 export function invalidatePromoCache() {
 	promoCache.clear();
+	promoGeneration++;
+	promoInFlight = null;
 }
 
 export function invalidateClientCache() {
@@ -241,6 +255,8 @@ export function invalidatePromotionCampaignCache() {
 export function invalidateAllCaches() {
 	productCache.clear();
 	promoCache.clear();
+	promoGeneration++;
+	promoInFlight = null;
 	clientCache.clear();
 	friendsFamilyCache.clear();
 	promotionCampaignCache.clear();

@@ -129,17 +129,23 @@ export async function createHostedCardPayment(input: HostedPaymentInput): Promis
 		method: 'POST',
 		body: JSON.stringify({ surface: 'gateway_hosted', ...input }),
 	});
-	if (!PAYMENT_ID_PATTERN.test(payment.id) || payment.reference !== input.reference) {
+	cardPaymentCheckoutUrl(payment, input.reference, input.amountMinor);
+	return payment;
+}
+
+/** Check a returned hosted URL before sending it to the browser, including recovery reads. */
+export function cardPaymentCheckoutUrl(payment: CardPayment, reference: string, amountMinor: number): string {
+	if (!PAYMENT_ID_PATTERN.test(payment.id) || payment.reference !== reference) {
 		throw new Error('Card Payments returned a payment for the wrong order');
 	}
-	if (payment.amount?.amount_minor !== input.amountMinor || payment.amount?.currency !== input.currency) {
+	if (payment.amount?.amount_minor !== amountMinor || payment.amount?.currency !== 'CAD') {
 		throw new Error('Card Payments returned an unexpected amount');
 	}
 	const checkoutUrl = payment.checkout_url ? new URL(payment.checkout_url) : null;
 	if (!checkoutUrl || checkoutUrl.origin !== API_BASE_URL || !checkoutUrl.pathname.startsWith('/checkout/') || checkoutUrl.username || checkoutUrl.password) {
 		throw new Error('Card Payments returned an invalid checkout URL');
 	}
-	return payment;
+	return checkoutUrl.toString();
 }
 
 export async function getCardPaymentById(id: string): Promise<CardPayment> {

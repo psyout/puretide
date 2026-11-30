@@ -24,7 +24,7 @@ export default function DashboardLoginForm({ auth0Configured }: DashboardLoginFo
 	const signInUnavailable = !auth0Configured || auth0Unavailable;
 
 	return (
-		<main className='min-h-screen bg-[#edf1ef] text-[#1f1f1f]'>
+		<main id='main-content' tabIndex={-1} className='min-h-screen bg-[#edf1ef] text-[#1f1f1f]'>
 			<div className='grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(440px,0.95fr)]'>
 				<section className='relative hidden overflow-hidden bg-deep-tidal-teal px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-14'>
 					<div className='absolute -left-32 -top-32 h-96 w-96 rounded-full border border-white/10' />
@@ -44,7 +44,7 @@ export default function DashboardLoginForm({ auth0Configured }: DashboardLoginFo
 							<ShieldCheck className='h-4 w-4' aria-hidden='true' />
 							Private team workspace
 						</span>
-						<h1 className='max-w-lg text-4xl font-semibold leading-[1.08] tracking-[-0.035em] xl:text-5xl'>Your store operations, all in one place.</h1>
+						<p className='max-w-lg text-4xl font-semibold leading-[1.08] tracking-[-0.035em] xl:text-5xl'>Your store operations, all in one place.</p>
 						<p className='mt-5 max-w-lg text-base leading-7 text-white/70'>Manage customers, inventory, orders, discounts, and fulfillment from a secure internal workspace.</p>
 					</div>
 
@@ -53,7 +53,7 @@ export default function DashboardLoginForm({ auth0Configured }: DashboardLoginFo
 
 				<section className='flex min-h-screen items-center justify-center px-5 py-10 sm:px-10'>
 					<div className='w-full max-w-md'>
-						<a href='/' className='mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#6a6a6a] transition-colors hover:text-deep-tidal-teal'>
+						<a href='/' className='mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#595959] transition-colors hover:text-deep-tidal-teal'>
 							<ArrowLeft className='h-4 w-4' aria-hidden='true' />
 							Return to store
 						</a>
@@ -63,14 +63,14 @@ export default function DashboardLoginForm({ auth0Configured }: DashboardLoginFo
 								<div className='flex h-11 w-11 items-center justify-center rounded-2xl bg-deep-tidal-teal font-bold text-white'>P</div>
 								<div>
 									<p className='font-semibold text-[#1f1f1f]'>Puretide</p>
-									<p className='text-xs text-[#7a7a7a]'>Operations dashboard</p>
+									<p className='text-xs text-[#595959]'>Operations dashboard</p>
 								</div>
 							</div>
 
 							<div className='flex h-12 w-12 items-center justify-center rounded-2xl bg-eucalyptus-100 text-deep-tidal-teal'>
 								<LockKeyhole className='h-5 w-5' aria-hidden='true' />
 							</div>
-							<h2 className='mt-5 text-3xl font-semibold tracking-[-0.025em] text-[#1f1f1f]'>Welcome back</h2>
+							<h1 className='mt-5 text-3xl font-semibold tracking-[-0.025em] text-[#1f1f1f]'>Welcome back</h1>
 							<p className='mt-2 text-sm leading-6 text-[#6f6f6f]'>Sign in with your approved Puretide Google account to continue to the dashboard.</p>
 
 							{signInUnavailable ? (
@@ -90,7 +90,7 @@ export default function DashboardLoginForm({ auth0Configured }: DashboardLoginFo
 								</a>
 							)}
 
-							<div className='mt-6 flex items-start gap-2.5 rounded-xl bg-[#f7f8f8] px-3.5 py-3 text-xs leading-5 text-[#747474]'>
+							<div className='mt-6 flex items-start gap-2.5 rounded-xl bg-[#f7f8f8] px-3.5 py-3 text-xs leading-5 text-[#555555]'>
 								<ShieldCheck className='mt-0.5 h-4 w-4 shrink-0 text-deep-tidal-teal' aria-hidden='true' />
 								<span>Access is restricted to approved team email addresses. Authentication is securely handled by Auth0.</span>
 							</div>

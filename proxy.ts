@@ -30,14 +30,11 @@ async function verifyDashboardCookie(value: string | undefined): Promise<boolean
 	const secret = process.env.DASHBOARD_SECRET;
 	if (!secret || !value) return false;
 	const [timestamp, signature] = value.split('.');
-	if (!timestamp || !signature) return false;
+	if (!timestamp || !signature || !/^[a-f0-9]{64}$/i.test(signature)) return false;
 	const encoder = new TextEncoder();
-	const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-	const sig = await crypto.subtle.sign('HMAC', key, encoder.encode(`dashboard-${timestamp}`));
-	const expectedHex = Array.from(new Uint8Array(sig))
-		.map((b) => b.toString(16).padStart(2, '0'))
-		.join('');
-	return signature.toLowerCase() === expectedHex.toLowerCase();
+	const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+	const signatureBytes = Uint8Array.from(signature.match(/../g) ?? [], (part) => parseInt(part, 16));
+	return crypto.subtle.verify('HMAC', key, signatureBytes, encoder.encode(`dashboard-${timestamp}`));
 }
 
 function isExpired(timestamp: string): boolean {
@@ -50,7 +47,7 @@ function isBot(userAgent: string | null): boolean {
 	return BOT_PATTERNS.some((pattern) => pattern.test(userAgent));
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
 	const pathname = request.nextUrl.pathname;
 	const userAgent = request.headers.get('user-agent');
 

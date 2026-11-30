@@ -14,11 +14,11 @@ const details = [
 	},
 ];
 
-export default function ContactAlternative() {
+export default function Contact() {
 	return (
 		<section
 			id='contact'
-			aria-labelledby='contact-alternative-title'
+			aria-labelledby='contact-title'
 			className='relative isolate scroll-mt-32 overflow-hidden bg-[#edf4f6] py-20 sm:py-24 lg:py-32'>
 			<div className='relative mx-auto max-w-6xl px-6'>
 				<div className='contact-layout grid border-deep-tidal-teal-800/15 lg:grid-cols-[0.78fr_1.22fr]'>
@@ -28,8 +28,8 @@ export default function ContactAlternative() {
 								<div>
 									<p className='text-sm font-bold uppercase tracking-[0.24em] text-deep-tidal-teal-600'>Contact us</p>
 								</div>
-								<h3 className='mt-4 max-w-sm text-3xl text-pretty font-semibold leading-tight tracking-[-0.03em] sm:text-4xl'>Clear answers, handled with care.</h3>
-								<p className='mt-1 max-w-sm leading-relaxed text-deep-tidal-teal-700/65'>Every message is read by our team, not routed through a generic support loop.</p>
+								<h2 id='contact-title' className='mt-4 max-w-sm text-3xl text-pretty font-semibold leading-tight tracking-[-0.03em] sm:text-4xl'>Clear answers, handled with care.</h2>
+								<p className='mt-1 max-w-sm leading-relaxed text-deep-tidal-teal-700'>Every message is read by our team, not routed through a generic support loop.</p>
 							</div>
 
 							<div className='mt-12 space-y-7 lg:mt-auto'>
@@ -46,7 +46,7 @@ export default function ContactAlternative() {
 												/>
 											</span>
 											<div>
-												<p className='text-xs font-semibold uppercase tracking-[0.14em] text-deep-tidal-teal-600/65'>{detail.label}</p>
+												<p className='text-xs font-semibold uppercase tracking-[0.14em] text-deep-tidal-teal-700'>{detail.label}</p>
 												{detail.label === 'Email us directly' ? (
 													<a
 														href='mailto:info@puretide.ca'
@@ -68,7 +68,7 @@ export default function ContactAlternative() {
 					<ContactForm variant='editorial' />
 				</div>
 
-				<div className='mt-6 hidden items-start gap-3 px-2 text-sm leading-relaxed text-deep-tidal-teal-700/65'>
+				<div className='mt-6 hidden items-start gap-3 px-2 text-sm leading-relaxed text-deep-tidal-teal-700'>
 					<LockKeyhole
 						className='mt-0.5 h-4 w-4 shrink-0 text-deep-tidal-teal-600'
 						strokeWidth={1.8}

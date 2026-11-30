@@ -26,9 +26,7 @@ export default function ProductImagePlaceholder({ className = '', size }: Produc
 	return (
 		<div
 			className={`flex items-center justify-center text-deep-tidal-teal-50 ${combined}`}
-			aria-hidden
-			role='img'
-			aria-label='Product image coming soon'>
+			aria-hidden='true'>
 			<svg
 				xmlns='http://www.w3.org/2000/svg'
 				viewBox='0 0 24 24'

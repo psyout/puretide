@@ -150,7 +150,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 
 	if (cartItems.length === 0) {
 		return (
-			<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
+			<main id='main-content' tabIndex={-1} className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 				<div className='max-w-6xl mx-auto px-6 pt-32 pb-24'>
 					<StoreBreadcrumb items={[{ label: 'Shop', href: '/#products' }, { label: 'Cart' }]} />
 					<div className='text-center py-20'>
@@ -177,12 +177,12 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 						</Link>
 					</div>
 				</div>
-			</div>
+			</main>
 		);
 	}
 
 	return (
-		<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
+		<main id='main-content' tabIndex={-1} className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 			<div className='max-w-6xl mx-auto px-6 pt-32 pb-24'>
 				<StoreBreadcrumb items={[{ label: 'Shop', href: '/#products' }, { label: 'Cart' }]} />
 				<h1 className='text-[1.75rem] font-bold mb-6 text-deep-tidal-teal-800'>Your Cart</h1>
@@ -235,7 +235,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 											{/* Product Info */}
 											<div className='flex-1 min-w-0 flex flex-col'>
 												{/* Product Name */}
-												<h3 className='text-md sm:text-base font-semibold text-deep-tidal-teal-800 mb-0.5 line-clamp-2 leading-tight'>{itemDisplayName}</h3>
+												<h2 className='text-md sm:text-base font-semibold text-deep-tidal-teal-800 mb-0.5 line-clamp-2 leading-tight'>{itemDisplayName}</h2>
 												{/* Stock Status */}
 												{isOutOfStock ? (
 													<div className='flex items-center gap-1.5 text-xs text-red-600 font-medium mb-1.5'>
@@ -243,12 +243,12 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 														<span>Out of Stock</span>
 													</div>
 												) : isLowStock ? (
-													<div className='flex items-center gap-1.5 text-xs text-yellow-600 font-medium mb-1.5'>
+													<div className='flex items-center gap-1.5 text-xs text-yellow-800 font-medium mb-1.5'>
 														<span className='w-1.5 h-1.5 rounded-full bg-yellow-500' />
 														<span>Low Stock</span>
 													</div>
 												) : (
-													<div className='flex items-center gap-1.5 text-xs text-green-600 font-medium mb-1.5'>
+													<div className='flex items-center gap-1.5 text-xs text-green-800 font-medium mb-1.5'>
 														<span className='w-1.5 h-1.5 rounded-full bg-green-500' />
 														<span>In Stock</span>
 													</div>
@@ -259,7 +259,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 													<p className={`text-base sm:text-lg font-bold ${promoApplied && appliedDiscount > 0 ? 'text-[#b42318]' : 'text-deep-tidal-teal'}`}>
 														${displayedItemPrice.toFixed(2)}
 													</p>
-													{isDiscounted && <p className='text-xs text-deep-tidal-teal-600 line-through opacity-60'>${item.price.toFixed(2)}</p>}
+													{isDiscounted && <p className='text-xs text-deep-tidal-teal-600 line-through'>${item.price.toFixed(2)}</p>}
 												</div>
 												{isDiscounted && (
 													<span className='inline-block w-fit text-xs font-medium bg-eucalyptus/50 text-deep-tidal-teal-600 px-2 py-0.5 rounded'>
@@ -275,7 +275,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 												<button
 													onClick={item.quantity === 1 ? () => removeFromCart(item.id) : () => updateQuantity(item.id, item.quantity - 1, availableStock)}
 													className='p-1.5 text-deep-tidal-teal-800 hover:bg-deep-tidal-teal/10 transition-colors'
-													aria-label={item.quantity === 1 ? 'Remove from cart' : 'Decrease quantity'}>
+													aria-label={item.quantity === 1 ? `Remove ${itemDisplayName} from cart` : `Decrease ${itemDisplayName} quantity`}>
 													<span className='w-4 h-4 flex items-center justify-center text-base font-medium'>−</span>
 												</button>
 												<span className='w-12 px-2 py-1 text-center text-deep-tidal-teal-800 border-x border-deep-tidal-teal/10 font-medium text-sm'>
@@ -284,7 +284,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 												<button
 													onClick={() => updateQuantity(item.id, item.quantity + 1, availableStock)}
 													className={`p-1.5 text-deep-tidal-teal-800 hover:bg-deep-tidal-teal/10 transition-colors ${isAtStockLimit || isOutOfStock ? 'opacity-50 cursor-not-allowed' : ''}`}
-													aria-label='Increase quantity'
+												aria-label={`Increase ${itemDisplayName} quantity`}
 													disabled={isAtStockLimit || isOutOfStock}>
 													<span className='w-4 h-4 flex items-center justify-center text-base font-medium'>+</span>
 												</button>
@@ -332,7 +332,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 
 											{/* Desktop: Center Section - Product Information */}
 											<div className='flex-1 min-w-0 flex flex-col'>
-												<h3 className='text-lg font-semibold text-deep-tidal-teal-800 mb-2'>{itemDisplayName}</h3>
+												<h2 className='text-lg font-semibold text-deep-tidal-teal-800 mb-2'>{itemDisplayName}</h2>
 												{/* Stock Status */}
 												{isOutOfStock ? (
 													<div className='flex items-center gap-2 text-[0.8125rem] text-red-600 font-medium mb-3'>
@@ -340,12 +340,12 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 														<span>Out of Stock</span>
 													</div>
 												) : isLowStock ? (
-													<div className='flex items-center gap-2 text-[0.8125rem] text-yellow-600 font-medium mb-3'>
+													<div className='flex items-center gap-2 text-[0.8125rem] text-yellow-800 font-medium mb-3'>
 														<span className='w-2 h-2 rounded-full bg-yellow-500' />
 														<span>Low Stock</span>
 													</div>
 												) : (
-													<div className='flex items-center gap-2 text-[0.8125rem] text-green-600 font-medium mb-3'>
+													<div className='flex items-center gap-2 text-[0.8125rem] text-green-800 font-medium mb-3'>
 														<span className='w-2 h-2 rounded-full bg-green-500' />
 														<span>In Stock</span>
 													</div>
@@ -359,7 +359,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 																item.quantity === 1 ? () => removeFromCart(item.id) : () => updateQuantity(item.id, item.quantity - 1, availableStock)
 															}
 															className='p-1.5 text-deep-tidal-teal-800 hover:bg-deep-tidal-teal/10 transition-colors'
-															aria-label={item.quantity === 1 ? 'Remove from cart' : 'Decrease quantity'}>
+													aria-label={item.quantity === 1 ? `Remove ${itemDisplayName} from cart` : `Decrease ${itemDisplayName} quantity`}>
 															<span className='w-4 h-4 flex items-center justify-center text-base font-medium'>−</span>
 														</button>
 														<span className='w-12 px-2 py-1 text-center text-deep-tidal-teal-800 border-x border-deep-tidal-teal/10 font-medium text-sm'>
@@ -368,7 +368,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 														<button
 															onClick={() => updateQuantity(item.id, item.quantity + 1, availableStock)}
 															className={`p-1.5 text-deep-tidal-teal-800 hover:bg-deep-tidal-teal/10 transition-colors ${isAtStockLimit || isOutOfStock ? 'opacity-50 cursor-not-allowed' : ''}`}
-															aria-label='Increase quantity'
+													aria-label={`Increase ${itemDisplayName} quantity`}
 															disabled={isAtStockLimit || isOutOfStock}>
 															<span className='w-4 h-4 flex items-center justify-center text-base font-medium'>+</span>
 														</button>
@@ -408,7 +408,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 												</p>
 												{isDiscounted && (
 													<>
-														<p className='text-sm text-deep-tidal-teal-600 line-through opacity-60 mb-1'>${item.price.toFixed(2)}</p>
+														<p className='text-sm text-deep-tidal-teal-600 line-through mb-1'>${item.price.toFixed(2)}</p>
 														<span className='whitespace-nowrap text-xs font-medium bg-eucalyptus/50 text-deep-tidal-teal-600 px-2 py-1 rounded'>
 															You save ${savings.toFixed(2)}
 														</span>
@@ -426,8 +426,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 						<div className='cart-summary-card bento-card sticky top-24 p-5'>
 							<h2 className='text-lg font-semibold mb-4 text-deep-tidal-teal-800'>Order Summary</h2>
 							<div
-								className='space-y-2 mb-3'
-								aria-live='polite'>
+								className='space-y-2 mb-3'>
 								{cartItems.map((item) => (
 									<div
 										key={item.id}
@@ -441,6 +440,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 									</div>
 								))}
 							</div>
+							<p className='sr-only' role='status' aria-live='polite'>Order subtotal: ${summarySubtotal.toFixed(2)}.</p>
 							<div className='border-t border-deep-tidal-teal/10 pt-3 pb-3 mb-1 space-y-2'>
 								{totalSavings > 0 && !promoApplied && (
 									<div className='flex justify-between text-[0.8125rem] font-semibold text-emerald-700'>
@@ -467,32 +467,35 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 								<p className='text-xs text-deep-tidal-teal-600'>Shipping and payment fees, if applicable, are confirmed at checkout only.</p>
 							</div>
 							<div className='mb-4 border-y border-deep-tidal-teal/10 py-4'>
-								<button
-									type='button'
-									onClick={() => !scheduledPromotion && setShowPromoInput((shown) => !shown)}
-									aria-expanded={showPromoInput}
-									className='flex w-full items-center justify-between text-sm text-deep-tidal-teal-800 hover:text-deep-tidal-teal'>
-									<span>{scheduledPromotion ? `Sitewide ${scheduledPromotion.discount}% sale applied automatically` : 'Have a promo code?'}</span>
-									{!scheduledPromotion && (
+								{scheduledPromotion ? (
+									<p className='text-sm text-deep-tidal-teal-800'>Sitewide {scheduledPromotion.discount}% sale applied automatically</p>
+								) : (
+									<button
+										type='button'
+										onClick={() => setShowPromoInput((shown) => !shown)}
+										aria-expanded={showPromoInput}
+										aria-controls='cart-promo-input'
+										className='flex w-full items-center justify-between text-sm text-deep-tidal-teal-800 hover:text-deep-tidal-teal'>
+										<span>Have a promo code?</span>
 										<svg
-											className={`h-4 w-4 transition-transform ${showPromoInput ? 'rotate-180' : ''}`}
-											fill='none'
-											stroke='currentColor'
-											viewBox='0 0 24 24'
-											aria-hidden='true'>
-											<path
-												strokeLinecap='round'
-												strokeLinejoin='round'
-												strokeWidth={2}
-												d='M19 9l-7 7-7-7'
-											/>
-										</svg>
-									)}
+										className={`h-4 w-4 transition-transform ${showPromoInput ? 'rotate-180' : ''}`}
+										fill='none'
+										stroke='currentColor'
+										viewBox='0 0 24 24'
+										aria-hidden='true'>
+										<path
+											strokeLinecap='round'
+											strokeLinejoin='round'
+											strokeWidth={2}
+											d='M19 9l-7 7-7-7'
+										/>
+									</svg>
 								</button>
-								{showPromoInput && !scheduledPromotion && (
-									<div className='mt-3 space-y-2'>
+								)}
+								<div id='cart-promo-input' hidden={!showPromoInput || Boolean(scheduledPromotion)} className='mt-3 space-y-2'>
 										<div className='flex gap-2'>
 											<input
+												aria-label='Promo code'
 												type='text'
 												value={promoCode}
 												onChange={(event) => setPromoCode(event.target.value)}
@@ -536,8 +539,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 												Promo applied{appliedFreeShipping ? ' with free shipping' : ''}.
 											</p>
 										)}
-									</div>
-								)}
+								</div>
 							</div>
 							<button
 								onClick={() => {
@@ -570,6 +572,6 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 					</div>
 				</div>
 			</div>
-		</div>
+		</main>
 	);
 }

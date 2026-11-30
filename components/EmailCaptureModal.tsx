@@ -7,7 +7,7 @@ interface EmailCaptureModalProps {
 	isOpen: boolean;
 	onClose: () => void;
 	onSuccess?: () => void;
-	triggerRef?: React.RefObject<HTMLElement>;
+	triggerRef?: React.RefObject<HTMLElement | null>;
 }
 
 export default function EmailCaptureModal({ isOpen, onClose, onSuccess, triggerRef }: EmailCaptureModalProps) {
@@ -35,10 +35,18 @@ export default function EmailCaptureModal({ isOpen, onClose, onSuccess, triggerR
 		}
 	}, [isLoading, onClose, triggerRef]);
 
+	// Save the opener before moving focus into the dialog.
+	useEffect(() => {
+		if (!isOpen) return;
+		previouslyFocusedRef.current = document.activeElement as HTMLElement | null;
+	}, [isOpen]);
+
 	// Focus management
 	useEffect(() => {
 		if (isOpen && !isSuccess) {
 			emailInputRef.current?.focus();
+		} else if (isOpen && isSuccess) {
+			modalRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
 		}
 	}, [isOpen, isSuccess]);
 
@@ -46,7 +54,7 @@ export default function EmailCaptureModal({ isOpen, onClose, onSuccess, triggerR
 	useEffect(() => {
 		const handleEscape = (e: KeyboardEvent) => {
 			if (e.key === 'Escape' && isOpen) {
-				onClose();
+				handleClose();
 			}
 		};
 
@@ -57,31 +65,27 @@ export default function EmailCaptureModal({ isOpen, onClose, onSuccess, triggerR
 		return () => {
 			document.removeEventListener('keydown', handleEscape);
 		};
-	}, [isOpen, onClose]);
-
-	useEffect(() => {
-		if (!isOpen) return;
-		previouslyFocusedRef.current = document.activeElement as HTMLElement | null;
-	}, [isOpen]);
+	}, [isOpen, handleClose]);
 
 	// Focus trap
 	useEffect(() => {
 		if (!isOpen || !modalRef.current) return;
 
-		const focusableElements = modalRef.current.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-		const firstElement = focusableElements[0] as HTMLElement;
-		const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
-
 		const handleTab = (e: KeyboardEvent) => {
 			if (e.key !== 'Tab') return;
+			const focusableElements = Array.from(modalRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])') ?? [])
+				.filter((element) => element.getClientRects().length > 0);
+			const firstElement = focusableElements[0];
+			const lastElement = focusableElements[focusableElements.length - 1];
+			if (!firstElement || !lastElement) return;
 
 			if (e.shiftKey) {
-				if (document.activeElement === firstElement) {
+				if (document.activeElement === firstElement || !modalRef.current?.contains(document.activeElement)) {
 					e.preventDefault();
 					lastElement.focus();
 				}
 			} else {
-				if (document.activeElement === lastElement) {
+				if (document.activeElement === lastElement || !modalRef.current?.contains(document.activeElement)) {
 					e.preventDefault();
 					firstElement.focus();
 				}
@@ -152,10 +156,6 @@ export default function EmailCaptureModal({ isOpen, onClose, onSuccess, triggerR
 
 			setIsSuccess(true);
 			onSuccess?.();
-
-			setTimeout(() => {
-				handleClose();
-			}, 2500);
 		} catch (err) {
 			setError('Something went wrong. Please try again.');
 		} finally {
@@ -199,11 +199,11 @@ export default function EmailCaptureModal({ isOpen, onClose, onSuccess, triggerR
 											/>
 										</svg>
 									</div>
-									<h3
+					<h2
 										id='modal-title'
 										className='text-xl font-semibold text-deep-tidal-teal-700 mb-2'>
 										You&apos;re all set!
-									</h3>
+					</h2>
 									<p className='text-gray-600'>You&apos;re all set! Check your inbox for your 10% OFF code.</p>
 									<button
 										type='button'

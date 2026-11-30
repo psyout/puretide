@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import FAQ from '@/components/FAQ';
 import EducationNav from '@/components/EducationNav';
@@ -12,20 +11,22 @@ export default function EducationPage() {
 	return (
 		<div className='font-outfit'>
 			<EducationNav />
-			<Hero />
-			<WaveDivider color='#EFEFEF' />
-			<WhatArePeptides />
-			<HowPeptidesWork />
-			<RetaVsOzempic />
-			<ProductsGrid />
-			<NADCallout />
-			<Stacks />
-			<FDASection />
-			<WhyPureTide />
-			<Lyophilization />
-			<FAQ />
-			<Disclaimer />
-			<CTABanner />
+			<main id='main-content' tabIndex={-1}>
+				<Hero />
+				<WaveDivider color='#EFEFEF' />
+				<WhatArePeptides />
+				<HowPeptidesWork />
+				<RetaVsOzempic />
+				<ProductsGrid />
+				<NADCallout />
+				<Stacks />
+				<FDASection />
+				<WhyPureTide />
+				<Lyophilization />
+				<FAQ />
+				<Disclaimer />
+				<CTABanner />
+			</main>
 		</div>
 	);
 }
@@ -36,7 +37,7 @@ function Hero() {
 			<div className='absolute w-[700px] h-[700px] rounded-full bg-[radial-gradient(circle,rgba(110,180,204,0.11)_0%,transparent_70%)] top-[-250px] left-1/2 -translate-x-1/2 pointer-events-none' />
 			<div className='absolute w-[350px] h-[350px] rounded-full bg-[radial-gradient(circle,rgba(181,202,174,0.08)_0%,transparent_70%)] bottom-[-80px] right-[-80px] pointer-events-none' />
 			<div className='flex gap-[10px] justify-center flex-wrap mb-7 relative'>
-				<span className='inline-block bg-[rgba(110,180,204,0.15)] text-[#6EB4CC] text-[10px] font-bold tracking-[0.26em] uppercase px-5 py-[7px] rounded-full border border-[rgba(110,180,204,0.22)]'>
+				<span className='inline-block bg-[rgba(110,180,204,0.15)] text-[#8bd1e8] text-[10px] font-bold tracking-[0.26em] uppercase px-5 py-[7px] rounded-full border border-[rgba(110,180,204,0.22)]'>
 					Peptide Education
 				</span>
 				<span className='inline-flex items-center gap-[7px] bg-[rgba(255,255,255,0.08)] text-white/75 text-[10px] font-semibold tracking-[0.18em] uppercase px-[18px] py-[7px] rounded-full border border-[rgba(255,255,255,0.14)]'>
@@ -45,7 +46,7 @@ function Hero() {
 						href='https://testides.com'
 						target='_blank'
 						rel='noopener'
-						className='text-[#6EB4CC] font-bold no-underline hover:underline'>
+						className='text-[#8bd1e8] font-bold no-underline hover:underline'>
 						Testides
 					</a>
 				</span>
@@ -55,7 +56,7 @@ function Hero() {
 				<br />
 				to Know About Peptides
 			</h1>
-			<p className='text-[17px] font-light text-white/65 max-w-[500px] mx-auto mb-11 tracking-[0.01em] relative'>
+			<p className='text-[17px] font-light text-white/85 max-w-[500px] mx-auto mb-11 tracking-[0.01em] relative'>
 				Simple answers to the questions we get asked most. Just clear, easy-to-understand explanations.
 			</p>
 			<div className='flex gap-[14px] justify-center relative flex-wrap'>
@@ -101,23 +102,23 @@ function WhatArePeptides() {
 					<div className='absolute bottom-[-40px] right-[-40px] w-[160px] h-[160px] rounded-full bg-[radial-gradient(circle,rgba(110,180,204,0.15)_0%,transparent_70%)]' />
 					<div className='flex flex-wrap gap-2 justify-center mb-6 relative'>
 						<span className='bg-[#1C4855] text-white text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Gly</span>
-						<span className='bg-[#6EB4CC] text-white text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Pro</span>
+						<span className='bg-[#266278] text-white text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Pro</span>
 						<span className='bg-[#1C4855] text-white text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Ala</span>
 						<span className='bg-[#B5CAAE] text-[#1C4855] text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Val</span>
-						<span className='bg-[#6EB4CC] text-white text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Leu</span>
+						<span className='bg-[#266278] text-white text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Leu</span>
 						<span className='bg-[#1C4855] text-white text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Ser</span>
 						<span className='bg-[#B5CAAE] text-[#1C4855] text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Thr</span>
-						<span className='bg-[#6EB4CC] text-white text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Cys</span>
+						<span className='bg-[#266278] text-white text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Cys</span>
 						<span className='bg-[#1C4855] text-white text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Ile</span>
 						<span className='bg-[#B5CAAE] text-[#1C4855] text-[11px] font-bold tracking-[0.1em] px-[15px] py-2 rounded uppercase'>Met</span>
 					</div>
-					<div className='text-[11px] font-semibold text-[#7a9aaa] tracking-[0.16em] uppercase'>Amino acid chain → Peptide</div>
+					<div className='text-[11px] font-semibold text-[#49616b] tracking-[0.16em] uppercase'>Amino acid chain → Peptide</div>
 				</div>
 				<div>
 					<div className='flex items-center gap-[14px] mb-4'>
-						<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#6EB4CC]'>The Basics</span>
+						<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#266278]'>The Basics</span>
 					</div>
-					<h3 className='text-[26px] font-bold text-[#1C4855] mb-4 tracking-[-0.02em]'>What are peptides?</h3>
+					<h2 className='text-[26px] font-bold text-[#1C4855] mb-4 tracking-[-0.02em]'>What are peptides?</h2>
 					<p className='text-[15px] text-[#3a6070] mb-[18px] leading-[1.8]'>
 						Peptides are short chains of amino acids, the same fundamental building blocks that make up every protein in your body. While a protein might contain hundreds of amino
 						acids in a complex folded structure, a peptide is a much shorter, more targeted sequence, typically between 2 and 50 amino acids long.
@@ -151,7 +152,7 @@ function HowPeptidesWork() {
 		<section className='px-10 py-[88px] bg-white'>
 			<div className='max-w-[980px] mx-auto'>
 				<div className='flex items-center gap-[14px] mb-4'>
-					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#6EB4CC]'>The Science</span>
+					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#266278]'>The Science</span>
 				</div>
 				<h2 className='text-[clamp(32px,5vw,52px)] font-bold text-[#1C4855] leading-[1.1] mb-4 tracking-[-0.02em]'>How do peptides work?</h2>
 				<p className='text-[16px] text-[#3a6070] max-w-[620px] mb-12 leading-[1.75]'>
@@ -185,7 +186,7 @@ function HowPeptidesWork() {
 							key={step.num}
 							className='bg-[#EFEFEF] border border-[#dde8ed] rounded-xl px-6 py-8 relative transition-all hover:border-[#d4eaf3] hover:shadow-[0_4px_24px_rgba(110,180,204,0.12)]'>
 							<div className='w-9 h-9 bg-[#1C4855] text-white rounded flex items-center justify-center text-[12px] font-extrabold tracking-[0.04em] mb-5'>{step.num}</div>
-							<h4 className='text-[13px] font-bold text-[#1C4855] mb-[10px] tracking-[0.1em] uppercase'>{step.title}</h4>
+							<h3 className='text-[13px] font-bold text-[#1C4855] mb-[10px] tracking-[0.1em] uppercase'>{step.title}</h3>
 							<p className='text-[14px] text-[#3a6070] leading-[1.75]'>{step.desc}</p>
 						</div>
 					))}
@@ -195,14 +196,14 @@ function HowPeptidesWork() {
 					style={{ background: 'linear-gradient(135deg, #1C4855 0%, #22637a 100%)' }}>
 					<div className='absolute right-[-60px] top-[-60px] w-[220px] h-[220px] rounded-full bg-[radial-gradient(circle,rgba(110,180,204,0.18)_0%,transparent_70%)]' />
 					<div className='flex-1'>
-						<h4 className='text-[18px] font-bold text-white mb-1.5 tracking-[-0.01em]'>Ready to explore the science yourself?</h4>
-						<p className='text-[14px] text-[#ffffff94] tracking-[0.01em]'>
+						<h3 className='text-[18px] font-bold text-white mb-1.5 tracking-[-0.01em]'>Ready to explore the science yourself?</h3>
+						<p className='text-[14px] text-white/85 tracking-[0.01em]'>
 							Research-grade. Third-party tested in Canada by{' '}
 							<a
 								href='https://testides.com'
 								target='_blank'
 								rel='noopener'
-								className='text-[#6EB4CC] font-bold no-underline'>
+								className='text-[#8bd1e8] font-bold no-underline'>
 								Testides
 							</a>
 							. COA on every batch.
@@ -230,7 +231,7 @@ function Lyophilization() {
 			}}>
 			<div className='max-w-[980px] mx-auto'>
 				<div className='flex items-center gap-[14px] mb-4'>
-					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#6EB4CC]'>How It Works</span>
+					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#266278]'>How It Works</span>
 				</div>
 				<h2 className='text-[clamp(32px,5vw,52px)] font-bold text-[#1C4855] leading-[1.1] mb-4 tracking-[-0.02em]'>Lyophilization: From Powder to Liquid</h2>
 				<p className='text-[16px] text-[#3a6070] max-w-[620px] mb-16 leading-[1.75]'>
@@ -263,12 +264,12 @@ function Lyophilization() {
 								<div
 									key={step.num}
 									className='flex items-start gap-4'>
-									<div className='w-8 h-8 min-w-8 bg-[rgba(110,180,204,0.2)] border border-[rgba(110,180,204,0.35)] rounded-full flex items-center justify-center text-[12px] font-extrabold text-[#6EB4CC]'>
+									<div className='w-8 h-8 min-w-8 bg-[rgba(110,180,204,0.2)] border border-[rgba(110,180,204,0.35)] rounded-full flex items-center justify-center text-[12px] font-extrabold text-[#8bd1e8]'>
 										{step.num}
 									</div>
 									<div>
-										<h5 className='text-[13px] font-bold text-white tracking-[0.08em] uppercase mb-1'>{step.title}</h5>
-										<p className='text-[13px] text-white/55 leading-[1.6]'>{step.desc}</p>
+										<h3 className='text-[13px] font-bold text-white tracking-[0.08em] uppercase mb-1'>{step.title}</h3>
+										<p className='text-[13px] text-white/85 leading-[1.6]'>{step.desc}</p>
 									</div>
 								</div>
 							))}
@@ -293,7 +294,7 @@ function Lyophilization() {
 							, a Canadian third-party lab, to confirm purity before it reaches you.
 						</p>
 						<div className='bg-[#eef6fa] border border-[#d4eaf3] rounded-xl px-6 py-5 mt-2'>
-							<h5 className='text-[12px] font-bold tracking-[0.16em] uppercase text-[#6EB4CC] mb-2.5'>What is Bacteriostatic Water (BAC)?</h5>
+							<h4 className='text-[12px] font-bold tracking-[0.16em] uppercase text-[#266278] mb-2.5'>What is Bacteriostatic Water (BAC)?</h4>
 							<ul className='list-none flex flex-col gap-1.5'>
 								{[
 									'Sterile water for injection',
@@ -322,7 +323,7 @@ function RetaVsOzempic() {
 		<section className='px-10 py-[88px] bg-[#efefef]'>
 			<div className='max-w-[980px] mx-auto'>
 				<div className='flex items-center gap-[14px] mb-4'>
-					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#6EB4CC]'>Metabolic Research</span>
+					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#266278]'>Metabolic Research</span>
 				</div>
 				<h2 className='text-[clamp(32px,5vw,52px)] font-bold text-[#1C4855] leading-[1.1] mb-4 tracking-[-0.02em]'>Retatrutide vs. Ozempic vs. Mounjaro</h2>
 				<p className='text-[16px] text-[#3a6070] max-w-[620px] mb-16 leading-[1.75]'>
@@ -337,17 +338,17 @@ function RetaVsOzempic() {
 								<th className='px-[22px] py-[18px] text-left text-[11px] font-bold tracking-[0.14em] text-white/75 uppercase'>
 									Ozempic
 									<br />
-									<span className='font-normal text-[11px] opacity-65'>Semaglutide</span>
+									<span className='font-normal text-[11px] '>Semaglutide</span>
 								</th>
 								<th className='px-[22px] py-[18px] text-left text-[11px] font-bold tracking-[0.14em] text-white/75 uppercase'>
 									Mounjaro
 									<br />
-									<span className='font-normal text-[11px] opacity-65'>Tirzepatide</span>
+									<span className='font-normal text-[11px] '>Tirzepatide</span>
 								</th>
-								<th className='px-[22px] py-[18px] text-left text-[11px] font-bold tracking-[0.14em] text-[#6EB4CC] uppercase bg-[rgba(110,180,204,0.22)] rounded-tr-xl'>
+								<th className='px-[22px] py-[18px] text-left text-[11px] font-bold tracking-[0.14em] text-white uppercase bg-[rgba(110,180,204,0.22)] rounded-tr-xl'>
 									Retatrutide
 									<br />
-									<span className='font-normal text-[11px] opacity-80'>LY3437943</span>
+									<span className='font-normal text-[11px] '>LY3437943</span>
 								</th>
 							</tr>
 						</thead>
@@ -393,9 +394,9 @@ function RetaVsOzempic() {
 				<div className='mt-8 bg-white border border-[#dde8ed] rounded-xl px-8 py-7 flex items-center gap-6 flex-wrap shadow-[0_2px_20px_rgba(28,72,85,0.06)]'>
 					<div className='w-13 h-13 bg-[#eef6fa] rounded-xl flex items-center justify-center flex-shrink-0 text-2xl'>⚗️</div>
 					<div className='flex-1 min-w-[200px]'>
-						<div className='text-[10px] font-bold tracking-[0.22em] uppercase text-[#6EB4CC] mb-1'>Now Available</div>
-						<h4 className='text-[17px] font-bold text-[#1C4855] mb-1 tracking-[-0.01em]'>Retatrutide (LY3437943)</h4>
-						<p className='text-[13px] text-[#7a9aaa]'>Research-grade. Third-party tested by Testides. COA included. &gt;99% purity.</p>
+						<div className='text-[10px] font-bold tracking-[0.22em] uppercase text-[#266278] mb-1'>Now Available</div>
+						<h3 className='text-[17px] font-bold text-[#1C4855] mb-1 tracking-[-0.01em]'>Retatrutide (LY3437943)</h3>
+						<p className='text-[13px] text-[#49616b]'>Research-grade. Third-party tested by Testides. COA included. &gt;99% purity.</p>
 					</div>
 					<a
 						href='https://puretide.ca/products/retatrutide'
@@ -452,7 +453,7 @@ function ProductsGrid() {
 		<section className='px-10 py-[88px] bg-[#f5f7f4]'>
 			<div className='max-w-[980px] mx-auto'>
 				<div className='flex items-center gap-[14px] mb-4'>
-					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#6EB4CC]'>Our Catalogue</span>
+					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#266278]'>Our Catalogue</span>
 				</div>
 				<h2 className='text-[clamp(32px,5vw,52px)] font-bold text-[#1C4855] leading-[1.1] mb-4 tracking-[-0.02em]'>Most researched compounds</h2>
 				<p className='text-[16px] text-[#3a6070] max-w-[620px] mb-14 leading-[1.75]'>
@@ -473,11 +474,11 @@ function ProductsGrid() {
 							href={product.href}
 							className='bento-card bento-card-interactive group relative block overflow-hidden px-6 py-7 no-underline'>
 							<div className='absolute bottom-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#6EB4CC] to-[#1C4855] scale-x-0 group-hover:scale-x-100 transition-transform origin-left' />
-							<div className='text-[10px] font-bold tracking-[0.2em] uppercase text-[#6EB4CC] mb-2.5'>{product.tag}</div>
+							<div className='text-[10px] font-bold tracking-[0.2em] uppercase text-[#266278] mb-2.5'>{product.tag}</div>
 							<div className='inline-block text-[10px] font-bold bg-[rgba(82,104,83,0.1)] text-[#526853] px-2.5 py-[3px] rounded tracking-[0.08em] uppercase mb-2.5'>
 								&gt;99% Purity
 							</div>
-							<h4 className='text-[18px] font-bold text-[#1C4855] mb-2 tracking-[-0.01em]'>{product.name}</h4>
+							<h3 className='text-[18px] font-bold text-[#1C4855] mb-2 tracking-[-0.01em]'>{product.name}</h3>
 							<p className='text-[13px] text-[#3a6070] leading-[1.7] mb-5'>{product.desc}</p>
 							<span className='text-[11px] font-bold tracking-[0.14em] uppercase text-[#1C4855] inline-flex items-center gap-1.5'>
 								View Product{' '}
@@ -511,16 +512,16 @@ function NADCallout() {
 					style={{ background: 'linear-gradient(135deg, #1C4855 0%, #22637a 100%)' }}>
 					<div className='absolute right-[-80px] bottom-[-80px] w-[300px] h-[300px] rounded-full bg-[radial-gradient(circle,rgba(110,180,204,0.14)_0%,transparent_70%)]' />
 					<div className='flex-1 min-w-[260px] relative'>
-						<div className='text-[10px] font-bold tracking-[0.22em] uppercase text-[#6EB4CC] bg-[rgba(110,180,204,0.15)] border border-[rgba(110,180,204,0.25)] px-4 py-1.5 rounded-full mb-4 inline-block'>
+						<div className='text-[10px] font-bold tracking-[0.22em] uppercase text-[#8bd1e8] bg-[rgba(110,180,204,0.15)] border border-[rgba(110,180,204,0.25)] px-4 py-1.5 rounded-full mb-4 inline-block'>
 							Did You Know
 						</div>
 						<h3 className='text-[26px] font-bold text-white mb-3.5 tracking-[-0.01em] leading-[1.2]'>NAD+ is not actually a peptide.</h3>
-						<p className='text-[15px] text-white/60 leading-[1.8] mb-3'>
+						<p className='text-[15px] text-white/85 leading-[1.8] mb-3'>
 							A lot of people come to us asking about NAD+ in the same breath as peptides. Understandable, given that we carry it and it is very often researched alongside peptide
 							protocols. But technically, NAD+ (Nicotinamide Adenine Dinucleotide) is a coenzyme, not a peptide. It is not made of amino acids. It is a molecule found in every
 							living cell, central to energy metabolism, DNA repair, and sirtuin activation.
 						</p>
-						<p className='text-[15px] text-white/60 leading-[1.8] mb-3'>
+						<p className='text-[15px] text-white/85 leading-[1.8] mb-3'>
 							Why do we carry it? Because the research community uses it extensively alongside peptide stacks, and the wellness goals overlap significantly. It just operates
 							through a completely different mechanism.
 						</p>
@@ -528,7 +529,7 @@ function NADCallout() {
 							Still want to learn more?{' '}
 							<a
 								href='#faqs'
-								className='text-[#6EB4CC] font-bold no-underline hover:underline'>
+								className='text-[#8bd1e8] font-bold no-underline hover:underline'>
 								See the NAD+ FAQ below
 							</a>
 						</div>
@@ -581,7 +582,7 @@ function Stacks() {
 			}}>
 			<div className='max-w-[980px] mx-auto'>
 				<div className='flex items-center gap-[14px] mb-4'>
-					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#6EB4CC]'>Curated Stacks</span>
+					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#266278]'>Curated Stacks</span>
 				</div>
 				<h2 className='text-[clamp(32px,5vw,52px)] font-bold text-[#1C4855] leading-[1.1] mb-4 tracking-[-0.02em]'>Why choose stacks or blends</h2>
 				<p className='text-[16px] text-[#3a6070] max-w-[620px] mb-14 leading-[1.75]'>
@@ -594,8 +595,8 @@ function Stacks() {
 							key={stack.title}
 							href={stack.href}
 							className='bg-white border border-[#dde8ed] rounded-xl px-6 py-7 no-underline block transition-all hover:border-[#d4eaf3] hover:shadow-[0_4px_24px_rgba(28,72,85,0.08)] hover:-translate-y-px'>
-							<div className='text-[10px] font-bold tracking-[0.22em] uppercase text-[#6EB4CC] mb-2.5'>{stack.name}</div>
-							<h4 className='text-[17px] font-bold text-[#1C4855] mb-2'>{stack.title}</h4>
+							<div className='text-[10px] font-bold tracking-[0.22em] uppercase text-[#266278] mb-2.5'>{stack.name}</div>
+							<h3 className='text-[17px] font-bold text-[#1C4855] mb-2'>{stack.title}</h3>
 							<p className='text-[13px] text-[#3a6070] leading-[1.7] mb-4'>{stack.desc}</p>
 							<div className='flex flex-wrap gap-1.5'>
 								{stack.compounds.map((c) => (
@@ -619,7 +620,7 @@ function FDASection() {
 		<section className='px-10 py-[88px] bg-white'>
 			<div className='max-w-[980px] mx-auto'>
 				<div className='flex items-center gap-[14px] mb-4'>
-					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#6EB4CC]'>The Regulatory Picture</span>
+					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#266278]'>The Regulatory Picture</span>
 				</div>
 				<h2 className='text-[clamp(32px,5vw,52px)] font-bold text-[#1C4855] leading-[1.1] mb-4 tracking-[-0.02em]'>Why are most peptides not FDA approved?</h2>
 				<p className='text-[16px] text-[#3a6070] max-w-[620px] mb-12 leading-[1.75]'>
@@ -653,7 +654,7 @@ function FDASection() {
 									className='bg-[#eef6fa] border border-[#d4eaf3] rounded-lg px-5 py-4 flex items-start gap-3.5'>
 									<div className='w-2 h-2 min-w-2 bg-[#6EB4CC] rounded-full mt-1.5' />
 									<div>
-										<h5 className='text-[13px] font-bold text-[#1C4855] mb-0.75'>{item.title}</h5>
+										<h3 className='text-[13px] font-bold text-[#1C4855] mb-0.75'>{item.title}</h3>
 										<p className='text-[13px] text-[#3a6070] m-0'>{item.desc}</p>
 									</div>
 								</div>
@@ -667,16 +668,16 @@ function FDASection() {
 					<div>
 						<div className='bg-[#1C4855] bg-gradient-[135deg,#162f38_0%,#1C4855_100%] rounded-2xl px-9 py-10 relative overflow-hidden'>
 							<div className='absolute top-[-40px] right-[-40px] w-[200px] h-[200px] rounded-full bg-[radial-gradient(circle,rgba(110,180,204,0.14)_0%,transparent_70%)]' />
-							<div className='text-[64px] leading-none text-[#6EB4CC] opacity-30 font-serif mb-2'>&ldquo;</div>
+							<div className='text-[64px] leading-none text-[#8bd1e8] opacity-30 font-serif mb-2'>&ldquo;</div>
 							<blockquote className='text-[17px] text-white leading-[1.7] font-light mb-6 italic relative'>
 								Drug companies cannot get a patent on a peptide, just like they cannot get a patent on a supplement. They are not going to pour millions of dollars into
 								studying these things if they cannot make money on the other side. So just because something is not approved does not mean it is not safe or effective. Think of
 								your vitamin D, your omegas, your creatine.
 							</blockquote>
-							<div className='text-[11px] font-bold tracking-[0.16em] uppercase text-white/40'>Lisa Levy · Certified Peptide Therapist</div>
+							<div className='text-[11px] font-bold tracking-[0.16em] uppercase text-white/85'>Lisa Levy · Certified Peptide Therapist</div>
 							<div className='mt-6 px-5 py-[18px] bg-[rgba(110,180,204,0.12)] border border-[rgba(110,180,204,0.22)] rounded-lg relative'>
-								<p className='text-[13px] text-white/70 leading-[1.7] m-0'>
-									<strong className='text-[#6EB4CC]'>The bottom line:</strong> The lack of FDA approval is a financial and legal story, not a scientific one. The research on
+								<p className='text-[13px] text-white/85 leading-[1.7] m-0'>
+									<strong className='text-[#8bd1e8]'>The bottom line:</strong> The lack of FDA approval is a financial and legal story, not a scientific one. The research on
 									peptides is extensive, global, and growing. We follow it closely so you do not have to.
 								</p>
 							</div>
@@ -709,7 +710,7 @@ function WhyPureTide() {
 		<section className='px-10 py-[88px] bg-[#1C4855]'>
 			<div className='max-w-[980px] mx-auto'>
 				<h2 className='text-[clamp(32px,5vw,52px)] font-bold text-white leading-[1.1] mb-4 tracking-[-0.02em]'>Our peptides. Your confidence.</h2>
-				<p className='text-[15px] text-white/55 max-w-[620px] mb-14 leading-[1.75]'>
+				<p className='text-[15px] text-white/85 max-w-[620px] mb-14 leading-[1.75]'>
 					We built PureTide to solve one problem: access to research-grade peptides you can actually trust. Here is what sets us apart.
 				</p>
 				<div className='grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3.5'>
@@ -718,14 +719,14 @@ function WhyPureTide() {
 							key={item.title}
 							className='bg-white/10 border border-white/9 rounded-lg px-6 py-[30px] transition-all duration-200 hover:bg-white/9'>
 							<div className='w-10 h-10 bg-[rgba(110,180,204,0.14)] rounded-md flex items-center justify-center text-lg mb-4'>{item.icon}</div>
-							<h4 className='text-[13px] font-bold text-white mb-2 tracking-[0.1em] uppercase'>{item.title}</h4>
-							<p className='text-[14px] text-white/50 leading-[1.7]'>{item.desc}</p>
+							<h3 className='text-[13px] font-bold text-white mb-2 tracking-[0.1em] uppercase'>{item.title}</h3>
+							<p className='text-[14px] text-white/85 leading-[1.7]'>{item.desc}</p>
 						</div>
 					))}
 				</div>
 				<div className='bg-white/6 border border-white/10 rounded-xl px-9 py-8 mt-12'>
-					<h4 className='text-[15px] font-bold text-white mb-2.5 tracking-[0.04em]'>What is a Certificate of Analysis (COA)?</h4>
-					<p className='text-[14px] text-white/50 leading-[1.75]'>
+					<h3 className='text-[15px] font-bold text-white mb-2.5 tracking-[0.04em]'>What is a Certificate of Analysis (COA)?</h3>
+					<p className='text-[14px] text-white/85 leading-[1.75]'>
 						A Certificate of Analysis is an official document issued by an independent, accredited laboratory confirming what is in a compound and at what concentration. It verifies
 						the identity of the peptide, its purity level, and that no contaminants are present. Every PureTide product page links to the COA for that batch so you can review the
 						results before purchasing. All testing is conducted by{' '}
@@ -733,14 +734,14 @@ function WhyPureTide() {
 							href='https://testides.com'
 							target='_blank'
 							rel='noopener'
-							className='text-[#6EB4CC] font-bold no-underline hover:underline'>
+							className='text-[#8bd1e8] font-bold no-underline hover:underline'>
 							Testides
 						</a>
 						, a Canadian lab operating to premium analytical standards.
 					</p>
 				</div>
 				<div className='mt-14 pt-10 border-t border-white/10 flex flex-col md:flex-row items-center md:justify-between gap-6 flex-wrap'>
-					<p className='text-[15px] text-white/55 max-w-[460px] leading-[1.7]'>Every batch is independently verified. Every order ships from Canada. Zero compromise on purity.</p>
+					<p className='text-[15px] text-white/85 max-w-[460px] leading-[1.7]'>Every batch is independently verified. Every order ships from Canada. Zero compromise on purity.</p>
 					<a
 						href='https://puretide.ca/#products'
 						className='site-cta cta-primary relative whitespace-nowrap'>
@@ -758,10 +759,10 @@ function Disclaimer() {
 			<div className='max-w-[900px] mx-auto bg-white border-2 border-[#dde8ed] rounded-xl px-6 py-6 md:px-10 md:py-9 shadow-[0_4px_32px_rgba(28,72,85,0.06)]'>
 				<div className='flex items-start gap-[18px] mb-7'>
 					<div className='text-2xl flex-shrink-0 mt-0.5'>⚠️</div>
-					<h4 className='text-[14px] font-extrabold tracking-[0.16em] uppercase text-[#1C4855]'>Important: Research Use Only. Please Read Carefully.</h4>
+					<h3 className='text-[14px] font-extrabold tracking-[0.16em] uppercase text-[#1C4855]'>Important: Research Use Only. Please Read Carefully.</h3>
 				</div>
 				<div className='bg-[rgba(210,191,160,0.1)] border border-[rgba(210,191,160,0.4)] rounded-lg px-6 py-5 mb-6'>
-					<h5 className='text-[11px] font-bold tracking-[0.16em] uppercase text-[#1C4855] mb-2.5'>Potential Side Effects to Be Aware Of</h5>
+					<h4 className='text-[11px] font-bold tracking-[0.16em] uppercase text-[#1C4855] mb-2.5'>Potential Side Effects to Be Aware Of</h4>
 					<p className='text-[13px] text-[#3a6070] mb-3 leading-[1.7]'>
 						As with any research compound, some individuals may experience reactions. Commonly noted in research literature:
 					</p>
@@ -798,13 +799,13 @@ function CTABanner() {
 			style={{ background: 'linear-gradient(135deg, #1C4855 0%, #22637a 100%)' }}>
 			<div className='absolute inset-0 bg-[radial-gradient(ellipse_60%_80%_at_50%_110%,rgba(110,180,204,0.18)_0%,transparent_70%)] pointer-events-none' />
 			<h2 className='text-[34px] font-bold text-white mb-3 tracking-[-0.02em] relative'>Ready to explore our catalogue?</h2>
-			<p className='text-[15px] font-light text-white/55 mb-9 tracking-[0.02em] relative'>
+			<p className='text-[15px] font-light text-white/85 mb-9 tracking-[0.02em] relative'>
 				Every batch includes a Certificate of Analysis. Canadian-based. Third-party tested in Canada by{' '}
 				<a
 					href='https://testides.com'
 					target='_blank'
 					rel='noopener'
-					className='text-[#6EB4CC] font-bold no-underline'>
+					className='text-[#8bd1e8] font-bold no-underline'>
 					Testides
 				</a>
 				.

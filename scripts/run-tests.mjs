@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { globSync } from 'glob';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
-const testFiles = globSync('tests/**/*.test.ts', {
-	cwd: process.cwd(),
-	nodir: true,
-	posix: true,
-}).sort();
+const testFiles = readdirSync('tests', { recursive: true, withFileTypes: true })
+	.filter((entry) => entry.isFile() && entry.name.endsWith('.test.ts'))
+	.map((entry) => join('tests', entry.parentPath.slice(join(process.cwd(), 'tests').length + 1), entry.name))
+	.sort();
 
 if (testFiles.length === 0) {
 	console.error('No test files matched tests/**/*.test.ts');

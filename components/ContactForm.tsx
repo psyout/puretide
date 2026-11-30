@@ -167,7 +167,10 @@ export default function ContactForm({ variant = 'default' }: ContactFormProps) {
 					/>
 				</div>
 				{formStatus.type !== 'idle' && (
-					<div className={`rounded-lg px-4 py-3 text-sm ${formStatus.type === 'success' ? 'bg-eucalyptus-200/70 text-deep-tidal-teal-800' : 'bg-rose-100 text-rose-700'}`}>
+					<div
+						role={formStatus.type === 'error' ? 'alert' : 'status'}
+						aria-live={formStatus.type === 'error' ? 'assertive' : 'polite'}
+						className={`rounded-lg px-4 py-3 text-sm ${formStatus.type === 'success' ? 'bg-eucalyptus-200/70 text-deep-tidal-teal-800' : 'bg-rose-100 text-rose-700'}`}>
 						{formStatus.message}
 					</div>
 				)}

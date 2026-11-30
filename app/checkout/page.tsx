@@ -1,6 +1,9 @@
 import CheckoutClient from '@/components/CheckoutClient';
 import PromoBannerWrapper from '@/components/PromoBannerWrapper';
 import { creditCardPaymentsEnabled } from '@/lib/creditCardAvailability';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Checkout | Pure Tide' };
 
 export const dynamic = 'force-dynamic';
 

@@ -9,11 +9,28 @@ import fs from 'fs';
 import path from 'path';
 import { resolveProductCoaFile } from '@/lib/productCoa';
 import { getProductFilterCategory } from '@/lib/productCategories';
+import { getCachedProducts } from '@/lib/sheetCache';
+import type { Metadata } from 'next';
 
 type ProductPageProps = {
-	params: { id: string };
-	searchParams?: { variant?: string | string[] };
+	params: Promise<{ id: string }>;
+	searchParams?: Promise<{ variant?: string | string[] }>;
 };
+
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+	const { id } = await params;
+	let items = fallbackProducts;
+	try {
+		items = await getCachedProducts();
+	} catch {
+		// A descriptive title is still available from the local catalog.
+	}
+	const product = items.find((item) => item.slug === id || item.id === id) ?? fallbackProducts.find((item) => item.slug === id || item.id === id);
+	return {
+		title: product ? `${product.name} | Pure Tide` : 'Product | Pure Tide',
+		description: product?.description ?? 'Pure Tide research products',
+	};
+}
 
 export default async function ProductPage({ params, searchParams }: ProductPageProps) {
 	let items: Product[] = fallbackProducts;
@@ -26,7 +43,8 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 		stockUnavailable = true;
 	}
 
-	const slug = params.id;
+	const slug = (await params).id;
+	const selectedVariant = (await searchParams)?.variant;
 	const product = items.find((item) => item.slug === slug || item.id === slug);
 
 	if (!product || !['published', 'stock-out'].includes(product.status ?? 'published')) {
@@ -60,13 +78,13 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 				message={process.env.NEXT_PUBLIC_PROMO_BANNER_MESSAGE}
 				cta={process.env.NEXT_PUBLIC_PROMO_BANNER_CTA}
 			/>
-			<div className='mx-auto max-w-6xl px-6 pb-10 pt-32 sm:px-6'>
+			<main id='main-content' tabIndex={-1} className='mx-auto max-w-6xl px-6 pb-10 pt-32 sm:px-6'>
 				<StoreBreadcrumb items={breadcrumbItems} />
 
 				<div>
 					<ProductDetailClient
 						product={product}
-						initialVariantKey={typeof searchParams?.variant === 'string' ? searchParams.variant : undefined}
+						initialVariantKey={typeof selectedVariant === 'string' ? selectedVariant : undefined}
 						description={product.description}
 						details={product.details}
 						matchingCoaFile={matchingCoaFile || ''}
@@ -75,7 +93,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 						relatedProducts={relatedProducts}
 					/>
 				</div>
-			</div>
+			</main>
 		</div>
 	);
 }

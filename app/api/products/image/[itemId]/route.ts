@@ -4,8 +4,8 @@ import { readZohoItemImage } from '@/lib/zohoInventory';
 
 export const runtime = 'nodejs';
 
-export async function GET(_request: Request, { params }: { params: { itemId: string } }) {
-	const itemId = String(params.itemId ?? '').trim();
+export async function GET(_request: Request, { params }: { params: Promise<{ itemId: string }> }) {
+	const itemId = String((await params).itemId ?? '').trim();
 	try {
 		const products = await readProducts();
 		const isStorefrontItem = products.some(

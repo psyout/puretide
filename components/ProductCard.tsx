@@ -25,10 +25,11 @@ export default function ProductCard({ product, onImageLoaded, automaticPromotion
 	const [isNavigating, setIsNavigating] = useState(false);
 	const variants = product.variants ?? [];
 	const hasVariants = variants.length > 1;
-	const subtitleIsStrengthRange = hasVariants && /^\s*\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*[–—-]\s*\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*$/i.test(product.subtitle ?? '');
 	const defaultVariant = hasVariants ? (variants.find(isProductVariantSellable) ?? variants[0]) : null;
 	const [selectedVariantKey, setSelectedVariantKey] = useState<string | null>(defaultVariant?.key ?? null);
 	const selectedVariant = variants.find((variant) => variant.key === selectedVariantKey) ?? defaultVariant;
+	const displaySubtitle = selectedVariant?.subtitle ?? product.subtitle;
+	const subtitleIsStrengthRange = hasVariants && /^\s*\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*[–—-]\s*\d+(?:\.\d+)?\s*(?:mg|mcg|g)\s*$/i.test(displaySubtitle ?? '');
 	const isSoldOut = selectedVariant ? !isProductVariantSellable(selectedVariant) : Number(product.stock) <= 0 || product.status === 'stock-out';
 	const isLowStock = !isSoldOut && Number(selectedVariant?.stock ?? product.stock) < 10;
 	const selectedPrice = selectedVariant?.price ?? product.price;
@@ -145,13 +146,13 @@ export default function ProductCard({ product, onImageLoaded, automaticPromotion
 					<h3 className='line-clamp-2 text-[1.05rem] font-semibold leading-[1.25] text-deep-tidal-teal-700 transition-colors group-hover:text-deep-tidal-teal min-[400px]:text-[0.95rem] min-[680px]:text-base'>
 						{product.name}
 					</h3>
-					{product.subtitle && !subtitleIsStrengthRange && (
-						<p className='mb-1 mt-1 line-clamp-2 text-[0.75rem] font-medium leading-normal text-deep-tidal-teal-600 min-[400px]:text-[0.75rem] min-[680px]:text-[0.8rem]'>
-							{product.subtitle}
+					{displaySubtitle && !subtitleIsStrengthRange && (
+						<p className='mt-1 line-clamp-2 text-[0.75rem] font-medium leading-normal text-deep-tidal-teal-600 min-[400px]:text-[0.75rem] min-[680px]:text-[0.8rem]'>
+							{displaySubtitle}
 						</p>
 					)}
 					{hasVariants && (
-						<fieldset className='relative z-20 mt-2 flex flex-wrap gap-1'>
+						<fieldset className='relative z-20 mt-3 flex flex-wrap gap-2 pb-1'>
 							<legend className='sr-only'>Select strength for {product.name}</legend>
 							{variants.map((variant) => {
 								const isSelected = selectedVariant?.key === variant.key;
@@ -159,7 +160,7 @@ export default function ProductCard({ product, onImageLoaded, automaticPromotion
 								return (
 									<label
 										key={variant.key}
-										className={`inline-flex min-h-6 min-w-[3rem] items-center justify-center rounded-full border px-1.5 text-xs font-semibold transition-colors focus-within:ring-2 focus-within:ring-deep-tidal-teal/40 ${isSelected ? 'border-deep-tidal-teal-700 bg-deep-tidal-teal-700 text-white' : 'border-deep-tidal-teal/25 bg-white text-deep-tidal-teal-800 hover:bg-eucalyptus-50'} ${isUnavailable ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}>
+										className={`inline-flex min-h-8 min-w-[3.5rem] items-center justify-center rounded-full border px-2 text-xs font-semibold transition-colors focus-within:ring-2 focus-within:ring-deep-tidal-teal/40 ${isSelected ? 'border-deep-tidal-teal-700 bg-deep-tidal-teal-700 text-white' : 'border-deep-tidal-teal/25 bg-white text-deep-tidal-teal-800 hover:bg-eucalyptus-50'} ${isUnavailable ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}>
 										<input
 											type='radio'
 											name={`card-strength-${product.id}`}
@@ -181,7 +182,8 @@ export default function ProductCard({ product, onImageLoaded, automaticPromotion
 					)}
 				</div>
 
-				<div className='mt-2 border-t border-deep-tidal-teal-800/15 pt-2.5 sm:mt-3 sm:pt-3 lg:mt-auto'>
+				<div className={`${hasVariants ? 'min-h-4' : 'min-h-3'} flex-1`} aria-hidden='true' />
+				<div className='border-t border-deep-tidal-teal-800/15 pt-3'>
 					<div className='flex flex-col items-start gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-4'>
 						<div className='space-y-0.5'>
 							{saleDiscount > 0 && <p className='text-xs text-deep-tidal-teal-500 line-through sm:text-sm'>${selectedPrice.toFixed(2)} CAD</p>}
@@ -194,6 +196,7 @@ export default function ProductCard({ product, onImageLoaded, automaticPromotion
 					<div className='relative z-20 mt-3 grid grid-cols-[minmax(0,1fr)_2.5rem] gap-2 sm:mt-4 sm:grid-cols-[minmax(0,1fr)_3rem]'>
 						<Link
 							href={productHref}
+							aria-label={`More details about ${product.name}`}
 							onClick={handleDetailsClick}
 							aria-disabled={isNavigating}
 							className={`site-cta cta-secondary min-h-10 whitespace-nowrap px-2 py-2 text-sm normal-case tracking-normal sm:min-h-12 sm:px-4 ${isNavigating ? 'cursor-wait opacity-70' : ''}`}>
@@ -211,7 +214,6 @@ export default function ProductCard({ product, onImageLoaded, automaticPromotion
 							type='button'
 							onClick={handleAdd}
 							disabled={isSoldOut}
-							aria-pressed={justAdded}
 							aria-live='polite'
 							aria-label={justAdded ? `${product.name} added to cart` : isSoldOut ? `${product.name} is unavailable` : `Add ${product.name} to cart`}
 							className={`site-cta min-h-10 w-10 p-0 sm:min-h-12 sm:w-12 ${justAdded ? 'border-eucalyptus-500 bg-eucalyptus-500 text-white shadow-[0_0_0_3px_rgba(106,184,147,0.22)]' : 'cta-primary'}`}>

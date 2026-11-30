@@ -9,7 +9,7 @@ export const revalidate = 0;
 export async function GET(request: NextRequest) {
 	// Optional: Simple secret-based authentication
 	const authHeader = request.headers.get('authorization');
-	const expectedSecret = process.env.RETRY_JOB_SECRET;
+	const expectedSecret = process.env.RETRY_JOB_SECRET || process.env.CRON_SECRET;
 	
 	if (expectedSecret) {
 		if (!authHeader || !authHeader.startsWith('Bearer ') || authHeader.slice(7) !== expectedSecret) {

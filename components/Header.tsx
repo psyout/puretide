@@ -39,6 +39,7 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 	const [isMobileProductsOpen, setIsMobileProductsOpen] = useState(false);
 	const [isMobileAboutOpen, setIsMobileAboutOpen] = useState(false);
 	const headerRef = useRef<HTMLDivElement>(null);
+	const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
 	const isLearnVariant = variant === 'learn';
 	const desktopNavClass = isLearnVariant
 		? 'inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.045em] text-deep-tidal-teal-800 transition-colors hover:text-deep-tidal-teal'
@@ -63,9 +64,14 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 		};
 		const handleEscape = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
+				const restoreMobileMenuFocus = isMenuOpen;
+				event.preventDefault();
 				setIsMenuOpen(false);
 				setIsProductsMenuOpen(false);
 				setIsAboutMenuOpen(false);
+				setIsMobileProductsOpen(false);
+				setIsMobileAboutOpen(false);
+				if (restoreMobileMenuFocus) mobileMenuButtonRef.current?.focus();
 			}
 		};
 
@@ -125,6 +131,7 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 				<div className='flex items-center'>
 					<Link
 						href='/'
+						aria-label='Pure Tide home'
 						className='flex items-center transition-opacity hover:opacity-80'>
 						<Logo
 							className='h-6 w-auto'
@@ -159,7 +166,6 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 								type='button'
 								onClick={() => scrollToSection('products')}
 								onFocus={() => setIsProductsMenuOpen(true)}
-								aria-haspopup='menu'
 								aria-expanded={isProductsMenuOpen}
 								className={desktopNavClass}>
 								PRODUCTS
@@ -177,7 +183,7 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 											exit={{ opacity: 0 }}
 											transition={{ duration: 0.16 }}
 											className='relative rounded-xl border border-deep-tidal-teal-800/10 bg-white p-1.5 text-deep-tidal-teal-900 shadow-[0_16px_42px_rgba(5,32,39,0.2)]'
-											role='menu'>
+											>
 											<span
 												className='absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-deep-tidal-teal-800/10 bg-white'
 												aria-hidden='true'
@@ -186,7 +192,6 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 												<button
 													key={category}
 													type='button'
-													role='menuitem'
 													onClick={() => selectProductCategory(category)}
 													className='block w-full rounded-lg px-3.5 py-2 text-left text-[13px] font-semibold transition hover:bg-deep-tidal-teal/5 hover:text-deep-tidal-teal'>
 													{category}
@@ -211,7 +216,6 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 								type='button'
 								onClick={() => scrollToSection('about')}
 								onFocus={() => setIsAboutMenuOpen(true)}
-								aria-haspopup='menu'
 								aria-expanded={isAboutMenuOpen}
 								className={desktopNavClass}>
 								ABOUT US
@@ -229,14 +233,13 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 											exit={{ opacity: 0, y: -6 }}
 											transition={{ duration: 0.16 }}
 											className='relative rounded-xl border border-deep-tidal-teal-800/10 bg-white p-1.5 text-deep-tidal-teal-900 shadow-[0_16px_42px_rgba(5,32,39,0.2)]'
-											role='menu'>
+											>
 											<span
 												className='absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-l border-t border-deep-tidal-teal-800/10 bg-white'
 												aria-hidden='true'
 											/>
 											<Link
 												href='/learn'
-												role='menuitem'
 												className='block rounded-lg px-3.5 py-2 text-[13px] font-semibold transition hover:bg-deep-tidal-teal/5 hover:text-deep-tidal-teal'>
 												Learn
 											</Link>
@@ -265,10 +268,12 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 						</div>
 					)}
 					<button
+						ref={mobileMenuButtonRef}
 						type='button'
 						aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+						aria-expanded={isMenuOpen}
 						onClick={() => setIsMenuOpen((v) => !v)}
-						className={`md:hidden relative w-6 h-[26px] bg-transparent mt-[0.1rem] border-0 cursor-pointer appearance-none focus:outline-none ml-2 ${isMenuOpen ? 'active' : ''}`}
+						className={`md:hidden relative w-6 h-[26px] bg-transparent mt-[0.1rem] border-0 cursor-pointer appearance-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ml-2 ${isMenuOpen ? 'active' : ''}`}
 						id='menu04'>
 						<span
 							className={`absolute left-0 h-0.5 w-full rounded-[2px] ${isLearnVariant ? 'bg-deep-tidal-teal-700' : 'bg-white'} ${isMenuOpen ? 'top-[11px] -rotate-45 transition-[top,transform] duration-300 ease-[cubic-bezier(.36,-.42,.68,-.56)] [transition-delay:0s,300ms]' : 'top-0 transition-top duration-300'}`}
@@ -292,7 +297,7 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 						variants={wrapperVariants}
 						className={`absolute left-0 right-0 top-full overflow-hidden shadow-xl backdrop-blur-lg md:hidden ${isLearnVariant ? 'border-b border-deep-tidal-teal/10 bg-white/95' : 'bg-deep-tidal-teal-600/80'}`}
 						style={{ originY: 'top' }}>
-						<nav className='max-w-6xl mx-auto px-4 sm:px-6 py-4'>
+						<nav aria-label='Mobile navigation' className='max-w-6xl mx-auto px-4 sm:px-6 py-4'>
 							<motion.div
 								className='flex flex-col gap-2'
 								variants={containerVariants}>
@@ -301,7 +306,6 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 										type='button'
 										onClick={() => setIsMobileProductsOpen((open) => !open)}
 										aria-expanded={isMobileProductsOpen}
-										aria-controls='mobile-products-menu'
 										className={`flex w-full items-center justify-between rounded-lg px-2 py-1 text-left text-[15px] ${mobileNavClass}`}>
 										<span>PRODUCTS</span>
 										<ChevronDown
@@ -335,7 +339,6 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 										type='button'
 										onClick={() => setIsMobileAboutOpen((open) => !open)}
 										aria-expanded={isMobileAboutOpen}
-										aria-controls='mobile-about-menu'
 										className={`flex w-full items-center justify-between rounded-lg px-2 py-1 text-left text-[15px] ${mobileNavClass}`}>
 										<span>ABOUT US</span>
 										<ChevronDown

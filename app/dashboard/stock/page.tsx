@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
 	ArrowUpDown,
 	BadgePercent,
@@ -34,6 +34,7 @@ import { resolveProductCoaFile } from '@/lib/productCoa';
 import type { Product, PromoCode, PromoCodeKind } from '@/types/product';
 import AbandonedCartsPanel from '@/components/AbandonedCartsPanel';
 import AffiliatesPanel from '@/components/AffiliatesPanel';
+import { useDialogFocus } from '@/components/useDialogFocus';
 
 const clampStock = (value: number) => Math.max(0, Math.min(9999, value));
 const clampPrice = (value: number) => Math.max(0, Number(value.toFixed(2)));
@@ -111,6 +112,8 @@ export default function StockDashboardPage() {
 	const [productStatusUpdatingId, setProductStatusUpdatingId] = useState<string | null>(null);
 	const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'promos' | 'affiliates' | 'clients' | 'friends_family' | 'abandoned_carts'>('products');
 	const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+	const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), []);
+	const mobileMenuDialogRef = useDialogFocus<HTMLDivElement>(isMobileMenuOpen, closeMobileMenu);
 	const [dashboardUser, setDashboardUser] = useState<DashboardUserProfile | null>(null);
 	const [profileImageFailed, setProfileImageFailed] = useState(false);
 	const [searchValue, setSearchValue] = useState('');
@@ -931,8 +934,8 @@ export default function StockDashboardPage() {
 				<div className='mx-auto flex w-full max-w-[1536px] items-center gap-3'>
 					<div className='flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#111111] font-bold text-white'>P</div>
 					<div className='min-w-0'>
-						<p className='text-[11px] font-medium uppercase tracking-[0.14em] text-[#8d8d8d]'>Puretide dashboard</p>
-						<h1 className='truncate text-base font-semibold text-[#1f1f1f]'>{activeTabLabel}</h1>
+						<p className='text-[11px] font-medium uppercase tracking-[0.14em] text-[#595959]'>Puretide dashboard</p>
+						<p className='truncate text-base font-semibold text-[#1f1f1f]'>{activeTabLabel}</p>
 					</div>
 					<div className='ml-auto flex min-w-0 items-center gap-2'>
 						<div className='hidden min-w-0 text-right sm:block'>
@@ -950,7 +953,7 @@ export default function StockDashboardPage() {
 							<div className='h-10 w-10 rounded-xl bg-[#111111] text-white flex items-center justify-center font-bold'>P</div>
 							<div>
 								<p className='text-lg font-semibold text-[#1f1f1f]'>Puretide</p>
-								<p className='text-xs text-[#8d8d8d] uppercase tracking-wide'>Dashboard</p>
+								<p className='text-xs text-[#595959] uppercase tracking-wide'>Dashboard</p>
 							</div>
 						</div>
 						<nav className='space-y-2 text-sm text-[#4a4a4a]'>
@@ -974,6 +977,7 @@ export default function StockDashboardPage() {
 							)}
 							<button
 								onClick={() => setActiveTab('clients')}
+								aria-current={activeTab === 'clients' ? 'page' : undefined}
 								className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors ${
 									activeTab === 'clients' ? 'bg-deep-tidal-teal text-white' : 'bg-white border border-black/5 hover:bg-eucalyptus-50'
 								}`}>
@@ -985,6 +989,7 @@ export default function StockDashboardPage() {
 							</button>
 							<button
 								onClick={() => setActiveTab('products')}
+								aria-current={activeTab === 'products' ? 'page' : undefined}
 								className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors ${
 									activeTab === 'products' ? 'bg-deep-tidal-teal text-white' : 'bg-white border border-black/5 hover:bg-eucalyptus-50'
 								}`}>
@@ -996,6 +1001,7 @@ export default function StockDashboardPage() {
 							</button>
 							<button
 								onClick={() => setActiveTab('orders')}
+								aria-current={activeTab === 'orders' ? 'page' : undefined}
 								className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors ${
 									activeTab === 'orders' ? 'bg-deep-tidal-teal text-white' : 'bg-white border border-black/5 hover:bg-eucalyptus-50'
 								}`}>
@@ -1007,6 +1013,7 @@ export default function StockDashboardPage() {
 							</button>
 							<button
 								onClick={() => setActiveTab('promos')}
+								aria-current={activeTab === 'promos' ? 'page' : undefined}
 								className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors ${
 									activeTab === 'promos' ? 'bg-deep-tidal-teal text-white' : 'bg-white border border-black/5 hover:bg-eucalyptus-50'
 								}`}>
@@ -1018,6 +1025,7 @@ export default function StockDashboardPage() {
 							</button>
 							<button
 								onClick={() => setActiveTab('affiliates')}
+								aria-current={activeTab === 'affiliates' ? 'page' : undefined}
 								className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors ${
 									activeTab === 'affiliates' ? 'bg-deep-tidal-teal text-white' : 'bg-white border border-black/5 hover:bg-eucalyptus-50'
 								}`}>
@@ -1030,6 +1038,7 @@ export default function StockDashboardPage() {
 
 							<button
 								onClick={() => setActiveTab('friends_family')}
+								aria-current={activeTab === 'friends_family' ? 'page' : undefined}
 								className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors ${
 									activeTab === 'friends_family' ? 'bg-deep-tidal-teal text-white' : 'bg-white border border-black/5 hover:bg-eucalyptus-50'
 								}`}>
@@ -1041,6 +1050,7 @@ export default function StockDashboardPage() {
 							</button>
 							<button
 								onClick={() => setActiveTab('abandoned_carts')}
+								aria-current={activeTab === 'abandoned_carts' ? 'page' : undefined}
 								className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left transition-colors ${
 									activeTab === 'abandoned_carts' ? 'bg-deep-tidal-teal text-white' : 'bg-white border border-black/5 hover:bg-eucalyptus-50'
 								}`}>
@@ -1069,15 +1079,15 @@ export default function StockDashboardPage() {
 						</div>
 					</aside>
 
-					<section className='min-w-0 flex flex-col gap-6'>
+					<section id='main-content' tabIndex={-1} role='main' className='min-w-0 flex flex-col gap-6'>
 						{activeTab === 'abandoned_carts' && <AbandonedCartsPanel />}
 
 						{activeTab === 'friends_family' && (
 							<div className='rounded-2xl border border-black/5 bg-white shadow-sm p-6'>
 								<div className='mb-5 flex flex-wrap items-start justify-between gap-4'>
 									<div>
-										<h2 className='text-xl font-semibold text-[#1f1f1f]'>Friends & Family</h2>
-										<p className='mt-1 text-sm text-[#7a7a7a]'>Manage the emails eligible for Friends & Family checkout</p>
+										<h1 className='text-xl font-semibold text-[#1f1f1f]'>Friends & Family</h1>
+										<p className='mt-1 text-sm text-[#595959]'>Manage the emails eligible for Friends & Family checkout</p>
 									</div>
 									<form
 										onSubmit={handleAddFriendsFamilyEmail}
@@ -1105,25 +1115,25 @@ export default function StockDashboardPage() {
 								</div>
 								<div className='mb-5 grid grid-cols-3 gap-3'>
 									<div className='rounded-xl bg-[#f4f4f7] p-3'>
-										<p className='text-xs uppercase text-[#7a7a7a]'>Total</p>
+										<p className='text-xs uppercase text-[#595959]'>Total</p>
 										<p className='text-2xl font-semibold text-[#1f1f1f]'>{friendsFamilyEntries.length}</p>
 									</div>
 									<div className='rounded-xl bg-[#f4f4f7] p-3'>
-										<p className='text-xs uppercase text-[#7a7a7a]'>Active</p>
+										<p className='text-xs uppercase text-[#595959]'>Active</p>
 										<p className='text-2xl font-semibold text-deep-tidal-teal'>{activeFriendsFamilyCount}</p>
 									</div>
 									<div className='rounded-xl bg-[#f4f4f7] p-3'>
-										<p className='text-xs uppercase text-[#7a7a7a]'>Inactive</p>
-										<p className='text-2xl font-semibold text-[#6a6a6a]'>{friendsFamilyEntries.length - activeFriendsFamilyCount}</p>
+										<p className='text-xs uppercase text-[#595959]'>Inactive</p>
+										<p className='text-2xl font-semibold text-[#595959]'>{friendsFamilyEntries.length - activeFriendsFamilyCount}</p>
 									</div>
 								</div>
-								{friendsFamilyError && <div className='rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800 mb-4'>{friendsFamilyError}</div>}
+								{friendsFamilyError && <div role='alert' className='rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800 mb-4'>{friendsFamilyError}</div>}
 								{friendsFamilyMessage && (
-									<div className='mb-4 rounded-lg border border-eucalyptus-300 bg-eucalyptus-50 px-4 py-3 text-sm text-deep-tidal-teal'>{friendsFamilyMessage}</div>
+									<div role='status' aria-live='polite' className='mb-4 rounded-lg border border-eucalyptus-300 bg-eucalyptus-50 px-4 py-3 text-sm text-deep-tidal-teal'>{friendsFamilyMessage}</div>
 								)}
 								<div className='relative mb-4 w-full max-w-sm'>
 									<Search
-										className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d8d8d]'
+										className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#595959]'
 										aria-hidden='true'
 									/>
 									<input
@@ -1131,25 +1141,26 @@ export default function StockDashboardPage() {
 										value={friendsFamilySearchValue}
 										onChange={(event) => setFriendsFamilySearchValue(event.target.value)}
 										placeholder='Search email or status…'
+										aria-label='Search Friends & Family emails by email or status'
 										className='w-full rounded-lg border border-black/10 bg-white py-2 pl-9 pr-3 text-sm text-[#2f2f2f] focus:border-deep-tidal-teal focus:outline-none focus:ring-2 focus:ring-deep-tidal-teal/20'
 									/>
 								</div>
 								{friendsFamilyLoading ? (
-									<div className='text-[#6a6a6a] py-8'>Loading Friends & Family emails…</div>
+									<div className='text-[#595959] py-8'>Loading Friends & Family emails…</div>
 								) : friendsFamilyEntries.length === 0 ? (
-									<div className='text-[#6a6a6a] py-8'>No Friends & Family emails yet.</div>
+									<div className='text-[#595959] py-8'>No Friends & Family emails yet.</div>
 								) : filteredFriendsFamilyEntries.length === 0 ? (
-									<div className='text-[#6a6a6a] py-8'>No Friends & Family rows match your search.</div>
+									<div className='text-[#595959] py-8'>No Friends & Family rows match your search.</div>
 								) : (
-									<div className='overflow-hidden rounded-xl border border-black/5'>
-										<table className='w-full table-fixed'>
+									<div className='overflow-x-auto rounded-xl border border-black/5'>
+										<table className='w-full min-w-[640px] table-fixed'>
 											<colgroup>
-												<col style={{ width: '60%' }} />
-												<col style={{ width: '25%' }} />
-												<col style={{ width: '15%' }} />
+												<col style={{ width: '52%' }} />
+												<col style={{ width: '24%' }} />
+												<col style={{ width: '24%' }} />
 											</colgroup>
 											<thead className='bg-[#f4f4f7]'>
-												<tr className='text-left text-xs uppercase tracking-wide text-[#9b9b9b]'>
+												<tr className='text-left text-xs uppercase tracking-wide text-[#595959]'>
 													<th className='px-4 py-3 font-medium'>Email</th>
 													<th className='px-4 py-3 font-medium'>Status</th>
 													<th className='px-4 py-3 text-right font-medium'>Actions</th>
@@ -1167,6 +1178,7 @@ export default function StockDashboardPage() {
 																		type='email'
 																		value={friendsFamilyEditValue}
 																		onChange={(event) => setFriendsFamilyEditValue(event.target.value)}
+													aria-label={`Edit email for ${entry.email}`}
 																		onKeyDown={(event) => {
 																			if (event.key === 'Enter') void handleFriendsFamilyEdit(entry.email);
 																			if (event.key === 'Escape') setFriendsFamilyEditingEmail(null);
@@ -1186,7 +1198,7 @@ export default function StockDashboardPage() {
 																onChange={(event) => void handleFriendsFamilyStatusChange(entry.email, event.target.value === 'active')}
 																disabled={friendsFamilyUpdatingEmail === entry.email || friendsFamilyDeletingEmail === entry.email}
 																aria-label={`Status for ${entry.email}`}
-																className={`w-auto rounded-full border border-transparent py-1.5 pl-3 pr-8 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-deep-tidal-teal/20 disabled:opacity-50 ${
+																className={`min-h-12 min-w-32 w-auto rounded-full border border-transparent pl-3 pr-8 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-deep-tidal-teal/20 disabled:opacity-50 ${
 																	entry.isActive ? 'bg-eucalyptus-100 text-deep-tidal-teal' : 'bg-gray-100 text-gray-600'
 																}`}>
 																<option value='active'>Active</option>
@@ -1201,7 +1213,8 @@ export default function StockDashboardPage() {
 																			type='button'
 																			onClick={() => void handleFriendsFamilyEdit(entry.email)}
 																			disabled={friendsFamilyUpdatingEmail === entry.email}
-																			className='inline-flex h-9 w-9 items-center justify-center rounded-lg text-deep-tidal-teal hover:bg-eucalyptus-100 disabled:opacity-50'
+													aria-label={`Save email for ${entry.email}`}
+															className='inline-flex h-12 w-12 items-center justify-center rounded-lg text-deep-tidal-teal hover:bg-eucalyptus-100 disabled:opacity-50'
 																			title='Save email'>
 																			<Check
 																				className='h-4 w-4'
@@ -1211,7 +1224,8 @@ export default function StockDashboardPage() {
 																		<button
 																			type='button'
 																			onClick={() => setFriendsFamilyEditingEmail(null)}
-																			className='inline-flex h-9 w-9 items-center justify-center rounded-lg text-[#6a6a6a] hover:bg-[#f4f4f7]'
+														aria-label={`Cancel editing ${entry.email}`}
+															className='inline-flex h-12 w-12 items-center justify-center rounded-lg text-[#595959] hover:bg-[#f4f4f7]'
 																			title='Cancel editing'>
 																			<X
 																				className='h-4 w-4'
@@ -1226,7 +1240,8 @@ export default function StockDashboardPage() {
 																			setFriendsFamilyEditingEmail(entry.email);
 																			setFriendsFamilyEditValue(entry.email);
 																		}}
-																		className='inline-flex h-9 w-9 items-center justify-center rounded-lg text-deep-tidal-teal hover:bg-eucalyptus-100'
+														className='inline-flex h-12 w-12 items-center justify-center rounded-lg text-deep-tidal-teal hover:bg-eucalyptus-100'
+														aria-label={`Edit email for ${entry.email}`}
 																		title='Edit email'>
 																		<Pencil
 																			className='h-4 w-4'
@@ -1238,7 +1253,8 @@ export default function StockDashboardPage() {
 																	type='button'
 																	onClick={() => void handleFriendsFamilyDelete(entry.email)}
 																	disabled={friendsFamilyDeletingEmail === entry.email || friendsFamilyUpdatingEmail === entry.email}
-																	className='inline-flex h-9 w-9 items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50 disabled:opacity-50'
+													aria-label={`Delete email ${entry.email}`}
+												className='inline-flex h-12 w-12 items-center justify-center rounded-lg text-rose-700 hover:bg-rose-50 disabled:opacity-50'
 																	title='Delete email'>
 																	<Trash2
 																		className='h-4 w-4'
@@ -1261,13 +1277,13 @@ export default function StockDashboardPage() {
 								<div className='p-4 md:p-6'>
 									<div className='grid items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_auto]'>
 										<div>
-											<h2 className='text-xl font-semibold text-[#1f1f1f]'>Recent Orders</h2>
-											<p className='mt-1 text-sm text-[#7a7a7a]'>{visibleOrders.length} of {orders.length} orders</p>
+										<h1 className='text-xl font-semibold text-[#1f1f1f]'>Recent Orders</h1>
+											<p className='mt-1 text-sm text-[#595959]'>{visibleOrders.length} of {orders.length} orders</p>
 										</div>
 										<div className='grid w-full grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] 2xl:w-auto 2xl:justify-self-end'>
 											<label className='relative block'>
 												<Search
-													className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d8d8d]'
+													className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#595959]'
 													aria-hidden='true'
 												/>
 												<input
@@ -1281,7 +1297,7 @@ export default function StockDashboardPage() {
 											</label>
 											<label className='relative block'>
 												<ArrowUpDown
-													className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d8d8d]'
+													className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#595959]'
 													aria-hidden='true'
 												/>
 												<select
@@ -1309,11 +1325,11 @@ export default function StockDashboardPage() {
 									)}
 								</div>
 								{ordersLoading ? (
-									<div className='border-t border-black/5 px-6 py-8 text-[#6a6a6a]'>Loading orders...</div>
+									<div className='border-t border-black/5 px-6 py-8 text-[#595959]'>Loading orders...</div>
 								) : orders.length === 0 ? (
-									<div className='border-t border-black/5 px-6 py-8 text-[#6a6a6a]'>{ordersError ? 'Could not load orders.' : 'No orders yet.'}</div>
+									<div className='border-t border-black/5 px-6 py-8 text-[#595959]'>{ordersError ? 'Could not load orders.' : 'No orders yet.'}</div>
 								) : visibleOrders.length === 0 ? (
-									<div className='border-t border-black/5 bg-[#f4f4f7] px-6 py-8 text-center text-sm text-[#6a6a6a]'>No orders match your search.</div>
+									<div className='border-t border-black/5 bg-[#f4f4f7] px-6 py-8 text-center text-sm text-[#595959]'>No orders match your search.</div>
 								) : (
 									<>
 										<div className='grid items-start gap-3 border-t border-black/5 bg-[#f4f4f7] p-3 md:grid-cols-2 md:p-4 lg:hidden'>
@@ -1338,22 +1354,22 @@ export default function StockDashboardPage() {
 														<div className='p-4'>
 															<div className='flex items-start justify-between gap-3'>
 																<div className='min-w-0'>
-																	<p className='text-[10px] font-semibold uppercase tracking-wide text-[#7a7a7a]'>Order</p>
-																	<h3 className='truncate text-base font-semibold text-[#1f1f1f]'>#{orderNumber}</h3>
+																	<p className='text-[10px] font-semibold uppercase tracking-wide text-[#595959]'>Order</p>
+												<h2 className='truncate text-base font-semibold text-[#1f1f1f]'>#{orderNumber}</h2>
 																</div>
 																<p className='shrink-0 text-lg font-semibold text-deep-tidal-teal'>${Number(order.total ?? 0).toFixed(2)}</p>
 															</div>
 
 															<div className='mt-4 rounded-xl bg-[#f4f4f7] p-3'>
 																<p className='truncate text-sm font-semibold text-[#2f2f2f]'>{customerName || 'Unknown customer'}</p>
-																<p className='truncate text-xs text-[#7a7a7a]'>{customer?.email || 'No email'}</p>
+																<p className='truncate text-xs text-[#595959]'>{customer?.email || 'No email'}</p>
 															</div>
 
 															<dl className='mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm'>
-																<div><dt className='text-xs text-[#7a7a7a]'>Date</dt><dd className='mt-0.5 font-medium text-[#2f2f2f]'>{date}</dd></div>
-																<div><dt className='text-xs text-[#7a7a7a]'>Payment</dt><dd className='mt-0.5 font-medium text-[#2f2f2f]'>{payment}</dd></div>
+																<div><dt className='text-xs text-[#595959]'>Date</dt><dd className='mt-0.5 font-medium text-[#2f2f2f]'>{date}</dd></div>
+																<div><dt className='text-xs text-[#595959]'>Payment</dt><dd className='mt-0.5 font-medium text-[#2f2f2f]'>{payment}</dd></div>
 																<div className='col-span-2'>
-																	<dt className='text-xs text-[#7a7a7a]'>Products</dt>
+																	<dt className='text-xs text-[#595959]'>Products</dt>
 																	<dd className='mt-0.5 text-[#2f2f2f]'>{products || '-'}</dd>
 																</div>
 															</dl>
@@ -1362,12 +1378,12 @@ export default function StockDashboardPage() {
 
 														<div className='flex gap-2 border-t border-black/5 bg-[#fafafa] p-3'>
 															{isManualEtransfer && (
-																<button type='button' onClick={() => handleCompleteFriendsFamilyOrder(orderNumber)} disabled={!canFulfill || completingOrderNumber !== null || orderNumber === '-'} className='inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-eucalyptus-300 bg-white px-3 text-sm font-semibold text-deep-tidal-teal disabled:cursor-default disabled:opacity-55'>
+						<button type='button' onClick={() => handleCompleteFriendsFamilyOrder(orderNumber)} disabled={!canFulfill || completingOrderNumber !== null || orderNumber === '-'} aria-label={`Mark order ${orderNumber} paid and fulfill`} className='inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-eucalyptus-300 bg-white px-3 text-sm font-semibold text-deep-tidal-teal disabled:cursor-default disabled:opacity-55'>
 																	<CircleCheckBig className='h-4 w-4' aria-hidden='true' />
 																	{completingOrderNumber === orderNumber ? 'Working…' : isFulfilled ? 'Fulfilled' : 'Fulfill'}
 																</button>
 															)}
-															<button type='button' onClick={() => handleSendTrackingEmail(orderNumber)} disabled={trackingEmailLoading || orderNumber === '-'} className='inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-deep-tidal-teal px-3 text-sm font-semibold text-white disabled:opacity-50'>
+										<button type='button' onClick={() => handleSendTrackingEmail(orderNumber)} disabled={trackingEmailLoading || orderNumber === '-'} aria-label={`Send tracking email for order ${orderNumber}`} className='inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-deep-tidal-teal px-3 text-sm font-semibold text-white disabled:opacity-50'>
 																<Send className='h-4 w-4' aria-hidden='true' />
 																{trackingEmailLoading ? 'Sending…' : 'Tracking email'}
 															</button>
@@ -1380,7 +1396,7 @@ export default function StockDashboardPage() {
 										<div className='hidden overflow-x-auto border-t border-black/5 lg:block'>
 										<table className='w-full min-w-[640px]'>
 											<thead className='bg-[#f4f4f7]'>
-												<tr className='text-left text-xs uppercase tracking-wide text-[#9b9b9b]'>
+												<tr className='text-left text-xs uppercase tracking-wide text-[#595959]'>
 													<th className='py-3 pl-6 pr-6 font-medium'>Order #</th>
 													<th className='py-3 pr-6 font-medium'>Customer</th>
 													<th className='py-3 pr-6 font-medium'>Products</th>
@@ -1415,7 +1431,7 @@ export default function StockDashboardPage() {
 															className='border-t border-black/5'>
 															<td className='py-4 pl-6 pr-6 font-medium'>{orderNumber}</td>
 															<td className='py-4 pr-6'>{c ? `${c.firstName} ${c.lastName}` : '-'}</td>
-															<td className='py-4 pr-6 break-words text-[#6a6a6a]'>{products || '-'}</td>
+															<td className='py-4 pr-6 break-words text-[#595959]'>{products || '-'}</td>
 															<td className='py-4 pr-6'>{date}</td>
 															<td className='py-4 pr-6 whitespace-nowrap'>{payment}</td>
 															<td className='py-4 pr-2'>
@@ -1425,6 +1441,7 @@ export default function StockDashboardPage() {
 																			type='button'
 																			onClick={() => handleCompleteFriendsFamilyOrder(orderNumber)}
 																			disabled={completingOrderNumber !== null || orderNumber === '-'}
+									aria-label={`Mark order ${orderNumber} paid and fulfill`}
 																			className='group inline-flex items-center gap-1 text-[11px] font-semibold leading-none text-deep-tidal-teal hover:text-deep-tidal-teal-600 disabled:opacity-50'
 																			title='Mark paid and fulfill'>
 																			<span className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-eucalyptus-300 bg-white transition-colors group-hover:bg-eucalyptus-50'>
@@ -1440,6 +1457,7 @@ export default function StockDashboardPage() {
 																		type='button'
 																		onClick={() => handleSendTrackingEmail(orderNumber)}
 																		disabled={trackingEmailLoading || orderNumber === '-'}
+								aria-label={`Send tracking email for order ${orderNumber}`}
 																		className='group inline-flex items-center gap-1 text-[11px] font-semibold leading-none text-deep-tidal-teal hover:text-deep-tidal-teal-600 disabled:opacity-50'
 																		title='Send tracking email'>
 																		<span className='inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-deep-tidal-teal-100 bg-white transition-colors group-hover:bg-deep-tidal-teal-50'>
@@ -1469,14 +1487,14 @@ export default function StockDashboardPage() {
 								<div className='p-5 sm:p-6'>
 									<div className='grid items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_auto]'>
 										<div className='min-w-0'>
-											<h2 className='text-xl font-semibold text-[#1f1f1f]'>Discount codes</h2>
-											<p className='mt-1 text-sm text-[#6a6a6a]'>Manage each type separately to keep campaigns focused and easy to track</p>
+											<h1 className='text-xl font-semibold text-[#1f1f1f]'>Discount codes</h1>
+											<p className='mt-1 text-sm text-[#595959]'>Manage each type separately to keep campaigns focused and easy to track</p>
 										</div>
 										<div className='flex w-full flex-col items-start gap-2 2xl:w-auto 2xl:items-end 2xl:justify-self-end'>
 											<div className='flex flex-wrap items-center justify-start gap-2 2xl:justify-end'>
 												<label className='relative'>
 													<Search
-														className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d8d8d]'
+														className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#595959]'
 														aria-hidden='true'
 													/>
 													<input
@@ -1490,7 +1508,7 @@ export default function StockDashboardPage() {
 												</label>
 												<label className='relative'>
 													<ArrowUpDown
-														className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d8d8d]'
+														className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#595959]'
 														aria-hidden='true'
 													/>
 													<select
@@ -1513,7 +1531,7 @@ export default function StockDashboardPage() {
 								<div className='border-t border-deep-tidal-teal/25 bg-white'>
 									<div className='bg-[#f4f4f7] p-4 2xl:hidden'>
 										<label className='block'>
-											<span className='mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#777]'>Discount type</span>
+											<span className='mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#595959]'>Discount type</span>
 											<select
 												value={promoKind}
 												onChange={(event) => setPromoKind(event.target.value as PromoCodeKind)}
@@ -1532,7 +1550,7 @@ export default function StockDashboardPage() {
 									<div className='hidden bg-white px-5 py-4 2xl:block'>
 										<div
 											className='inline-flex items-center gap-1 rounded-xl bg-[#f1f1f3] p-1'
-											role='tablist'
+							role='group'
 											aria-label='Discount code types'>
 											{(['affiliate', 'promo', 'general'] as const).map((kind) => {
 												const selected = promoKind === kind;
@@ -1541,13 +1559,12 @@ export default function StockDashboardPage() {
 													<button
 														key={kind}
 														type='button'
-														role='tab'
-														aria-selected={selected}
+									aria-pressed={selected}
 														onClick={() => setPromoKind(kind)}
 														className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-tidal-teal/30 ${
 															selected
 																? 'bg-white text-deep-tidal-teal shadow-sm ring-1 ring-black/5'
-																: 'text-[#626262] hover:bg-white/60 hover:text-[#303030]'
+																: 'text-[#595959] hover:bg-white/60 hover:text-[#303030]'
 														}`}>
 														{kind === 'affiliate' ? (
 															<HandCoins
@@ -1573,7 +1590,7 @@ export default function StockDashboardPage() {
 												);
 											})}
 										</div>
-										<p className='mt-2 pl-1 text-sm text-[#777]'>{PROMO_KIND_DETAILS[promoKind].description}</p>
+										<p className='mt-2 pl-1 text-sm text-[#595959]'>{PROMO_KIND_DETAILS[promoKind].description}</p>
 									</div>
 									<div className='flex flex-wrap items-center justify-start gap-2 px-4 py-3 sm:px-5 2xl:justify-end'>
 										<button
@@ -1596,7 +1613,7 @@ export default function StockDashboardPage() {
 											<div className='rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800 mb-4'>{promoCodesError ?? savePromosError}</div>
 										)}
 										{promoCodesLoading ? (
-											<div className='text-[#6a6a6a] py-8'>Loading promo codes...</div>
+											<div className='text-[#595959] py-8'>Loading promo codes...</div>
 										) : (
 											<div className='-mx-4 divide-y divide-black/10 sm:-mx-5'>
 												{visiblePromoCodes.length === 0 && (
@@ -1604,7 +1621,7 @@ export default function StockDashboardPage() {
 														<p className='text-sm font-medium text-[#454545]'>
 															No {PROMO_KIND_DETAILS[promoKind].label.toLowerCase()} {promoSearchValue ? 'match your search' : 'yet'}.
 														</p>
-														{!promoSearchValue && <p className='mt-1 text-xs text-[#777]'>Use the add button above to create one.</p>}
+														{!promoSearchValue && <p className='mt-1 text-xs text-[#595959]'>Use the add button above to create one.</p>}
 													</div>
 												)}
 												{visiblePromoCodes.map(({ promo, index: i }) => (
@@ -1635,6 +1652,7 @@ export default function StockDashboardPage() {
 																<button
 																	type='button'
 																	onClick={() => handleRemovePromo(i)}
+												aria-label={`Remove discount code ${promo.code || i + 1}`}
 																	className='inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50'>
 																	<Trash2
 																		className='h-3.5 w-3.5'
@@ -1647,7 +1665,7 @@ export default function StockDashboardPage() {
 
 														<div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-4'>
 															<label className='block'>
-																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#777]'>Code</span>
+																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Code</span>
 																<input
 																	type='text'
 																	value={promo.code}
@@ -1657,7 +1675,7 @@ export default function StockDashboardPage() {
 																/>
 															</label>
 															<label className='block'>
-																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#777]'>Discount</span>
+																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Discount</span>
 																<span className='relative block'>
 																	<input
 																		type='number'
@@ -1667,21 +1685,21 @@ export default function StockDashboardPage() {
 																		onChange={(event) => handlePromoChange(i, 'discount', Number(event.target.value) || 0)}
 																		className='w-full rounded-lg border border-black/10 bg-white py-2 pl-3 pr-8 text-sm focus:border-deep-tidal-teal focus:outline-none'
 																	/>
-																	<span className='pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-[#6a6a6a]'>%</span>
+																	<span className='pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-[#595959]'>%</span>
 																</span>
 															</label>
 															<div>
-																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#777]'>Products</span>
+																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Products</span>
 																<details className='group relative w-full text-sm'>
 																	<summary className='flex cursor-pointer list-none items-center justify-between gap-2 rounded border border-black/10 bg-white px-3 py-2 text-[#2f2f2f] [&::-webkit-details-marker]:hidden'>
 																		<span>{promo.productIds?.length ? `${promo.productIds.length} selected` : 'All products'}</span>
 																		<ChevronDown
-																			className='h-4 w-4 text-[#6a6a6a] transition-transform group-open:rotate-180'
+																			className='h-4 w-4 text-[#595959] transition-transform group-open:rotate-180'
 																			aria-hidden='true'
 																		/>
 																	</summary>
 																	<div className='absolute left-0 top-full z-20 mt-2 max-h-64 w-64 overflow-y-auto rounded-lg border border-black/10 bg-white p-2 shadow-lg'>
-																		<p className='px-2 pb-2 text-xs text-[#6a6a6a]'>No selection applies the code to every product.</p>
+																		<p className='px-2 pb-2 text-xs text-[#595959]'>No selection applies the code to every product.</p>
 																		{rows.map((product) => (
 																			<label
 																				key={product.id}
@@ -1702,9 +1720,9 @@ export default function StockDashboardPage() {
 																</details>
 															</div>
 															<label className='block'>
-																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#777]'>Minimum order</span>
+																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Minimum order</span>
 																<span className='relative block'>
-																	<span className='pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-[#6a6a6a]'>$</span>
+																	<span className='pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-[#595959]'>$</span>
 																	<input
 																		type='number'
 																		min={0}
@@ -1719,7 +1737,7 @@ export default function StockDashboardPage() {
 															{promoKind === 'affiliate' && (
 																<>
 																	<label className='block'>
-																		<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#777]'>
+																		<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>
 																			Affiliate name
 																		</span>
 																		<input
@@ -1731,7 +1749,7 @@ export default function StockDashboardPage() {
 																		/>
 																	</label>
 																	<label className='block'>
-																		<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#777]'>Commission</span>
+																		<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Commission</span>
 																		<span className='relative block'>
 																			<input
 																				type='number'
@@ -1742,7 +1760,7 @@ export default function StockDashboardPage() {
 																				onChange={(event) => handlePromoChange(i, 'commissionPercentage', Number(event.target.value) || 0)}
 																				className='w-full rounded-lg border border-black/10 bg-white py-2 pl-3 pr-8 text-sm focus:border-deep-tidal-teal focus:outline-none'
 																			/>
-																			<span className='pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-[#6a6a6a]'>
+																			<span className='pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-[#595959]'>
 																				%
 																			</span>
 																		</span>
@@ -1753,7 +1771,7 @@ export default function StockDashboardPage() {
 															{promoKind !== 'general' && (
 																<>
 																	<label className='block'>
-																		<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#777]'>Starts</span>
+																		<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Starts</span>
 																		<input
 																			type='date'
 																			value={promo.startDate ?? ''}
@@ -1762,7 +1780,7 @@ export default function StockDashboardPage() {
 																		/>
 																	</label>
 																	<label className='block'>
-																		<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#777]'>Ends</span>
+																		<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Ends</span>
 																		<input
 																			type='date'
 																			value={promo.endDate ?? ''}
@@ -1774,7 +1792,7 @@ export default function StockDashboardPage() {
 															)}
 
 															<div>
-																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#777]'>Shipping</span>
+																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Shipping</span>
 																<label className='flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-black/10 bg-white px-3 py-2 text-sm'>
 																	<input
 																		type='checkbox'
@@ -1801,13 +1819,13 @@ export default function StockDashboardPage() {
 							<div className='rounded-2xl border border-black/5 bg-white p-4 shadow-sm md:p-6'>
 								<div className='mb-5 grid items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_auto]'>
 									<div>
-										<h2 className='text-xl font-semibold text-[#1f1f1f]'>Clients</h2>
-										<p className='mt-1 text-sm text-[#7a7a7a]'>{visibleClients.length} of {clients.length} clients</p>
+										<h1 className='text-xl font-semibold text-[#1f1f1f]'>Clients</h1>
+										<p className='mt-1 text-sm text-[#595959]'>{visibleClients.length} of {clients.length} clients</p>
 									</div>
 									<div className='grid w-full grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] 2xl:w-auto 2xl:justify-self-end'>
 										<label className='relative block'>
 											<Search
-												className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d8d8d]'
+												className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#595959]'
 												aria-hidden='true'
 											/>
 											<input
@@ -1821,7 +1839,7 @@ export default function StockDashboardPage() {
 										</label>
 										<label className='relative block'>
 											<ArrowUpDown
-												className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d8d8d]'
+												className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#595959]'
 												aria-hidden='true'
 											/>
 											<select
@@ -1852,24 +1870,24 @@ export default function StockDashboardPage() {
 												</span>
 												<div>
 													<p className='text-sm font-semibold text-[#2f2f2f]'>Client insights</p>
-													<p className='text-xs text-[#7a7a7a]'>Survey and acquisition statistics</p>
+													<p className='text-xs text-[#595959]'>Survey and acquisition statistics</p>
 												</div>
 											</div>
 											<ChevronDown
-												className='h-4 w-4 text-[#7a7a7a] transition-transform group-open:rotate-180'
+												className='h-4 w-4 text-[#595959] transition-transform group-open:rotate-180'
 												aria-hidden='true'
 											/>
 										</summary>
 										<div className='grid grid-cols-2 gap-3 border-t border-black/5 p-4 md:grid-cols-3 xl:grid-cols-6'>
 											<div className='rounded-xl bg-[#f4f4f7] p-3'>
-												<p className='text-xs uppercase text-[#7a7a7a]'>Total clients</p>
+												<p className='text-xs uppercase text-[#595959]'>Total clients</p>
 												<p className='text-2xl font-semibold text-[#1f1f1f]'>{surveyAnalytics.totalClients}</p>
 											</div>
 											<div className='rounded-xl bg-[#f4f4f7] p-3'>
-												<p className='text-xs uppercase text-[#7a7a7a]'>Survey responses</p>
+												<p className='text-xs uppercase text-[#595959]'>Survey responses</p>
 												<p className='text-2xl font-semibold text-[#1f1f1f]'>
 													{surveyAnalytics.withSurveyData}{' '}
-													<span className='text-sm font-medium text-[#7a7a7a]'>
+													<span className='text-sm font-medium text-[#595959]'>
 														({Math.round((surveyAnalytics.withSurveyData / surveyAnalytics.totalClients) * 100)}%)
 													</span>
 												</p>
@@ -1881,12 +1899,12 @@ export default function StockDashboardPage() {
 														key={source}
 														className='rounded-xl bg-[#f4f4f7] p-3'>
 														<p
-															className='truncate text-xs uppercase text-[#7a7a7a]'
+															className='truncate text-xs uppercase text-[#595959]'
 															title={source}>
 															{source}
 														</p>
 														<p className='text-2xl font-semibold text-[#1f1f1f]'>
-															{count} <span className='text-sm font-medium text-[#7a7a7a]'>({surveyAnalytics.sourcePercentages[source]}%)</span>
+															{count} <span className='text-sm font-medium text-[#595959]'>({surveyAnalytics.sourcePercentages[source]}%)</span>
 														</p>
 													</div>
 												))}
@@ -1896,11 +1914,11 @@ export default function StockDashboardPage() {
 
 								{clientsError && <div className='rounded-lg bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-800 mb-4'>{clientsError}</div>}
 								{clientsLoading ? (
-									<div className='text-[#6a6a6a] py-8'>Loading clients...</div>
+									<div className='text-[#595959] py-8'>Loading clients...</div>
 								) : clients.length === 0 ? (
-									<div className='text-[#6a6a6a] py-8'>No clients yet.</div>
+									<div className='text-[#595959] py-8'>No clients yet.</div>
 								) : visibleClients.length === 0 ? (
-									<div className='rounded-lg bg-[#f4f4f7] px-4 py-8 text-center text-sm text-[#6a6a6a]'>No clients match your search.</div>
+									<div className='rounded-lg bg-[#f4f4f7] px-4 py-8 text-center text-sm text-[#595959]'>No clients match your search.</div>
 								) : (
 									<>
 										<div className='grid items-start gap-3 md:grid-cols-2 lg:hidden'>
@@ -1927,7 +1945,7 @@ export default function StockDashboardPage() {
 																	{initials}
 																</div>
 																<div className='min-w-0 flex-1'>
-																	<h3 className='truncate font-semibold text-[#1f1f1f]'>{displayName}</h3>
+												<h2 className='truncate font-semibold text-[#1f1f1f]'>{displayName}</h2>
 																	{email ? (
 																		<a href={`mailto:${email}`} className='block truncate text-sm text-deep-tidal-teal underline-offset-2 hover:underline'>{email}</a>
 																	) : (
@@ -1938,17 +1956,17 @@ export default function StockDashboardPage() {
 
 															<div className='mt-4 grid grid-cols-2 gap-2'>
 																<div className='rounded-xl bg-[#f4f4f7] px-3 py-2.5'>
-																	<p className='text-[10px] font-semibold uppercase tracking-wide text-[#7a7a7a]'>Orders</p>
+																	<p className='text-[10px] font-semibold uppercase tracking-wide text-[#595959]'>Orders</p>
 																	<p className='mt-0.5 text-lg font-semibold text-[#1f1f1f]'>{Number(client.ordersCount ?? 0)}</p>
 																</div>
 																<div className='rounded-xl bg-eucalyptus-50 px-3 py-2.5'>
-																	<p className='text-[10px] font-semibold uppercase tracking-wide text-deep-tidal-teal/70'>Total spent</p>
+															<p className='text-[10px] font-semibold uppercase tracking-wide text-deep-tidal-teal'>Total spent</p>
 																	<p className='mt-0.5 text-lg font-semibold text-deep-tidal-teal'>${Number(client.totalSpent ?? 0).toFixed(2)}</p>
 																</div>
 															</div>
 
 															<div className='mt-3 flex items-center justify-between gap-3 text-xs'>
-																<span className='text-[#7a7a7a]'>Last order</span>
+																<span className='text-[#595959]'>Last order</span>
 																<span className='truncate font-medium text-[#3a3a3a]'>{String(client.lastOrderDate ?? '-')}</span>
 															</div>
 														</div>
@@ -1960,20 +1978,20 @@ export default function StockDashboardPage() {
 															</summary>
 															<dl className='space-y-3 border-t border-black/5 bg-[#fafafa] px-4 py-4 text-sm'>
 																<div>
-																	<dt className='text-xs font-medium text-[#7a7a7a]'>Address</dt>
+																	<dt className='text-xs font-medium text-[#595959]'>Address</dt>
 																	<dd className='mt-0.5 text-[#2f2f2f]'>{address || '-'}</dd>
 																</div>
 																<div>
-																	<dt className='text-xs font-medium text-[#7a7a7a]'>Products</dt>
+																	<dt className='text-xs font-medium text-[#595959]'>Products</dt>
 																	<dd className='mt-0.5 break-words text-[#2f2f2f]'>{products || '-'}</dd>
 																</div>
 																<div className='grid grid-cols-2 gap-3'>
 																	<div>
-																		<dt className='text-xs font-medium text-[#7a7a7a]'>Acquisition</dt>
+																		<dt className='text-xs font-medium text-[#595959]'>Acquisition</dt>
 																			<dd className='mt-0.5 text-[#2f2f2f]'>{acquisition || '-'}</dd>
 																	</div>
 																	<div>
-																		<dt className='text-xs font-medium text-[#7a7a7a]'>Discount</dt>
+																		<dt className='text-xs font-medium text-[#595959]'>Discount</dt>
 																			<dd className='mt-0.5 text-[#2f2f2f]'>{discounts || '-'}</dd>
 																	</div>
 																</div>
@@ -2002,7 +2020,7 @@ export default function StockDashboardPage() {
 												<col style={{ width: 150 }} />
 											</colgroup>
 											<thead className='bg-[#f4f4f7]'>
-												<tr className='text-left text-xs uppercase tracking-wide text-[#8d8d8d]'>
+												<tr className='text-left text-xs uppercase tracking-wide text-[#595959]'>
 													<th className='px-3 py-3 font-medium'>Email</th>
 													<th className='px-3 py-3 font-medium'>First Name</th>
 													<th className='px-3 py-3 font-medium'>Last Name</th>
@@ -2051,14 +2069,14 @@ export default function StockDashboardPage() {
 								<div className='p-4 md:p-6'>
 									<div className='grid items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_auto]'>
 										<div className='min-w-0'>
-											<h1 className='text-xl font-semibold text-[#1f1f1f]'>Products List</h1>
+										<h1 className='text-xl font-semibold text-[#1f1f1f]'>Products List</h1>
 											<p className='mt-1 text-sm font-medium text-deep-tidal-teal'>Synced from Zoho Inventory</p>
-											<p className='mt-1 text-sm text-[#7a7a7a]'>{filteredRows.length} of {rows.length} products</p>
+											<p className='mt-1 text-sm text-[#595959]'>{filteredRows.length} of {rows.length} products</p>
 										</div>
 										<div className='grid w-full grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_auto] 2xl:w-auto 2xl:justify-self-end'>
 											<label className='relative block'>
 												<Search
-													className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d8d8d]'
+													className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#595959]'
 													aria-hidden='true'
 												/>
 												<input
@@ -2072,7 +2090,7 @@ export default function StockDashboardPage() {
 											</label>
 											<label className='relative block'>
 												<ArrowUpDown
-													className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8d8d8d]'
+													className='pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#595959]'
 													aria-hidden='true'
 												/>
 												<select
@@ -2095,7 +2113,7 @@ export default function StockDashboardPage() {
 										<div className='mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800'>{productsError ?? saveError}</div>
 									)}
 								</div>
-								{isLoading && <div className='border-t border-black/5 p-6 text-[#6a6a6a]'>Loading products from Zoho Inventory...</div>}
+								{isLoading && <div className='border-t border-black/5 p-6 text-[#595959]'>Loading products from Zoho Inventory...</div>}
 								{!isLoading && filteredRows.length > 0 && (
 									<>
 										<div className='grid items-start gap-3 border-t border-black/5 bg-[#f4f4f7] p-3 md:grid-cols-2 md:p-4 lg:hidden'>
@@ -2106,8 +2124,8 @@ export default function StockDashboardPage() {
 														<div className='p-4'>
 															<div className='flex items-start justify-between gap-3'>
 																<div className='min-w-0'>
-																	<h3 className='truncate font-semibold text-[#1f1f1f]'>{product.name}{product.mg ? ` ${product.mg}` : ''}</h3>
-																	<p className='mt-0.5 truncate text-xs text-[#7a7a7a]'>{product.category || 'Uncategorized'}{product.sku ? ` · ${product.sku}` : ''}</p>
+											<h2 className='truncate font-semibold text-[#1f1f1f]'>{product.name}{product.mg ? ` ${product.mg}` : ''}</h2>
+																	<p className='mt-0.5 truncate text-xs text-[#595959]'>{product.category || 'Uncategorized'}{product.sku ? ` · ${product.sku}` : ''}</p>
 																</div>
 															<div className='flex shrink-0 items-center gap-1.5'>
 																{resolvedCoa ? (
@@ -2130,12 +2148,12 @@ export default function StockDashboardPage() {
 
 															<div className='mt-4 grid grid-cols-2 gap-2'>
 																<div className={`rounded-xl px-3 py-2.5 ${product.stock <= 5 ? 'bg-amber-50' : 'bg-[#f4f4f7]'}`}>
-																	<p className={`text-[10px] font-semibold uppercase tracking-wide ${product.stock <= 5 ? 'text-amber-700' : 'text-[#7a7a7a]'}`}>Stock</p>
+																	<p className={`text-[10px] font-semibold uppercase tracking-wide ${product.stock <= 5 ? 'text-amber-700' : 'text-[#595959]'}`}>Stock</p>
 																	<p className='mt-0.5 text-lg font-semibold text-[#1f1f1f]'>{product.stock}</p>
 																	{product.stock <= 5 && <p className='text-[10px] font-semibold text-amber-700'>Low stock</p>}
 																</div>
 																<div className='rounded-xl bg-eucalyptus-50 px-3 py-2.5'>
-																	<p className='text-[10px] font-semibold uppercase tracking-wide text-deep-tidal-teal/70'>Price</p>
+														<p className='text-[10px] font-semibold uppercase tracking-wide text-deep-tidal-teal'>Price</p>
 																	<p className='mt-0.5 text-lg font-semibold text-deep-tidal-teal'>${Number(product.price).toFixed(2)}</p>
 																</div>
 															</div>
@@ -2147,7 +2165,7 @@ export default function StockDashboardPage() {
 
 										<div className='hidden overflow-x-auto border-t border-black/5 bg-[#f4f4f7] lg:block'>
 											<div className='min-w-[880px]'>
-											<div className='px-6 py-3 text-xs uppercase tracking-wide text-[#8d8d8d] border-b border-black/5'>
+											<div className='px-6 py-3 text-xs uppercase tracking-wide text-[#595959] border-b border-black/5'>
 												<div className='grid grid-cols-[minmax(180px,1.75fr)_minmax(130px,1.35fr)_minmax(70px,0.7fr)_minmax(70px,0.7fr)_minmax(130px,1fr)] gap-4 items-center text-left'>
 													<span>Product name</span>
 													<span>COA file</span>
@@ -2216,7 +2234,7 @@ export default function StockDashboardPage() {
 															<div className='mt-4 border-t border-black/5 pt-4'>
 																<div className='grid grid-cols-1 lg:grid-cols-6 gap-4'>
 																	<div>
-																		<label className='block text-xs uppercase tracking-wide text-[#7a7a7a] mb-2'>Title</label>
+																		<label className='block text-xs uppercase tracking-wide text-[#595959] mb-2'>Title</label>
 																		<input
 																			type='text'
 																			value={product.name}
@@ -2226,7 +2244,7 @@ export default function StockDashboardPage() {
 																		/>
 																	</div>
 																	<div>
-																		<label className='block text-xs uppercase tracking-wide text-[#7a7a7a] mb-2'>Subtitle</label>
+																		<label className='block text-xs uppercase tracking-wide text-[#595959] mb-2'>Subtitle</label>
 																		<input
 																			type='text'
 																			value={product.subtitle ?? ''}
@@ -2236,7 +2254,7 @@ export default function StockDashboardPage() {
 																		/>
 																	</div>
 																	<div>
-																		<label className='block text-xs uppercase tracking-wide text-[#7a7a7a] mb-2'>Price</label>
+																		<label className='block text-xs uppercase tracking-wide text-[#595959] mb-2'>Price</label>
 																		<input
 																			type='number'
 																			min={0}
@@ -2248,7 +2266,7 @@ export default function StockDashboardPage() {
 																		/>
 																	</div>
 																	<div>
-																		<label className='block text-xs uppercase tracking-wide text-[#7a7a7a] mb-2'>Stock</label>
+																		<label className='block text-xs uppercase tracking-wide text-[#595959] mb-2'>Stock</label>
 																		<input
 																			type='number'
 																			min={0}
@@ -2260,7 +2278,7 @@ export default function StockDashboardPage() {
 																		/>
 																	</div>
 																	<div>
-																		<label className='block text-xs uppercase tracking-wide text-[#7a7a7a] mb-2'>Status</label>
+																		<label className='block text-xs uppercase tracking-wide text-[#595959] mb-2'>Status</label>
 																		<select
 																			value={product.status ?? 'published'}
 																			onChange={(event) => handleStatusChange(product.id, event.target.value as Product['status'])}
@@ -2272,7 +2290,7 @@ export default function StockDashboardPage() {
 																		</select>
 																	</div>
 																	<div>
-																		<label className='block text-xs uppercase tracking-wide text-[#7a7a7a] mb-2'>Milligrams (mg)</label>
+																		<label className='block text-xs uppercase tracking-wide text-[#595959] mb-2'>Milligrams (mg)</label>
 																		<input
 																			type='text'
 																			value={product.mg ?? ''}
@@ -2284,7 +2302,7 @@ export default function StockDashboardPage() {
 																</div>
 																<div className='mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4'>
 																	<div>
-																		<label className='block text-xs uppercase tracking-wide text-[#7a7a7a] mb-2'>Image URL</label>
+																		<label className='block text-xs uppercase tracking-wide text-[#595959] mb-2'>Image URL</label>
 																		<input
 																			type='text'
 																			value={product.image}
@@ -2294,7 +2312,7 @@ export default function StockDashboardPage() {
 																		/>
 																	</div>
 																	<div>
-																		<label className='block text-xs uppercase tracking-wide text-[#7a7a7a] mb-2'>Category</label>
+																		<label className='block text-xs uppercase tracking-wide text-[#595959] mb-2'>Category</label>
 																		<input
 																			type='text'
 																			value={product.category}
@@ -2304,7 +2322,7 @@ export default function StockDashboardPage() {
 																		/>
 																	</div>
 																	<div className='lg:col-span-2'>
-																		<label className='block text-xs uppercase tracking-wide text-[#7a7a7a] mb-2'>Description</label>
+																		<label className='block text-xs uppercase tracking-wide text-[#595959] mb-2'>Description</label>
 																		<textarea
 																			rows={2}
 																			value={product.description}
@@ -2314,7 +2332,7 @@ export default function StockDashboardPage() {
 																		/>
 																	</div>
 																	<div className='lg:col-span-2'>
-																		<label className='block text-xs uppercase tracking-wide text-[#7a7a7a] mb-2'>Details</label>
+																		<label className='block text-xs uppercase tracking-wide text-[#595959] mb-2'>Details</label>
 																		<textarea
 																			rows={3}
 																			value={product.details ?? ''}
@@ -2324,7 +2342,7 @@ export default function StockDashboardPage() {
 																		/>
 																	</div>
 																	<div className='lg:col-span-2'>
-																		<label className='block text-xs uppercase tracking-wide text-[#7a7a7a] mb-2'>Icons (comma separated)</label>
+																		<label className='block text-xs uppercase tracking-wide text-[#595959] mb-2'>Icons (comma separated)</label>
 																		<input
 																			type='text'
 																			value={(product.icons ?? []).join(', ')}
@@ -2343,7 +2361,7 @@ export default function StockDashboardPage() {
 										</div>
 									</>
 								)}
-								{!isLoading && filteredRows.length === 0 && <div className='border-t border-black/5 p-6 text-sm text-[#6a6a6a]'>No products match your search.</div>}
+								{!isLoading && filteredRows.length === 0 && <div className='border-t border-black/5 p-6 text-sm text-[#595959]'>No products match your search.</div>}
 							</div>
 						)}
 					</section>
@@ -2359,19 +2377,21 @@ export default function StockDashboardPage() {
 						onClick={() => setIsMobileMenuOpen(false)}
 					/>
 					<div
+						ref={mobileMenuDialogRef}
+						tabIndex={-1}
 						role='dialog'
 						aria-modal='true'
-						aria-label='More dashboard navigation'
+						aria-labelledby='dashboard-more-title'
 						className='absolute inset-x-0 bottom-0 max-h-[78vh] overflow-y-auto rounded-t-[28px] bg-white px-4 pb-[calc(6.25rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl'>
 						<div className='mx-auto mb-4 h-1.5 w-11 rounded-full bg-black/15' />
 						<div className='mb-3 flex items-center justify-between'>
 							<div>
-								<p className='text-lg font-semibold text-[#1f1f1f]'>More</p>
-								<p className='text-sm text-[#7a7a7a]'>Dashboard sections and account actions</p>
+								<h2 id='dashboard-more-title' className='text-lg font-semibold text-[#1f1f1f]'>More</h2>
+								<p className='text-sm text-[#595959]'>Dashboard sections and account actions</p>
 							</div>
 							<button
 								type='button'
-								onClick={() => setIsMobileMenuOpen(false)}
+								onClick={closeMobileMenu}
 								className='flex h-10 w-10 items-center justify-center rounded-full bg-[#f4f4f7] text-[#4a4a4a]'
 								aria-label='Close menu'>
 								<X className='h-5 w-5' aria-hidden='true' />
@@ -2444,7 +2464,7 @@ export default function StockDashboardPage() {
 								type='button'
 								onClick={() => selectMobileTab(tab)}
 								aria-current={isActive ? 'page' : undefined}
-								className={`relative flex min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-medium ${isActive ? 'text-deep-tidal-teal' : 'text-[#707070]'}`}>
+								className={`relative flex min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-medium ${isActive ? 'text-deep-tidal-teal' : 'text-[#595959]'}`}>
 								<span className={`flex h-8 min-w-12 items-center justify-center rounded-full px-3 ${isActive ? 'bg-eucalyptus-50' : ''}`}>
 									<Icon className='h-5 w-5' strokeWidth={isActive ? 2.5 : 2} aria-hidden='true' />
 								</span>
@@ -2465,7 +2485,7 @@ export default function StockDashboardPage() {
 								type='button'
 								onClick={() => selectMobileTab(tab)}
 								aria-current={isActive ? 'page' : undefined}
-								className={`relative hidden min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-medium md:flex ${isActive ? 'text-deep-tidal-teal' : 'text-[#707070]'}`}>
+								className={`relative hidden min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-medium md:flex ${isActive ? 'text-deep-tidal-teal' : 'text-[#595959]'}`}>
 								<span className={`flex h-8 min-w-12 items-center justify-center rounded-full px-3 ${isActive ? 'bg-eucalyptus-50' : ''}`}>
 									<Icon className='h-5 w-5' strokeWidth={isActive ? 2.5 : 2} aria-hidden='true' />
 								</span>
@@ -2477,7 +2497,7 @@ export default function StockDashboardPage() {
 						type='button'
 						onClick={() => setIsMobileMenuOpen(true)}
 						aria-expanded={isMobileMenuOpen}
-						className={`relative flex min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-medium md:hidden ${isMoreTabActive || isMobileMenuOpen ? 'text-deep-tidal-teal' : 'text-[#707070]'}`}>
+						className={`relative flex min-w-0 flex-col items-center justify-center gap-1 text-[11px] font-medium md:hidden ${isMoreTabActive || isMobileMenuOpen ? 'text-deep-tidal-teal' : 'text-[#595959]'}`}>
 						<span className={`flex h-8 min-w-12 items-center justify-center rounded-full px-3 ${isMoreTabActive || isMobileMenuOpen ? 'bg-eucalyptus-50' : ''}`}>
 							<MoreHorizontal className='h-5 w-5' strokeWidth={isMoreTabActive || isMobileMenuOpen ? 2.5 : 2} aria-hidden='true' />
 						</span>

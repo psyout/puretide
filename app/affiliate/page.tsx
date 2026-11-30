@@ -27,7 +27,7 @@ export default function AffiliatePage() {
 	return (
 		<div className='min-h-screen overflow-hidden bg-[#efefef] font-outfit text-[#1C4855]'>
 			<Header />
-			<main>
+			<main id='main-content' tabIndex={-1}>
 				<section className='relative isolate overflow-hidden bg-[#1C4855] px-6 pb-[88px] pt-[112px] text-white lg:px-8'>
 					<div className='pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_22%,rgba(168,213,186,0.18),transparent_32%),radial-gradient(circle_at_12%_88%,rgba(77,167,182,0.18),transparent_38%)]' />
 					<div className='pointer-events-none absolute -right-28 top-24 -z-10 h-80 w-80 rounded-full border border-white/10 sm:h-[32rem] sm:w-[32rem]' />
@@ -43,7 +43,7 @@ export default function AffiliatePage() {
 							<h1 className='fade-up d1 mt-7 max-w-4xl text-balance text-[clamp(34px,5.5vw,58px)] font-bold leading-[1.1] tracking-[-0.02em]'>
 								Share better standards. <span className='text-eucalyptus-300'>Earn as you grow.</span>
 							</h1>
-							<p className='fade-up d2 mt-6 max-w-2xl text-[17px] font-light leading-[1.65] tracking-[0.01em] text-white/65'>
+							<p className='fade-up d2 mt-6 max-w-2xl text-[17px] font-light leading-[1.65] tracking-[0.01em] text-white/85'>
 								Turn thoughtful, responsible content into a long-term partnership. You bring the audience and the perspective; we provide a unique code and commission on
 								eligible paid orders.
 							</p>
@@ -63,7 +63,7 @@ export default function AffiliatePage() {
 									See how it works
 								</Link>
 							</div>
-							<p className='fade-up d4 mt-5 text-sm text-white/45'>Human-reviewed · Flexible content formats · Terms confirmed before launch</p>
+							<p className='fade-up d4 mt-5 text-sm text-white/80'>Human-reviewed · Flexible content formats · Terms confirmed before launch</p>
 						</div>
 						<div className='relative mx-auto w-full max-w-md lg:mx-0 lg:justify-self-end'>
 							<div className='absolute -inset-8 rounded-[3rem] bg-eucalyptus-300/10 blur-2xl' />
@@ -78,7 +78,7 @@ export default function AffiliatePage() {
 									</div>
 									<div className='mt-10 rounded-2xl border border-dashed border-deep-tidal-teal-800/25 bg-white/70 px-5 py-6 text-center'>
 										<p className='text-2xl font-semibold tracking-[0.14em]'>YOURCODE</p>
-										<p className='mt-2 text-sm text-deep-tidal-teal-600/70'>A code your community can remember</p>
+										<p className='mt-2 text-sm text-deep-tidal-teal-700'>A code your community can remember</p>
 									</div>
 									<div className='mt-8 grid grid-cols-2 gap-3'>
 										<div className='rounded-2xl bg-deep-tidal-teal-800 p-4 text-white'>
@@ -87,7 +87,7 @@ export default function AffiliatePage() {
 												aria-hidden='true'
 											/>
 											<p className='mt-5 text-sm font-semibold'>Tracked orders</p>
-											<p className='mt-1 text-xs text-white/55'>Every eligible sale counts</p>
+											<p className='mt-1 text-xs text-white/85'>Every eligible sale counts</p>
 										</div>
 										<div className='rounded-2xl bg-eucalyptus-200/65 p-4'>
 											<Megaphone
@@ -95,7 +95,7 @@ export default function AffiliatePage() {
 												aria-hidden='true'
 											/>
 											<p className='mt-5 text-sm font-semibold'>Your voice</p>
-											<p className='mt-1 text-xs text-deep-tidal-teal-700/65'>Create in your own style</p>
+											<p className='mt-1 text-xs text-deep-tidal-teal-700'>Create in your own style</p>
 										</div>
 									</div>
 								</div>
@@ -109,7 +109,7 @@ export default function AffiliatePage() {
 					className='scroll-mt-24 bg-[#efefef] px-6 py-[88px] lg:px-8'>
 					<div className='mx-auto max-w-6xl'>
 						<div className='max-w-[620px]'>
-							<p className='text-[11px] font-bold uppercase tracking-[0.26em] text-[#6EB4CC]'>From application to commission</p>
+							<p className='text-[11px] font-bold uppercase tracking-[0.26em] text-[#266278]'>From application to commission</p>
 							<h2 className='mt-4 text-balance text-[clamp(32px,5vw,52px)] font-bold leading-[1.1] tracking-[-0.02em]'>A simple partnership, built to last.</h2>
 							<p className='mt-5 text-[16px] leading-[1.75] text-[#3a6070]'>
 								No complicated onboarding. We agree on the terms, set up your code, and let great content do the rest.
@@ -120,7 +120,7 @@ export default function AffiliatePage() {
 								<article
 									key={step.number}
 									className='min-h-72 rounded-xl border border-[#dde8ed] bg-white p-7 transition-all hover:border-[#d4eaf3] hover:shadow-[0_4px_24px_rgba(110,180,204,0.12)]'>
-									<p className='text-sm font-semibold text-[#6EB4CC]'>{step.number}</p>
+									<p className='text-sm font-semibold text-[#266278]'>{step.number}</p>
 									<h3 className='mt-12 text-xl font-bold tracking-[-0.02em]'>{step.title}</h3>
 									<p className='mt-4 text-[14px] leading-[1.75] text-[#3a6070]'>{step.body}</p>
 								</article>
@@ -140,7 +140,7 @@ export default function AffiliatePage() {
 								<p className='mt-10 text-xs font-bold uppercase tracking-[0.22em] text-eucalyptus-300'>Responsible by design</p>
 								<h2 className='mt-4 text-4xl font-semibold tracking-[-0.035em]'>Clear standards protect everyone.</h2>
 							</div>
-							<p className='mt-12 text-sm leading-6 text-white/55'>Approved partners receive the full content guidelines before sharing their code.</p>
+							<p className='mt-12 text-sm leading-6 text-white/85'>Approved partners receive the full content guidelines before sharing their code.</p>
 						</div>
 						<div className='p-8 sm:p-12 lg:p-14'>
 							<p className='max-w-2xl text-lg leading-8 text-deep-tidal-teal-700/70'>
@@ -168,7 +168,7 @@ export default function AffiliatePage() {
 					className='scroll-mt-20 bg-white px-6 py-[88px] lg:px-8'>
 					<div className='mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16'>
 						<div className='lg:sticky lg:top-32 lg:self-start'>
-							<p className='text-[11px] font-bold uppercase tracking-[0.26em] text-[#6EB4CC]'>Become a partner</p>
+							<p className='text-[11px] font-bold uppercase tracking-[0.26em] text-[#266278]'>Become a partner</p>
 							<h2 className='mt-4 text-balance text-[clamp(32px,5vw,52px)] font-bold leading-[1.1] tracking-[-0.02em]'>Let’s build something worthwhile.</h2>
 							<p className='mt-6 text-[16px] leading-[1.75] text-[#3a6070]'>
 								You do not need a massive following. We look for trust, consistency, and a genuine fit with the Puretide standard.

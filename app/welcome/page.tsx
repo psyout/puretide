@@ -16,7 +16,7 @@ const values = [
 
 export default function WelcomePage() {
 	return (
-		<main className='min-h-screen bg-[#082f36] text-white'>
+		<main id='main-content' tabIndex={-1} className='min-h-screen bg-[#082f36] text-white'>
 			<section className='relative isolate flex min-h-[100svh] overflow-hidden'>
 				<div className='absolute inset-0 -z-20 bg-[radial-gradient(circle_at_75%_28%,rgba(105,190,215,0.34),transparent_30%),radial-gradient(circle_at_18%_78%,rgba(142,177,163,0.18),transparent_34%),linear-gradient(135deg,#06282f_0%,#0b4551_52%,#092c39_100%)]' />
 				<svg

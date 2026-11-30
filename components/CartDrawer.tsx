@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -9,38 +8,21 @@ import { useCart } from '@/context/CartContext';
 import { hasProductImage } from '@/lib/productImage';
 import ProductImagePlaceholder from '@/components/ProductImagePlaceholder';
 import { getProductDisplayName } from '@/lib/productVariant';
+import { useDialogFocus } from '@/components/useDialogFocus';
 
 export default function CartDrawer() {
 	const { cartItems, isCartDrawerOpen, lastAddedItemId, closeCartDrawer, getItemPrice, getTotal, removeFromCart, updateQuantity, automaticPromotion } = useCart();
-	const closeButtonRef = useRef<HTMLButtonElement>(null);
+	const dialogRef = useDialogFocus<HTMLElement>(isCartDrawerOpen, closeCartDrawer);
 	const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 	const lastAddedItem = cartItems.find((item) => item.id === lastAddedItemId) ?? cartItems[cartItems.length - 1];
 	const totalSavings = cartItems.reduce((sum, item) => sum + Math.max(0, item.price - getItemPrice(item)) * item.quantity, 0);
 
-	useEffect(() => {
-		if (!isCartDrawerOpen) return;
-		const previousOverflow = document.body.style.overflow;
-		document.body.style.overflow = 'hidden';
-		closeButtonRef.current?.focus();
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') closeCartDrawer();
-		};
-		document.addEventListener('keydown', handleKeyDown);
-		return () => {
-			document.body.style.overflow = previousOverflow;
-			document.removeEventListener('keydown', handleKeyDown);
-		};
-	}, [closeCartDrawer, isCartDrawerOpen]);
-
 	return (
 		<AnimatePresence>
 			{isCartDrawerOpen && (
-				<div
-					className='fixed inset-0 z-[200]'
-					aria-live='polite'>
-					<motion.button
-						type='button'
-						aria-label='Close cart'
+				<div className='fixed inset-0 z-[200]'>
+					<motion.div
+						aria-hidden='true'
 						className='absolute inset-0 h-full w-full cursor-default bg-deep-tidal-teal-900/35 backdrop-blur-[2px]'
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
@@ -48,6 +30,8 @@ export default function CartDrawer() {
 						onClick={closeCartDrawer}
 					/>
 					<motion.aside
+						ref={dialogRef}
+						tabIndex={-1}
 						role='dialog'
 						aria-modal='true'
 						aria-labelledby='cart-drawer-title'
@@ -56,6 +40,9 @@ export default function CartDrawer() {
 						exit={{ x: '100%' }}
 						transition={{ type: 'spring', damping: 30, stiffness: 300 }}
 						className='absolute right-0 top-0 flex h-full w-full max-w-[31rem] flex-col bg-white shadow-2xl'>
+						<p className='sr-only' role='status' aria-live='polite'>
+							Your cart now contains {itemCount} {itemCount === 1 ? 'item' : 'items'}.
+						</p>
 						<div className='flex items-center justify-between border-b border-deep-tidal-teal/10 px-6 py-5 sm:px-8'>
 							<div>
 								<p className='text-xs font-bold uppercase tracking-[0.18em]'>{lastAddedItem ? 'Added to your cart' : 'Your cart'}</p>
@@ -66,7 +53,6 @@ export default function CartDrawer() {
 								</h2>
 							</div>
 							<button
-								ref={closeButtonRef}
 								type='button'
 								onClick={closeCartDrawer}
 								className='rounded-full p-2 text-deep-tidal-teal-800 transition hover:bg-deep-tidal-teal/10'

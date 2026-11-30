@@ -2,9 +2,10 @@
 
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { PromotionCampaign } from '@/types/product';
+import { useDialogFocus } from '@/components/useDialogFocus';
 
 function titleParts(title: string): { primary: string; accent: string } {
 	const words = title.trim().split(/\s+/).filter(Boolean);
@@ -22,6 +23,8 @@ type PromotionModalProps = {
 export default function PromotionModal({ campaign }: PromotionModalProps) {
 	const pathname = usePathname();
 	const [isOpen, setIsOpen] = useState(false);
+	const close = useCallback(() => setIsOpen(false), []);
+	const dialogRef = useDialogFocus<HTMLDivElement>(isOpen, close);
 	const backgroundImage = campaign.backgroundImage?.trim() || '';
 	const hasBackgroundImage = true;
 	const { primary, accent } = titleParts(campaign.title);
@@ -54,10 +57,6 @@ export default function PromotionModal({ campaign }: PromotionModalProps) {
 		return () => window.clearTimeout(t);
 	}, [campaign.id, excluded]);
 
-	const close = () => {
-		setIsOpen(false);
-	};
-
 	const shopNow = () => {
 		close();
 		window.setTimeout(() => {
@@ -77,6 +76,8 @@ export default function PromotionModal({ campaign }: PromotionModalProps) {
 		<AnimatePresence>
 			{isOpen && (
 				<motion.div
+					ref={dialogRef}
+					tabIndex={-1}
 					className='fixed inset-0 z-[200] flex items-center justify-center overflow-y-auto overflow-x-hidden p-3 sm:p-4'
 					role='dialog'
 					aria-modal='true'
@@ -85,11 +86,10 @@ export default function PromotionModal({ campaign }: PromotionModalProps) {
 					animate={{ opacity: 1 }}
 					exit={{ opacity: 0 }}
 					transition={{ duration: 0.18, ease: 'easeOut' }}>
-					<motion.button
-						type='button'
+					<motion.div
+						aria-hidden='true'
 						className='absolute inset-0 bg-black/55 backdrop-blur-[1px]'
 						onClick={close}
-						aria-label='Close modal'
 						initial={{ opacity: 0 }}
 						animate={{ opacity: 1 }}
 						exit={{ opacity: 0 }}

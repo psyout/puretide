@@ -17,7 +17,7 @@ const standardSlides = [
 			? {
 					src: '/hero/hero-2.mp4?v=20261112',
 					mobileSrc: '/hero/hero-2-mobile.mp4?v=20261112',
-					poster: '/hero/hero-2-poster.jpg?v=20261112',
+					poster: '/hero/hero-2-poster.jpg',
 				}
 			: undefined,
 		description: (
@@ -47,7 +47,7 @@ const saleSlides = [
 			? {
 					src: '/hero/hero-2.mp4?v=20261112',
 					mobileSrc: '/hero/hero-2-mobile.mp4?v=20261112',
-					poster: '/hero/hero-2-poster.jpg?v=20261112',
+					poster: '/hero/hero-2-poster.jpg',
 				}
 			: undefined,
 		variant: 'sale' as const,

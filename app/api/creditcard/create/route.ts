@@ -1,18 +1,17 @@
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
-import { isIP } from 'net';
 import { readProducts } from '@/lib/productCatalog';
 import { readSheetPromoCodes } from '@/lib/stockSheet';
 import { getEffectiveShippingCost } from '@/lib/constants';
-import { getOrderByOrderNumberFromDb, markAbandonedCartsRecoveredByEmail, upsertOrderInDb } from '@/lib/ordersDb';
+import { completeCardPaymentReservation, getIdempotencyEntry, getOrderByOrderNumberFromDb, markAbandonedCartsRecoveredByEmail, reserveCardPaymentOrder, upsertOrderInDb, type IdempotencyEntry } from '@/lib/ordersDb';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { validateOrderPostalCodes } from '@/lib/postalValidation';
 import { validateCustomer, validateShippingAddress, validateStockAvailability } from '@/lib/orderValidation';
-import { getIdempotencyKey, getCachedCardPayment, setCachedCardPayment } from '@/lib/idempotency';
+import { getIdempotencyKey } from '@/lib/idempotency';
 import { normalizeCartItemsWithTrustedPrices } from '@/lib/trustedCartPricing';
 import { createOrderConfirmationToken } from '@/lib/orderConfirmationToken';
 import { buildSafeApiError } from '@/lib/apiError';
-import { createHostedCardPayment, getCardPaymentsConnection } from '@/lib/cardPaymentsApi';
+import { cardPaymentCheckoutUrl, CardPaymentsApiError, createHostedCardPayment, getCardPaymentByReference, getCardPaymentsConnection } from '@/lib/cardPaymentsApi';
 import { paymentCountryCode, paymentRegionCode } from '@/lib/paymentAddress';
 import { createAffiliateCommissionSnapshot } from '@/lib/affiliateCommissions';
 import { prepareMetaOrderTracking } from '@/lib/metaConversions';
@@ -76,6 +75,27 @@ function json(body: unknown, init: ResponseInit = {}) {
 	return NextResponse.json(body, { ...init, headers });
 }
 
+async function resumeCardPayment(entry: IdempotencyEntry, payloadHash: string) {
+	// Entries created before the payload-hash migration can still resume their
+	// original checkout URL. Every new reservation binds the key to its payload.
+	if (entry.payloadHash && entry.payloadHash !== payloadHash) return json({ ok: false, error: 'This checkout attempt was changed. Please start a new checkout.' }, { status: 409 });
+	const order = await getOrderByOrderNumberFromDb(entry.orderNumber);
+	if (!order || order.paymentStatus !== 'pending') return json({ ok: false, error: 'This payment has already been processed. Please check your order confirmation.' }, { status: 409 });
+	let redirectUrl = entry.redirectUrl;
+	if (!redirectUrl) {
+		try {
+			const payment = await getCardPaymentByReference(entry.orderNumber);
+			redirectUrl = cardPaymentCheckoutUrl(payment, entry.orderNumber, Math.round(Number(order.total) * 100));
+			await upsertOrderInDb({ ...order, cardPayments: { ...(order.cardPayments as Record<string, unknown> | undefined), id: payment.id, outcome: payment.outcome, final: payment.final } });
+			await completeCardPaymentReservation(entry.key, entry.orderNumber, redirectUrl);
+		} catch (error) {
+			if (!(error instanceof CardPaymentsApiError && error.status === 404)) console.error(JSON.stringify({ label: 'creditcard:resume_failed', orderNumber: entry.orderNumber }));
+			return json({ ok: false, error: 'Payment setup is still being verified. Please wait a moment before trying again.' }, { status: 503, headers: { 'Retry-After': '10' } });
+		}
+	}
+	return json({ ok: true, redirectUrl, orderNumber: entry.orderNumber, confirmationToken: createOrderConfirmationToken(entry.orderNumber) });
+}
+
 export async function POST(request: Request) {
 	if (!creditCardPaymentsEnabled()) {
 		return json({ ok: false, error: 'Credit card payments are temporarily unavailable. Please use e-transfer.' }, { status: 503 });
@@ -84,7 +104,7 @@ export async function POST(request: Request) {
 	const CHECKOUT_WINDOW_MS = 60 * 60 * 1000; // 1 hour
 
 	try {
-		const { allowed } = checkRateLimit(request, 'checkout', CHECKOUT_RATE_LIMIT, CHECKOUT_WINDOW_MS);
+		const { allowed, ip } = checkRateLimit(request, 'checkout', CHECKOUT_RATE_LIMIT, CHECKOUT_WINDOW_MS);
 		if (!allowed) {
 			return json({ ok: false, error: 'Too many requests. Please try again later.' }, { status: 429 });
 		}
@@ -92,25 +112,12 @@ export async function POST(request: Request) {
 		const rawPayload = (await request.json()) as OrderPayload & { company?: string; idempotencyKey?: string };
 
 		const idemKey = getIdempotencyKey(request, rawPayload);
-		if (idemKey) {
-			const cached = await getCachedCardPayment(idemKey);
-			if (cached) {
-				const cachedOrder = await getOrderByOrderNumberFromDb(cached.orderNumber);
-				const cachedPayment = cachedOrder?.cardPayments as { final?: boolean } | undefined;
-				if (cachedOrder?.paymentStatus !== 'pending' || cachedPayment?.final === true) {
-					return json({ ok: false, error: 'This payment has already been processed. Please check your order confirmation.' }, { status: 409 });
-				}
-				const cachedToken = createOrderConfirmationToken(cached.orderNumber);
-				return json({
-					ok: true,
-					redirectUrl: cached.redirectUrl,
-					orderNumber: cached.orderNumber,
-					confirmationToken: cachedToken ?? null,
-				});
-			}
-		}
+		if (!idemKey || !/^[A-Za-z0-9_-]{20,128}$/.test(idemKey)) return json({ ok: false, error: 'A valid checkout attempt key is required.' }, { status: 400 });
 
 		const { company: _hp, idempotencyKey: _idem, ...orderPayload } = rawPayload;
+		const payloadHash = crypto.createHash('sha256').update(JSON.stringify(orderPayload)).digest('hex');
+		const existingReservation = await getIdempotencyEntry(idemKey, 'card-payments:create');
+		if (existingReservation) return resumeCardPayment(existingReservation, payloadHash);
 
 		// This route is for credit card only; e-transfer uses POST /api/orders
 		if (orderPayload.paymentMethod !== 'creditcard') {
@@ -150,8 +157,8 @@ export async function POST(request: Request) {
 		if (shippingLine1.length > 256) {
 			return json({ ok: false, error: 'Shipping address is too long for card payment.' }, { status: 400 });
 		}
-		const ipAddress = request.headers.get('x-real-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-		if (!ipAddress || isIP(ipAddress) === 0) {
+		const ipAddress = ip;
+		if (ipAddress === 'anonymous') {
 			return json({ ok: false, error: 'Unable to verify your connection. Please try again.' }, { status: 400 });
 		}
 
@@ -228,9 +235,8 @@ export async function POST(request: Request) {
 			total,
 		};
 
-		const timestamp = Date.now();
 		const orderNumber = crypto.randomUUID().replace(/-/g, '').slice(0, 10);
-		const orderId = `order_${timestamp}`;
+		const orderId = `order_${crypto.randomUUID()}`;
 		const createdAt = new Date().toISOString();
 		const metaTracking = prepareMetaOrderTracking(request);
 
@@ -263,7 +269,14 @@ export async function POST(request: Request) {
 				nextCheckAt: new Date(Date.now() + 60_000).toISOString(),
 			},
 		};
-		await upsertOrderInDb(orderRecord as Record<string, unknown>);
+		const reservation = await reserveCardPaymentOrder({
+			key: idemKey,
+			orderNumber,
+			orderId,
+			payloadHash,
+			expiresAt: new Date(Date.now() + 25 * 60 * 1000).toISOString(),
+		}, orderRecord as Record<string, unknown>);
+		if (!reservation.reserved) return resumeCardPayment(reservation.entry, payloadHash);
 		const country = paymentCountryCode(payload.customer.country);
 		const payment = await createHostedCardPayment({
 			reference: orderNumber,
@@ -320,7 +333,7 @@ export async function POST(request: Request) {
 			}),
 		);
 
-		if (idemKey) await setCachedCardPayment(idemKey, orderNumber, payment.checkout_url!);
+		await completeCardPaymentReservation(idemKey, orderNumber, payment.checkout_url!);
 		return json({
 			ok: true,
 			redirectUrl: payment.checkout_url,

@@ -410,7 +410,7 @@ export default function ProductDetailClient({
 										)}
 									</div>
 									<div className='p-3'>
-										<h3 className='line-clamp-2 font-semibold leading-tight text-deep-tidal-teal-900'>{relatedProduct.name}</h3>
+										<h3 className='line-clamp-2 font-medium text-sm leading-tight text-deep-tidal-teal-900'>{relatedProduct.name}</h3>
 										<p className='mt-1 text-sm font-medium text-deep-tidal-teal-700'>
 											{relatedVariants.length > 1 ? 'From ' : ''}C${relatedPrice.toFixed(2)}
 										</p>

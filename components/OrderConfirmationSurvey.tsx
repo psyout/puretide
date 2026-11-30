@@ -25,7 +25,6 @@ export default function OrderConfirmationSurvey({ orderNumber, customerEmail, co
 	const [isSubmitted, setIsSubmitted] = useState(false);
 	const [isSubmitting, setIsSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const [shouldCollapse, setShouldCollapse] = useState(false);
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -57,10 +56,6 @@ export default function OrderConfirmationSurvey({ orderNumber, customerEmail, co
 			}
 
 			setIsSubmitted(true);
-			// Trigger collapse after animation completes (3 seconds)
-			setTimeout(() => {
-				setShouldCollapse(true);
-			}, 3000);
 		} catch (err) {
 			setError(err instanceof Error ? err.message : 'Failed to submit survey');
 		} finally {
@@ -68,13 +63,9 @@ export default function OrderConfirmationSurvey({ orderNumber, customerEmail, co
 		}
 	};
 
-	if (shouldCollapse) {
-		return null; // Component is collapsed/hidden
-	}
-
 	if (isSubmitted) {
 		return (
-			<div className='rounded-lg bg-green-50 border border-green-200 p-4 text-left animate-fade-in-out mt-4'>
+			<div role='status' aria-live='polite' className='rounded-lg bg-green-50 border border-green-200 p-4 text-left mt-4'>
 				<div className='flex items-center gap-2 mb-2'>
 					<svg
 						className='w-6 h-6 text-green-600'
@@ -97,8 +88,8 @@ export default function OrderConfirmationSurvey({ orderNumber, customerEmail, co
 
 	return (
 		<div className='mt-12 pt-8 border-t border-deep-tidal-teal/10'>
-			<div className='p-4 max-w-md'>
-				<h3 className='text-base font-semibold text-deep-tidal-teal-800 mb-3 text-left'>How did you hear about us?</h3>
+			<fieldset className='p-4 max-w-md'>
+				<legend className='text-base font-semibold text-deep-tidal-teal-800 mb-3 text-left'>How did you hear about us? (optional)</legend>
 
 				<form
 					onSubmit={handleSubmit}
@@ -130,6 +121,7 @@ export default function OrderConfirmationSurvey({ orderNumber, customerEmail, co
 					{selectedChoice === 'other' && (
 						<div className='mt-3'>
 							<input
+								aria-label='Please specify your answer'
 								type='text'
 								value={otherText}
 								onChange={(e) => {
@@ -142,7 +134,7 @@ export default function OrderConfirmationSurvey({ orderNumber, customerEmail, co
 						</div>
 					)}
 
-					{error && <div className='rounded bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-800'>{error}</div>}
+							{error && <div role='alert' className='rounded bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-800'>{error}</div>}
 
 					<button
 						type='submit'
@@ -175,7 +167,7 @@ export default function OrderConfirmationSurvey({ orderNumber, customerEmail, co
 						)}
 					</button>
 				</form>
-			</div>
+			</fieldset>
 		</div>
 	);
 }

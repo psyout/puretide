@@ -73,7 +73,7 @@ export default function FAQ() {
 			id='faqs'>
 			<div className='max-w-[980px] mx-auto'>
 				<div className='flex items-center gap-[14px] mb-4'>
-					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#6EB4CC]'>Frequently Asked</span>
+					<span className='text-sm font-bold tracking-[0.26em] uppercase text-[#266278]'>Frequently Asked</span>
 				</div>
 				<h2 className='text-[clamp(32px,5vw,52px)] font-bold text-[#1C4855] leading-[1.1] mb-4 tracking-[-0.02em]'>Common questions</h2>
 				<p className='text-[16px] text-[#3a6070] max-w-[660px] mb-10 leading-[1.75]'>Everything you might be wondering about peptides, our products, and how to get started.</p>
@@ -87,7 +87,7 @@ export default function FAQ() {
 								onClick={() => setOpenIndex(openIndex === index ? null : index)}>
 								{faq.q}
 								<svg
-									className={`w-[18px] h-[18px] flex-shrink-0 text-[#6EB4CC] transition-transform ${openIndex === index ? 'rotate-180' : ''}`}
+									className={`w-[18px] h-[18px] flex-shrink-0 text-[#266278] transition-transform ${openIndex === index ? 'rotate-180' : ''}`}
 									viewBox='0 0 24 24'
 									fill='none'
 									stroke='currentColor'

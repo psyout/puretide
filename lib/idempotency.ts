@@ -33,7 +33,6 @@ export async function setCachedCardPayment(key: string, orderNumber: string, red
 		expiresAt: new Date(Date.now() + 25 * 60 * 1000).toISOString(),
 	});
 }
-
 export async function setCachedOrder(key: string, orderNumber: string, orderId: string): Promise<void> {
 	const expiresAt = new Date(Date.now() + TTL_MS).toISOString();
 	await setIdempotencyEntry({

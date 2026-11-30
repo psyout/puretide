@@ -3,6 +3,9 @@ import PromoBannerWrapper from '@/components/PromoBannerWrapper';
 import { getCachedProducts } from '@/lib/sheetCache';
 import { products as fallbackProducts } from '@/lib/products';
 import type { Product } from '@/types/product';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { title: 'Your Cart | Pure Tide' };
 
 export default async function CartPage() {
 	const promoBannerEnabled = String(process.env.NEXT_PUBLIC_PROMO_BANNER_ENABLED ?? '').toLowerCase() === 'true';

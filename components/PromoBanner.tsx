@@ -9,7 +9,7 @@ interface PromoBannerProps {
 	cta?: string;
 	newsletterOfferEnabled?: boolean;
 	onCtaClick: () => void;
-	ctaButtonRef?: React.RefObject<HTMLButtonElement>;
+	ctaButtonRef?: React.RefObject<HTMLButtonElement | null>;
 	onHeightChange?: (height: number) => void;
 }
 

@@ -44,6 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 				/>
 			</head>
 			<body className='min-h-screen antialiased'>
+				<a href='#main-content' className='skip-link'>Skip to main content</a>
 				<Suspense fallback={null}>
 					<MetaPixel />
 				</Suspense>

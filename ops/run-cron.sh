@@ -57,6 +57,10 @@ case "$JOB" in
 		/usr/bin/curl --fail --show-error --silent --retry 2 --max-time 180 \
 			-X POST "http://127.0.0.1:3000/api/cron/card-payments" -H "x-cron-secret: $CRON_SECRET"
 		;;
+	retry-jobs)
+		/usr/bin/curl --fail --show-error --silent --retry 2 --max-time 180 \
+			"http://127.0.0.1:3000/api/cron/retry-jobs" -H "Authorization: Bearer ${RETRY_JOB_SECRET:-$CRON_SECRET}"
+		;;
 	*)
 		echo "Unknown cron job: $JOB"
 		exit 2

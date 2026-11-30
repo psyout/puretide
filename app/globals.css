@@ -4,6 +4,37 @@
 @tailwind components;
 @tailwind utilities;
 
+.skip-link {
+	position: fixed;
+	top: 0.75rem;
+	left: 0.75rem;
+	z-index: 1000;
+	transform: translateY(-200%);
+	padding: 0.75rem 1rem;
+	border-radius: 0.5rem;
+	background: #fff;
+	color: #123b46;
+	font-weight: 700;
+}
+
+.skip-link:focus-visible {
+	transform: translateY(0);
+	outline: 3px solid #123b46;
+	outline-offset: 2px;
+}
+
+:where(a, button, input, select, textarea, [role='button']):focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+	box-shadow: 0 0 0 5px #14505e;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hero-section video {
+		display: none;
+	}
+}
+
 :root {
 	--background: #f7fbfb;
 	--foreground: #2f3a3f;

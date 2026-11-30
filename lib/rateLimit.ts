@@ -2,6 +2,7 @@
  * In-memory rate limit by IP. No third party; resets on process restart.
  * Use for contact form and checkout to reduce bot/abuse.
  */
+import { isIP } from 'node:net';
 
 function normalizeIp(value: string): string {
 	let candidate = value.trim();
@@ -13,13 +14,13 @@ function normalizeIp(value: string): string {
 	if (/^\d+\.\d+\.\d+\.\d+:\d+$/.test(candidate)) {
 		candidate = candidate.split(':')[0];
 	}
-	const isIpv4 = /^(?:\d{1,3}\.){3}\d{1,3}$/.test(candidate);
-	const isIpv6 = /^[0-9a-fA-F:]+$/.test(candidate);
-	return isIpv4 || isIpv6 ? candidate : '';
+	return isIP(candidate) ? candidate : '';
 }
 
 function getClientIp(request: Request): string {
-	const directHeaders = ['cf-connecting-ip', 'x-real-ip', 'x-vercel-forwarded-for'];
+	// Nginx overwrites X-Real-IP with its observed peer address. Other forwarding
+	// headers can be supplied by clients and must not outrank that value.
+	const directHeaders = ['x-real-ip', 'x-vercel-forwarded-for', 'cf-connecting-ip'];
 	for (const header of directHeaders) {
 		const value = request.headers.get(header);
 		if (!value) continue;

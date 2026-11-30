@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { listOrdersFromDb } from '@/lib/ordersDb';
+import { listPendingCardOrdersFromDb } from '@/lib/ordersDb';
 import { reconcileCardPayment } from '@/lib/cardPaymentsReconciliation';
 import { CardPaymentsApiError } from '@/lib/cardPaymentsApi';
 
@@ -12,8 +12,7 @@ export async function POST(request: NextRequest) {
 		return NextResponse.json({ ok: false, error: 'Unauthorized.' }, { status: 401 });
 	}
 	const now = Date.now();
-	const due = (await listOrdersFromDb()).filter((order) => {
-		if (order.paymentProvider !== 'gatewaylinx_api' || order.paymentStatus !== 'pending') return false;
+	const due = (await listPendingCardOrdersFromDb()).filter((order) => {
 		const card = order.cardPayments as { final?: boolean; nextCheckAt?: string | null } | undefined;
 		return card?.final !== true && (!card?.nextCheckAt || Date.parse(card.nextCheckAt) <= now);
 	}).slice(0, 10);

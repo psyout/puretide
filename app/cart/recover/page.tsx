@@ -39,7 +39,7 @@ export default function RecoverCartPage() {
 	}, [restoreCart, router, searchParams]);
 
 	return (
-		<main className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50 flex items-center justify-center px-6'>
+		<main id='main-content' tabIndex={-1} className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50 flex items-center justify-center px-6'>
 			<div className='max-w-lg w-full rounded-2xl bg-white border border-black/10 shadow-lg p-8 text-center'>
 				<h1 className='text-2xl font-bold text-deep-tidal-teal-800 mb-3'>{error ? 'We could not restore your cart' : 'Restoring your cart…'}</h1>
 				<p className='text-deep-tidal-teal-600'>{error ?? 'Checking current prices and availability.'}</p>

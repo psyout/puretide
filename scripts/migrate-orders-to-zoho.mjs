@@ -14,24 +14,23 @@ import { simpleParser } from 'mailparser';
 // OLD SERVER (source)
 const OLD_SERVER = {
 	user: 'orders@puretide.ca',
-	password: 'AvocadoPep2026',
+	password: process.env.MIGRATION_OLD_PASSWORD,
 	host: 'mail.puretide.ca',
 	port: 993,
 	tls: true,
-	tlsOptions: { rejectUnauthorized: false },
 };
 
 // NEW ZOHO SERVER (destination)
 const ZOHO_IMAP = {
 	user: 'orders@puretide.ca',
-	password: 'Ah7dh6h2fknP',
+	password: process.env.MIGRATION_ZOHO_PASSWORD,
 	host: 'imap.zohocloud.ca',
 	port: 993,
 	tls: true,
 };
 
 // Configuration
-const DRY_RUN = false; // Set to false to actually migrate
+const DRY_RUN = process.env.MIGRATION_DRY_RUN !== 'false';
 const BATCH_SIZE = 10; // Number of emails to migrate at once
 const MAILBOX = 'INBOX'; // Change to migrate other folders
 
@@ -133,9 +132,8 @@ async function uploadToZoho(emailData, zohoImap) {
 async function migrateEmails() {
 	console.log('🚀 Starting email migration for orders@puretide.ca...\n');
 
-	if (!OLD_SERVER.password) {
-		console.error('❌ ERROR: Please set OLD_SERVER.password in the script');
-		console.error('   This is your password for mail.puretide.ca\n');
+	if (!OLD_SERVER.password || (!DRY_RUN && !ZOHO_IMAP.password)) {
+		console.error('Set MIGRATION_OLD_PASSWORD and MIGRATION_ZOHO_PASSWORD in the environment before migrating.');
 		process.exit(1);
 	}
 

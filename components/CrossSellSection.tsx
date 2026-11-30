@@ -110,7 +110,7 @@ export default function CrossSellSection({ className = '' }: CrossSellSectionPro
 											{product.description && <p className='text-xs text-deep-tidal-teal-600 mt-1 line-clamp-2'>{product.description}</p>}
 										</div>
 										{(automaticPromotion || product.savings) && (
-											<span className='inline-flex items-center px-2 py-1 rounded-full text-xs font-bold bg-red-500 text-white flex-shrink-0'>
+											<span className='inline-flex items-center px-2 py-1 rounded-full text-xs font-bold bg-red-700 text-white flex-shrink-0'>
 												{automaticPromotion ? `${automaticPromotion.discount}% OFF` : product.savings}
 											</span>
 										)}
@@ -127,10 +127,12 @@ export default function CrossSellSection({ className = '' }: CrossSellSectionPro
 											) : null}
 										</div>
 										<button
+							type='button'
 											onClick={() => handleAddToCart(product)}
 											disabled={addingProductId === product.id}
+							aria-label={`${addingProductId === product.id ? 'Adding' : 'Add'} ${product.name} to cart`}
 											className='site-cta cta-primary cta-compact gap-1 px-3 py-1.5'>
-											<Plus className='w-3 h-3' />
+							<Plus className='w-3 h-3' aria-hidden='true' />
 											{addingProductId === product.id ? 'Adding...' : 'Add'}
 										</button>
 									</div>

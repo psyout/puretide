@@ -23,6 +23,8 @@ const nextConfig = {
 	poweredByHeader: false,
 	// Smaller deployment footprint and faster startups
 	output: 'standalone',
+	// Retain the existing webpack integrations while upgrading to Next.js 16.
+	// Turbopack can be evaluated after the runtime and payment paths are stable.
 	// Disable source maps in production to prevent 404 errors and improve security
 	productionBrowserSourceMaps: false,
 	// Optimize remote images (product bottles from CDN)
@@ -34,17 +36,8 @@ const nextConfig = {
 			},
 		],
 	},
-	// Reduce client bundle size for icon library
-	experimental: {
-		optimizePackageImports: ['lucide-react'],
-		// Prevents MODULE_NOT_FOUND vendor-chunks errors with googleapis
-		serverComponentsExternalPackages: ['googleapis', 'sql.js'],
-		// sql.js loads its WebAssembly binary at runtime, so Next cannot discover it
-		// from the JavaScript import alone. Keep it in every standalone server trace.
-		outputFileTracingIncludes: {
-			'/*': ['./node_modules/sql.js/dist/sql-wasm.wasm'],
-		},
-	},
+	// Keep server-only integrations out of the client bundle.
+	serverExternalPackages: ['googleapis', 'better-sqlite3'],
 	// Security & privacy: block indexing (keep under the radar) + harden headers
 	async headers() {
 		const isDev = process.env.NODE_ENV !== 'production';
@@ -76,7 +69,7 @@ const nextConfig = {
 							"default-src 'self'",
 							"script-src 'self' 'unsafe-eval' 'unsafe-inline' https://connect.facebook.net",
 							"style-src 'self' 'unsafe-inline' fonts.googleapis.com",
-							"img-src 'self' data: blob: https://www.facebook.com",
+							"img-src 'self' data: blob: https://www.facebook.com https://s.gravatar.com",
 							"font-src 'self' data: fonts.gstatic.com",
 							"connect-src 'self' https://www.facebook.com https://connect.facebook.net",
 							"frame-src 'self' https://www.facebook.com",

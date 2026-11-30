@@ -14,6 +14,7 @@ import { SHIPPING_COSTS, getEffectiveShippingCost, FREE_SHIPPING_THRESHOLD } fro
 import { AUTOMATIC_SITEWIDE_PROMO_CODE, getSalePrice } from '@/lib/promo';
 import StoreBreadcrumb from './StoreBreadcrumb';
 import { getProductDisplayName } from '@/lib/productVariant';
+import { useDialogFocus } from '@/components/useDialogFocus';
 
 const ETRANSFER_PROVIDER = String(process.env.NEXT_PUBLIC_ETRANSFER_PROVIDER ?? 'manual').toLowerCase() === 'bluepeak' ? 'bluepeak' : 'manual';
 const FRIENDS_FAMILY_ENABLED = String(process.env.NEXT_PUBLIC_FRIENDS_FAMILY_ENABLED ?? '').toLowerCase() === 'true';
@@ -98,6 +99,8 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 	const [abandonedCartAvailability, setAbandonedCartAvailability] = useState<{ available: boolean; businessAddress?: string; contactEmail?: string }>({ available: false });
 	const abandonedCartConsentAtRef = useRef<string | null>(null);
 	const [showTermsModal, setShowTermsModal] = useState(false);
+	const closeTermsModal = useCallback(() => setShowTermsModal(false), [setShowTermsModal]);
+	const termsDialogRef = useDialogFocus<HTMLDivElement>(showTermsModal, closeTermsModal);
 	const [checkoutError, setCheckoutError] = useState<string | null>(null);
 	const [shippingAddress, setShippingAddress] = useState({
 		...initialShippingAddress,
@@ -152,23 +155,6 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 			router.push('/cart');
 		}
 	}, [cartItems.length, hasSubmitted, router]);
-
-	useEffect(() => {
-		if (!showTermsModal) return;
-
-		const previousOverflow = document.body.style.overflow;
-		const handleKeyDown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape') setShowTermsModal(false);
-		};
-
-		document.body.style.overflow = 'hidden';
-		document.addEventListener('keydown', handleKeyDown);
-
-		return () => {
-			document.body.style.overflow = previousOverflow;
-			document.removeEventListener('keydown', handleKeyDown);
-		};
-	}, [showTermsModal]);
 
 	useEffect(() => {
 		if (scheduledPromotion) {
@@ -487,8 +473,6 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 		setPaymentMethod('etransfer');
 	};
 
-	// When we successfully create an order, we want to navigate away (confirmation page or external card provider)
-	// without triggering the "empty cart" redirect effect on this checkout page.
 	// Keeping hasSubmitted=true prevents the cart-empty guard from redirecting to /cart mid-navigation.
 	const resetCheckoutStateForExit = (keepSubmissionLoading = false) => {
 		setFormData({ ...initialFormData });
@@ -600,8 +584,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 				}
 			}
 
-			// Order successfully created; navigate to confirmation first, then clear cart.
-			// Keeping hasSubmitted=true avoids the empty-cart redirect race on this page.
+			// Order successfully created, navigate to confirmation first, then clear cart.
 			const confirmationUrl = `/order-confirmation?orderNumber=${encodeURIComponent(orderNumber)}&token=${encodeURIComponent(confirmationToken)}`;
 			router.push(confirmationUrl);
 			clearCart();
@@ -621,18 +604,25 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 	// Show full-page loader for all payment processing
 	if (isProcessing) {
 		return (
-			<div className='fixed inset-0 bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50 z-50 flex items-center justify-center'>
-				<div className='text-center'>
-					<div className='w-16 h-16 border-4 border-deep-tidal-teal-200 border-t-deep-tidal-teal rounded-full animate-spin mx-auto mb-6'></div>
-					<h2 className='text-2xl font-bold text-deep-tidal-teal-800 mb-3'>Processing your order</h2>
-					<p className='text-deep-tidal-teal-600 max-w-md'>Please wait while we create your order...</p>
+			<main
+				id='main-content'
+				tabIndex={-1}
+				className='fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50 px-6'
+				aria-labelledby='checkout-processing-title'>
+				<div className='text-center' role='status' aria-live='polite' aria-atomic='true'>
+					<div
+						aria-hidden='true'
+						className='mx-auto mb-6 h-16 w-16 animate-spin rounded-full border-4 border-deep-tidal-teal-200 border-t-deep-tidal-teal'
+					/>
+					<h1 id='checkout-processing-title' className='mb-3 text-2xl font-bold text-deep-tidal-teal-800'>Processing your order</h1>
+					<p className='max-w-md text-deep-tidal-teal-600'>Please wait while we create your order...</p>
 				</div>
-			</div>
+			</main>
 		);
 	}
 
 	return (
-		<div className='checkout-page min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
+		<main id='main-content' tabIndex={-1} className='checkout-page min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 			<div className='max-w-6xl mx-auto px-6 pt-32 pb-24'>
 				<StoreBreadcrumb items={[{ label: 'Shop', href: '/#products' }, { label: 'Cart', href: '/cart' }, { label: 'Checkout' }]} />
 				<h1 className='text-3xl font-bold mb-8 text-deep-tidal-teal-800'>Checkout</h1>
@@ -640,372 +630,368 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 				<div className='checkout-layout grid grid-cols-1 gap-8 lg:grid-cols-3'>
 					<div className='order-1 min-w-0 lg:order-1 lg:col-span-2'>
 						<div className='space-y-5'>
-						<div className='checkout-form-card bento-card p-5'>
-							{/* Contact Information */}
-							<div className='pb-4 border-b border-deep-tidal-teal/10 mb-4'>
-								<h2 className='mb-4 text-lg font-semibold text-deep-tidal-teal-800'>Contact Information</h2>
-								<div>
-									<label className='block text-[0.9rem]  mb-2 text-deep-tidal-teal-800'>Email Address *</label>
-									<input
-										type='email'
-										form='checkout-form'
-										value={formData.email}
-										onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-										autoComplete='email'
-										className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal mb-1'
-										required
-									/>
-									<p className='text-xs text-deep-tidal-teal-600 mt-1 flex items-center gap-2'>
-										<svg
-											className='w-3 h-3 inline'
-											fill='none'
-											stroke='currentColor'
-											viewBox='0 0 24 24'>
-											<path
-												strokeLinecap='round'
-												strokeLinejoin='round'
-												strokeWidth={1.5}
-												d='M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'
-											/>
-										</svg>
-										Your email is only used for order confirmation.
-									</p>
+							<div className='checkout-form-card bento-card p-5'>
+								{/* Contact Information */}
+								<div className='pb-4 border-b border-deep-tidal-teal/10 mb-4'>
+									<h2 className='mb-4 text-lg font-semibold text-deep-tidal-teal-800'>Contact Information</h2>
+									<div>
+										<label htmlFor='checkout-email' className='block text-[0.9rem]  mb-2 text-deep-tidal-teal-800'>Email Address *</label>
+										<input id='checkout-email'
+											type='email'
+											form='checkout-form'
+											value={formData.email}
+											onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+											autoComplete='email'
+											className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal mb-1'
+											required
+										/>
+										<p className='text-xs text-deep-tidal-teal-600 mt-1 flex items-center gap-2'>
+											<svg
+												className='w-3 h-3 inline'
+												fill='none'
+												stroke='currentColor'
+												viewBox='0 0 24 24'>
+												<path
+													strokeLinecap='round'
+													strokeLinejoin='round'
+													strokeWidth={1.5}
+													d='M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'
+												/>
+											</svg>
+											Your email is only used for order confirmation.
+										</p>
+									</div>
 								</div>
-							</div>
 
-							{/* Billing Details */}
-							<div>
-								<h2 className='mb-4 text-lg font-semibold text-deep-tidal-teal-800'>Billing Details</h2>
-								<form
-									id='checkout-form'
-									onSubmit={handleSubmit}
-									aria-busy={isProcessing}
-									className='space-y-4'>
-									<fieldset
-										disabled={isProcessing}
+								{/* Billing Details */}
+								<div>
+									<h2 className='mb-4 text-lg font-semibold text-deep-tidal-teal-800'>Billing Details</h2>
+									<form
+										id='checkout-form'
+										onSubmit={handleSubmit}
+										aria-busy={isProcessing}
 										className='space-y-4'>
-										<div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-											<div>
-												<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>First name *</label>
-												<input
-													type='text'
-													value={formData.firstName}
-													onChange={(e) => {
-														setFormData({ ...formData, firstName: e.target.value });
-														if (checkoutError?.includes('First name')) setCheckoutError(null);
-													}}
-													onBlur={(e) => {
-														const capitalized = capitalizeWords(e.target.value);
-														if (capitalized !== e.target.value) {
-															setFormData((prev) => ({ ...prev, firstName: capitalized }));
-														}
-													}}
-													autoComplete='given-name'
-													className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
-													required
-												/>
-												{checkoutError && checkoutError.includes('First name') && <p className='mt-1.5 text-red-700 text-xs'>{checkoutError}</p>}
-											</div>
-											<div>
-												<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Last name *</label>
-												<input
-													type='text'
-													value={formData.lastName}
-													onChange={(e) => {
-														setFormData({ ...formData, lastName: e.target.value });
-														if (checkoutError?.includes('Last name')) setCheckoutError(null);
-													}}
-													onBlur={(e) => {
-														const capitalized = capitalizeWords(e.target.value);
-														if (capitalized !== e.target.value) {
-															setFormData((prev) => ({ ...prev, lastName: capitalized }));
-														}
-													}}
-													autoComplete='family-name'
-													className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
-													required
-												/>
-												{checkoutError && checkoutError.includes('Last name') && <p className='mt-1.5 text-red-700 text-xs'>{checkoutError}</p>}
-											</div>
-										</div>
-
-										<div>
-											<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Street address *</label>
-											<input
-												type='text'
-												value={formData.address}
-												onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-												onBlur={(e) => {
-													const capitalized = capitalizeWords(e.target.value);
-													if (capitalized !== e.target.value) {
-														setFormData((prev) => ({ ...prev, address: capitalized }));
-													}
-												}}
-												placeholder='House number and street name'
-												autoComplete='address-line1'
-												className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
-												required
-											/>
-										</div>
-										<div>
-											<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Apartment, suite, unit, etc.</label>
-											<input
-												type='text'
-												value={formData.addressLine2}
-												onChange={(e) => setFormData({ ...formData, addressLine2: e.target.value })}
-												onBlur={(e) => {
-													const capitalized = capitalizeWords(e.target.value);
-													if (capitalized !== e.target.value) {
-														setFormData((prev) => ({ ...prev, addressLine2: capitalized }));
-													}
-												}}
-												placeholder='Apartment, suite, unit'
-												autoComplete='address-line2'
-												className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
-											/>
-										</div>
-										<div className='checkout-address-grid'>
-											<div>
-												<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Town / City *</label>
-												<input
-													type='text'
-													value={formData.city}
-													onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-													onBlur={(e) => {
-														const capitalized = capitalizeWords(e.target.value);
-														if (capitalized !== e.target.value) {
-															setFormData((prev) => ({ ...prev, city: capitalized }));
-														}
-													}}
-													autoComplete='address-level2'
-													className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
-													required
-												/>
-											</div>
-											<div>
-												<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Province *</label>
-												<select
-													value={formData.province}
-													onChange={(e) => setFormData({ ...formData, province: e.target.value })}
-													autoComplete='address-level1'
-													className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
-													required>
-													{CANADIAN_PROVINCES.map(({ name, code }) => (
-														<option
-															key={code}
-															value={name}>
-															{code}
-														</option>
-													))}
-												</select>
-											</div>
-											<div>
-												<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Postal code *</label>
-												<input
-													type='text'
-													value={formData.zipCode}
-													onChange={(e) => setFormData({ ...formData, zipCode: e.target.value.toUpperCase().slice(0, 7) })}
-													onBlur={(e) => {
-														let v = e.target.value.toUpperCase().replace(/\s/g, '');
-														if (v.length >= 4 && !v.includes(' ')) {
-															v = v.slice(0, 3) + ' ' + v.slice(3);
-														}
-														if (v !== e.target.value) {
-															setFormData((prev) => ({ ...prev, zipCode: v }));
-														}
-													}}
-													autoComplete='postal-code'
-													placeholder=''
-													maxLength={7}
-													className={`w-full bg-white border rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:ring-2 focus:ring-deep-tidal-teal ${billingZipInvalidFormat ? 'border-red-500 focus:border-red-500' : 'border-black/10 focus:border-deep-tidal-teal'}`}
-													required
-												/>
-												{billingZipInvalidFormat && <p className='text-sm text-red-600 mt-1'>Please use format A1A 1A1.</p>}
-											</div>
-										</div>
-
-										<div className='flex items-start gap-2 text-sm text-deep-tidal-teal-800'>
-											<input
-												id='checkout-ship-different'
-												type='checkbox'
-												checked={shipToDifferentAddress}
-												onChange={(e) => setShipToDifferentAddress(e.target.checked)}
-												className='mt-1'
-												aria-describedby={shipToDifferentAddress ? 'shipping-address-fields' : undefined}
-											/>
-											<label htmlFor='checkout-ship-different'>Ship to a different address?</label>
-										</div>
-										{shipToDifferentAddress && (
-											<div
-												id='shipping-address-fields'
-												className='space-y-4 rounded-lg bg-mineral-white border border-black/10 p-4'>
+										<fieldset
+											disabled={isProcessing}
+											className='space-y-4'>
+											<div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
 												<div>
-													<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Street address *</label>
-													<input
+													<label htmlFor='checkout-first-name' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>First name *</label>
+													<input id='checkout-first-name'
 														type='text'
-														value={shippingAddress.address}
-														onChange={(e) => setShippingAddress({ ...shippingAddress, address: e.target.value })}
+														value={formData.firstName}
+														onChange={(e) => {
+															setFormData({ ...formData, firstName: e.target.value });
+															if (checkoutError?.includes('First name')) setCheckoutError(null);
+														}}
 														onBlur={(e) => {
 															const capitalized = capitalizeWords(e.target.value);
 															if (capitalized !== e.target.value) {
-																setShippingAddress((prev) => ({ ...prev, address: capitalized }));
+																setFormData((prev) => ({ ...prev, firstName: capitalized }));
 															}
 														}}
-														placeholder='House number and street name'
-														autoComplete='shipping address-line1'
+														autoComplete='given-name'
+														className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
+														required
+													/>
+													{checkoutError && checkoutError.includes('First name') && <p className='mt-1.5 text-red-700 text-xs'>{checkoutError}</p>}
+												</div>
+												<div>
+													<label htmlFor='checkout-last-name' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Last name *</label>
+													<input id='checkout-last-name'
+														type='text'
+														value={formData.lastName}
+														onChange={(e) => {
+															setFormData({ ...formData, lastName: e.target.value });
+															if (checkoutError?.includes('Last name')) setCheckoutError(null);
+														}}
+														onBlur={(e) => {
+															const capitalized = capitalizeWords(e.target.value);
+															if (capitalized !== e.target.value) {
+																setFormData((prev) => ({ ...prev, lastName: capitalized }));
+															}
+														}}
+														autoComplete='family-name'
+														className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
+														required
+													/>
+													{checkoutError && checkoutError.includes('Last name') && <p className='mt-1.5 text-red-700 text-xs'>{checkoutError}</p>}
+												</div>
+											</div>
+
+											<div>
+												<label htmlFor='checkout-billing-street' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Street address *</label>
+												<input id='checkout-billing-street'
+													type='text'
+													value={formData.address}
+													onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+													onBlur={(e) => {
+														const capitalized = capitalizeWords(e.target.value);
+														if (capitalized !== e.target.value) {
+															setFormData((prev) => ({ ...prev, address: capitalized }));
+														}
+													}}
+													placeholder='House number and street name'
+													autoComplete='address-line1'
+													className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
+													required
+												/>
+											</div>
+											<div>
+												<label htmlFor='checkout-billing-unit' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Apartment, suite, unit, etc.</label>
+												<input id='checkout-billing-unit'
+													type='text'
+													value={formData.addressLine2}
+													onChange={(e) => setFormData({ ...formData, addressLine2: e.target.value })}
+													onBlur={(e) => {
+														const capitalized = capitalizeWords(e.target.value);
+														if (capitalized !== e.target.value) {
+															setFormData((prev) => ({ ...prev, addressLine2: capitalized }));
+														}
+													}}
+													placeholder='Apartment, suite, unit'
+													autoComplete='address-line2'
+													className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
+												/>
+											</div>
+											<div className='checkout-address-grid'>
+												<div>
+													<label htmlFor='checkout-billing-city' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Town / City *</label>
+													<input id='checkout-billing-city'
+														type='text'
+														value={formData.city}
+														onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+														onBlur={(e) => {
+															const capitalized = capitalizeWords(e.target.value);
+															if (capitalized !== e.target.value) {
+																setFormData((prev) => ({ ...prev, city: capitalized }));
+															}
+														}}
+														autoComplete='address-level2'
 														className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
 														required
 													/>
 												</div>
 												<div>
-													<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Apartment, suite, unit, etc.</label>
-													<input
+													<label htmlFor='checkout-billing-province' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Province *</label>
+													<select id='checkout-billing-province'
+														value={formData.province}
+														onChange={(e) => setFormData({ ...formData, province: e.target.value })}
+														autoComplete='address-level1'
+														className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
+														required>
+														{CANADIAN_PROVINCES.map(({ name, code }) => (
+															<option
+																key={code}
+																value={name}>
+																{code}
+															</option>
+														))}
+													</select>
+												</div>
+												<div>
+													<label htmlFor='checkout-billing-postal' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Postal code *</label>
+													<input id='checkout-billing-postal'
 														type='text'
-														value={shippingAddress.addressLine2}
-														onChange={(e) => setShippingAddress({ ...shippingAddress, addressLine2: e.target.value })}
+														value={formData.zipCode}
+														onChange={(e) => setFormData({ ...formData, zipCode: e.target.value.toUpperCase().slice(0, 7) })}
 														onBlur={(e) => {
-															const capitalized = capitalizeWords(e.target.value);
-															if (capitalized !== e.target.value) {
-																setShippingAddress((prev) => ({ ...prev, addressLine2: capitalized }));
+															let v = e.target.value.toUpperCase().replace(/\s/g, '');
+															if (v.length >= 4 && !v.includes(' ')) {
+																v = v.slice(0, 3) + ' ' + v.slice(3);
+															}
+															if (v !== e.target.value) {
+																setFormData((prev) => ({ ...prev, zipCode: v }));
 															}
 														}}
-														placeholder='Apartment, suite, unit, etc. (optional)'
-														autoComplete='shipping address-line2'
-														className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
+														autoComplete='postal-code'
+														placeholder=''
+														maxLength={7}
+														className={`w-full bg-white border rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:ring-2 focus:ring-deep-tidal-teal ${billingZipInvalidFormat ? 'border-red-500 focus:border-red-500' : 'border-black/10 focus:border-deep-tidal-teal'}`}
+														required
 													/>
+													{billingZipInvalidFormat && <p className='text-sm text-red-600 mt-1'>Please use format A1A 1A1.</p>}
 												</div>
-												<div className='checkout-address-grid'>
+											</div>
+
+											<div className='flex items-start gap-2 text-sm text-deep-tidal-teal-800'>
+												<input
+													id='checkout-ship-different'
+													type='checkbox'
+													checked={shipToDifferentAddress}
+													onChange={(e) => setShipToDifferentAddress(e.target.checked)}
+													className='mt-1'
+													aria-describedby={shipToDifferentAddress ? 'shipping-address-fields' : undefined}
+												/>
+												<label htmlFor='checkout-ship-different'>Ship to a different address?</label>
+											</div>
+											{shipToDifferentAddress && (
+												<div
+													id='shipping-address-fields'
+													className='space-y-4 rounded-lg bg-mineral-white border border-black/10 p-4'>
 													<div>
-														<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Town / City *</label>
-														<input
+														<label htmlFor='checkout-shipping-street' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Street address *</label>
+														<input id='checkout-shipping-street'
 															type='text'
-															value={shippingAddress.city}
-															onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
+															value={shippingAddress.address}
+															onChange={(e) => setShippingAddress({ ...shippingAddress, address: e.target.value })}
 															onBlur={(e) => {
 																const capitalized = capitalizeWords(e.target.value);
 																if (capitalized !== e.target.value) {
-																	setShippingAddress((prev) => ({ ...prev, city: capitalized }));
+																	setShippingAddress((prev) => ({ ...prev, address: capitalized }));
 																}
 															}}
-															autoComplete='shipping address-level2'
+															placeholder='House number and street name'
+															autoComplete='shipping address-line1'
 															className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
 															required
 														/>
 													</div>
 													<div>
-														<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Province *</label>
-														<select
-															value={shippingAddress.province}
-															onChange={(e) => setShippingAddress({ ...shippingAddress, province: e.target.value })}
-															autoComplete='shipping address-level1'
-															className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
-															required>
-															{CANADIAN_PROVINCES.map(({ name, code }) => (
-																<option
-																	key={code}
-																	value={name}>
-																	{code}
-																</option>
-															))}
-														</select>
-													</div>
-													<div>
-														<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Postal code *</label>
-														<input
+														<label htmlFor='checkout-shipping-unit' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Apartment, suite, unit, etc.</label>
+														<input id='checkout-shipping-unit'
 															type='text'
-															value={shippingAddress.zipCode}
-															onChange={(e) => setShippingAddress({ ...shippingAddress, zipCode: e.target.value.toUpperCase().slice(0, 7) })}
+															value={shippingAddress.addressLine2}
+															onChange={(e) => setShippingAddress({ ...shippingAddress, addressLine2: e.target.value })}
 															onBlur={(e) => {
-																let v = e.target.value.toUpperCase().replace(/\s/g, '');
-																if (v.length >= 4 && !v.includes(' ')) {
-																	v = v.slice(0, 3) + ' ' + v.slice(3);
-																}
-																if (v !== e.target.value) {
-																	setShippingAddress((prev) => ({ ...prev, zipCode: v }));
+																const capitalized = capitalizeWords(e.target.value);
+																if (capitalized !== e.target.value) {
+																	setShippingAddress((prev) => ({ ...prev, addressLine2: capitalized }));
 																}
 															}}
-															autoComplete='shipping postal-code'
-															placeholder='A1A 1A1'
-															maxLength={7}
-															className={`w-full bg-white border rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:ring-2 focus:ring-deep-tidal-teal ${shippingZipInvalidFormat ? 'border-red-500 focus:border-red-500' : 'border-black/10 focus:border-deep-tidal-teal'}`}
-															required
+															placeholder='Apartment, suite, unit, etc. (optional)'
+															autoComplete='shipping address-line2'
+															className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
 														/>
-														{shippingZipInvalidFormat && <p className='text-sm text-red-600 mt-1'>Please use format A1A 1A1.</p>}
+													</div>
+													<div className='checkout-address-grid'>
+														<div>
+															<label htmlFor='checkout-shipping-city' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Town / City *</label>
+															<input id='checkout-shipping-city'
+																type='text'
+																value={shippingAddress.city}
+																onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
+																onBlur={(e) => {
+																	const capitalized = capitalizeWords(e.target.value);
+																	if (capitalized !== e.target.value) {
+																		setShippingAddress((prev) => ({ ...prev, city: capitalized }));
+																	}
+																}}
+																autoComplete='shipping address-level2'
+																className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
+																required
+															/>
+														</div>
+														<div>
+															<label htmlFor='checkout-shipping-province' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Province *</label>
+															<select id='checkout-shipping-province'
+																value={shippingAddress.province}
+																onChange={(e) => setShippingAddress({ ...shippingAddress, province: e.target.value })}
+																autoComplete='shipping address-level1'
+																className='w-full bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
+																required>
+																{CANADIAN_PROVINCES.map(({ name, code }) => (
+																	<option
+																		key={code}
+																		value={name}>
+																		{code}
+																	</option>
+																))}
+															</select>
+														</div>
+														<div>
+															<label htmlFor='checkout-shipping-postal' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Postal code *</label>
+															<input id='checkout-shipping-postal'
+																type='text'
+																value={shippingAddress.zipCode}
+																onChange={(e) => setShippingAddress({ ...shippingAddress, zipCode: e.target.value.toUpperCase().slice(0, 7) })}
+																onBlur={(e) => {
+																	let v = e.target.value.toUpperCase().replace(/\s/g, '');
+																	if (v.length >= 4 && !v.includes(' ')) {
+																		v = v.slice(0, 3) + ' ' + v.slice(3);
+																	}
+																	if (v !== e.target.value) {
+																		setShippingAddress((prev) => ({ ...prev, zipCode: v }));
+																	}
+																}}
+																autoComplete='shipping postal-code'
+																placeholder='A1A 1A1'
+																maxLength={7}
+																className={`w-full bg-white border rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:ring-2 focus:ring-deep-tidal-teal ${shippingZipInvalidFormat ? 'border-red-500 focus:border-red-500' : 'border-black/10 focus:border-deep-tidal-teal'}`}
+																required
+															/>
+															{shippingZipInvalidFormat && <p className='text-sm text-red-600 mt-1'>Please use format A1A 1A1.</p>}
+														</div>
 													</div>
 												</div>
-											</div>
-										)}
-										<div>
-											{!showOrderNotes ? (
-												<button
-													type='button'
-													onClick={() => setShowOrderNotes(true)}
-													className='text-deep-tidal-teal-600 hover:text-deep-tidal-teal-800 text-[0.9rem]'>
-													+ Add order notes (optional)
-												</button>
-											) : (
-												<>
-													<label className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Order notes (optional)</label>
-													<textarea
-														value={formData.orderNotes}
-														onChange={(e) => setFormData({ ...formData, orderNotes: e.target.value })}
-														placeholder='Notes about your order, e.g. special notes for delivery.'
-														className='w-full min-h-[120px] bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
-													/>
-												</>
 											)}
-										</div>
-									</fieldset>
-								</form>
-							</div>
-							<div className='mt-5 border-t border-deep-tidal-teal/10 pt-4'>
-								<h3 className='mb-2 text-[0.9rem] font-semibold text-deep-tidal-teal-800'>Privacy Notice</h3>
-								<p className='text-sm text-deep-tidal-teal-700 text-pretty'>
-									We use your details to process and support your order. Card details are entered with our payment processor.
-								</p>
-								{abandonedCartAvailability.available && (
-									<div className='mt-4'>
-										<label htmlFor='checkout-cart-reminder' className='flex cursor-pointer items-start gap-3'>
-											<input
-												id='checkout-cart-reminder'
-												type='checkbox'
-												checked={abandonedCartConsent}
-												onChange={(event) => {
-													if (event.target.checked) {
-														abandonedCartConsentAtRef.current = new Date().toISOString();
-														setAbandonedCartConsent(true);
-													} else {
-														cancelAbandonedCartReminder();
-													}
-												}}
-												className='mt-0.5 h-4 w-4 rounded border-deep-tidal-teal-300 text-deep-tidal-teal focus:ring-deep-tidal-teal'
-											/>
-											<span className='flex-1 text-sm text-deep-tidal-teal-800'>
-												Pure Tide may email me one reminder about items left in my cart. I can unsubscribe at any time. This is optional.
-												{abandonedCartAvailability.businessAddress && abandonedCartAvailability.contactEmail && (
-													<span className='mt-1 block text-xs text-deep-tidal-teal-600'>
-														Pure Tide, {abandonedCartAvailability.businessAddress}. Contact: {abandonedCartAvailability.contactEmail}.
-													</span>
+											<div>
+												{!showOrderNotes ? (
+													<button
+														type='button'
+														onClick={() => setShowOrderNotes(true)}
+														className='text-deep-tidal-teal-600 hover:text-deep-tidal-teal-800 text-[0.9rem]'>
+														+ Add order notes (optional)
+													</button>
+												) : (
+													<>
+														<label htmlFor='checkout-order-notes' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Order notes (optional)</label>
+														<textarea id='checkout-order-notes'
+															value={formData.orderNotes}
+															onChange={(e) => setFormData({ ...formData, orderNotes: e.target.value })}
+															placeholder='Notes about your order, e.g. special notes for delivery.'
+															className='w-full min-h-[120px] bg-white border border-black/10 rounded px-4 py-2 text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal'
+														/>
+													</>
 												)}
-											</span>
-										</label>
-									</div>
-								)}
+											</div>
+										</fieldset>
+									</form>
+								</div>
+								{/* Privacy notice */}
+								<div className='mt-5 border-t border-deep-tidal-teal/10 pt-4'>
+									<h3 className='mb-2 text-[0.9rem] font-semibold text-deep-tidal-teal-800'>Privacy Notice</h3>
+									<p className='text-sm text-deep-tidal-teal-700 text-pretty'>
+										We use your details to process and support your order. Card details are entered with our payment processor.
+									</p>
+									{abandonedCartAvailability.available && (
+										<div className='mt-4'>
+											<label
+												htmlFor='checkout-cart-reminder'
+												className='flex cursor-pointer items-start gap-3'>
+												<input
+													id='checkout-cart-reminder'
+													type='checkbox'
+													checked={abandonedCartConsent}
+													onChange={(event) => {
+														if (event.target.checked) {
+															abandonedCartConsentAtRef.current = new Date().toISOString();
+															setAbandonedCartConsent(true);
+														} else {
+															cancelAbandonedCartReminder();
+														}
+													}}
+													className='mt-0.5 h-4 w-4 rounded border-deep-tidal-teal-300 text-deep-tidal-teal focus:ring-deep-tidal-teal'
+												/>
+												<span className='flex-1 text-sm text-deep-tidal-teal-800'>
+													Pure Tide may email me one reminder about items left in my cart. I can unsubscribe at any time. This is optional.
+													{abandonedCartAvailability.businessAddress && abandonedCartAvailability.contactEmail && (
+														<span className='mt-1 block text-xs text-deep-tidal-teal-600'>
+															Pure Tide, {abandonedCartAvailability.businessAddress}. Contact: {abandonedCartAvailability.contactEmail}.
+														</span>
+													)}
+												</span>
+											</label>
+										</div>
+									)}
+								</div>
 							</div>
-						</div>
 
 							{/* Shipping Section */}
 							<div className='bento-card p-5'>
 								<h2 className='mb-3 text-lg font-semibold text-deep-tidal-teal-800'>Shipping</h2>
 								<div className='flex items-center gap-3 rounded-xl border border-deep-tidal-teal bg-eucalyptus-50/50 px-4 py-3 ring-1 ring-deep-tidal-teal/20'>
-									<input
-										type='radio'
-										name='shipping-method'
-										checked
-										readOnly
-										aria-label='Express Shipping'
-										className='h-4 w-4 shrink-0 accent-deep-tidal-teal'
-									/>
+									<span aria-hidden='true' className='h-4 w-4 shrink-0 rounded-full border-[5px] border-deep-tidal-teal bg-white' />
 									<span className='min-w-0 flex-1'>
 										<span className='block font-semibold text-deep-tidal-teal-900'>Express Shipping</span>
 										<span className='block text-sm text-deep-tidal-teal-600'>
@@ -1017,8 +1003,8 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 							</div>
 
 							{/* Payment Section */}
-							<div className='bento-card p-5'>
-								<h2 className='mb-4 text-lg font-semibold text-deep-tidal-teal-800'>Payment Method</h2>
+							<fieldset className='bento-card min-w-0 p-5'>
+								<legend className='mb-4 text-lg font-semibold text-deep-tidal-teal-800'>Payment Method</legend>
 								<div className='space-y-3'>
 									<div
 										className={`overflow-hidden rounded-xl border transition-colors ${
@@ -1038,125 +1024,140 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 												/>
 												<span className='min-w-0 flex-1'>
 													<span className='block font-semibold text-base text-deep-tidal-teal-900'>Interac e-Transfer</span>
-													<span className='mt-0.5 block text-sm text-deep-tidal-teal-600'>No fee · Payment details shown after you place your order</span>
+													<span className='mt-0.5 block text-sm text-deep-tidal-teal-600'>No fee · Payment details shown after you place your order.</span>
 												</span>
 											</span>
 										</label>
-								{FRIENDS_FAMILY_ENABLED && paymentMethod === 'etransfer' && (
-									<div className='mx-4 mb-4 border-t border-deep-tidal-teal/15 pt-3'>
-										<div className='flex items-start justify-between gap-4'>
-											<div>
-												<p className='text-sm font-semibold text-deep-tidal-teal-800'>Friends & Family verification</p>
-												<p className='text-sm text-deep-tidal-teal-700 mt-1'>
-													If you&apos;re eligible, you can verify your email to use the Friends & Family e-Transfer flow.
-												</p>
-												{friendsFamilyVerified && <p className='text-xs text-emerald-700 mt-2'>Verified session active.</p>}
-											</div>
-											<button
-												type='button'
-												onClick={() => {
-													setFriendsFamilyExpanded((v) => !v);
-													setFriendsFamilyError(null);
-													setFriendsFamilyMessage(null);
-												}}
-												className='text-sm font-semibold text-deep-tidal-teal hover:text-deep-tidal-teal-600'>
-												{friendsFamilyExpanded ? 'Hide' : 'Verify'}
-											</button>
-										</div>
-
-										{friendsFamilyExpanded && (
-											<div className='mt-4 space-y-3'>
-												{(friendsFamilyError || friendsFamilyMessage) && (
-													<div
-														className={`rounded-lg px-4 py-3 text-sm border ${
-															friendsFamilyError ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'
-														}`}>
-														{friendsFamilyError ?? friendsFamilyMessage}
+										{FRIENDS_FAMILY_ENABLED && paymentMethod === 'etransfer' && (
+											<div className='mx-4 mb-4 border-t border-deep-tidal-teal/15 pt-3'>
+												<div className='flex items-start justify-between gap-4'>
+													<div>
+														<p className='text-sm font-semibold text-deep-tidal-teal-800'>Friends & Family verification</p>
+														<p className='text-sm text-deep-tidal-teal-700 mt-1'>
+															If you&apos;re eligible, you can verify your email to use the Friends & Family e-Transfer flow.
+														</p>
+														{friendsFamilyVerified && <p className='text-xs text-emerald-700 mt-2'>Verified session active.</p>}
 													</div>
-												)}
-												<div className='grid grid-cols-1 md:grid-cols-3 gap-3'>
 													<button
 														type='button'
-														disabled={friendsFamilyStartLoading || !formData.email.trim()}
-														onClick={async () => {
-															setFriendsFamilyStartLoading(true);
+														aria-expanded={friendsFamilyExpanded}
+														onClick={() => {
+															setFriendsFamilyExpanded((v) => !v);
 															setFriendsFamilyError(null);
 															setFriendsFamilyMessage(null);
-															setFriendsFamilyEligible(null);
-															try {
-																const response = await fetch('/api/friends-family/start', {
-																	method: 'POST',
-																	headers: { 'Content-Type': 'application/json' },
-																	body: JSON.stringify({ email: formData.email }),
-																});
-																const data = (await response.json()) as { ok?: boolean; message?: string; error?: string; eligible?: boolean };
-																if (!response.ok || data.ok === false) {
-																	setFriendsFamilyError(data.error ?? 'We could not send the verification email. Please try again.');
-																	setFriendsFamilyEligible(false);
-																	return;
-																}
-																setFriendsFamilyMessage(data.message ?? 'If this email is eligible, a verification code has been sent.');
-																setFriendsFamilyEligible(data.eligible ?? false);
-															} catch (e) {
-																setFriendsFamilyError(e instanceof Error ? e.message : 'We could not send the verification email. Please try again.');
-																setFriendsFamilyEligible(false);
-															} finally {
-																setFriendsFamilyStartLoading(false);
-															}
 														}}
-														className='site-cta cta-primary cta-compact'>
-														{friendsFamilyStartLoading ? 'Sending...' : 'Send code'}
+														className='text-sm font-semibold text-deep-tidal-teal hover:text-deep-tidal-teal-600'>
+														{friendsFamilyExpanded ? 'Hide' : 'Verify'}
 													</button>
-													{friendsFamilyEligible === true && (
-														<>
-															<input
-																type='text'
-																value={friendsFamilyCode}
-																onChange={(e) => setFriendsFamilyCode(e.target.value)}
-																placeholder='6-digit code'
-																inputMode='numeric'
-																className='w-full bg-white border border-black/10 rounded-lg px-4 py-2 text-sm text-[#2f2f2f] focus:outline-none focus:border-[#6c5dd3] focus:ring-2 focus:ring-[#6c5dd3]/20'
-															/>
+												</div>
+
+												{friendsFamilyExpanded && (
+													<div className='mt-4 space-y-3'>
+														{(friendsFamilyError || friendsFamilyMessage) && (
+															<div
+															role={friendsFamilyError ? 'alert' : 'status'}
+															aria-live={friendsFamilyError ? 'assertive' : 'polite'}
+																className={`rounded-lg px-4 py-3 text-sm border ${
+																	friendsFamilyError
+																		? 'bg-rose-50 border-rose-200 text-rose-800'
+																		: 'bg-emerald-50 border-emerald-200 text-emerald-800'
+																}`}>
+																{friendsFamilyError ?? friendsFamilyMessage}
+															</div>
+														)}
+														<div className='grid grid-cols-1 md:grid-cols-3 gap-3'>
 															<button
 																type='button'
-																disabled={friendsFamilyVerifyLoading || !formData.email.trim() || friendsFamilyCode.trim().length !== 6}
+																disabled={friendsFamilyStartLoading || !formData.email.trim()}
 																onClick={async () => {
-																	setFriendsFamilyVerifyLoading(true);
+																	setFriendsFamilyStartLoading(true);
 																	setFriendsFamilyError(null);
 																	setFriendsFamilyMessage(null);
+																	setFriendsFamilyEligible(null);
 																	try {
-																		const response = await fetch('/api/friends-family/verify', {
+																		const response = await fetch('/api/friends-family/start', {
 																			method: 'POST',
 																			headers: { 'Content-Type': 'application/json' },
-																			credentials: 'include',
-																			body: JSON.stringify({ email: formData.email, code: friendsFamilyCode }),
+																			body: JSON.stringify({ email: formData.email }),
 																		});
-																		const data = (await response.json()) as { ok?: boolean; error?: string };
-																		if (!response.ok || !data.ok) {
-																			setFriendsFamilyError(data.error ?? 'Invalid verification code.');
+																		const data = (await response.json()) as {
+																			ok?: boolean;
+																			message?: string;
+																			error?: string;
+																			eligible?: boolean;
+																		};
+																		if (!response.ok || data.ok === false) {
+																			setFriendsFamilyError(data.error ?? 'We could not send the verification email. Please try again.');
+																			setFriendsFamilyEligible(false);
 																			return;
 																		}
-																		setFriendsFamilyVerified(true);
-																		setFriendsFamilyMessage('Verification successful.');
-																		setFriendsFamilyCode('');
+																		setFriendsFamilyMessage(data.message ?? 'If this email is eligible, a verification code has been sent.');
+																		setFriendsFamilyEligible(data.eligible ?? false);
 																	} catch (e) {
-																		setFriendsFamilyError(e instanceof Error ? e.message : 'Failed to verify code.');
+																		setFriendsFamilyError(
+																			e instanceof Error ? e.message : 'We could not send the verification email. Please try again.',
+																		);
+																		setFriendsFamilyEligible(false);
 																	} finally {
-																		setFriendsFamilyVerifyLoading(false);
+																		setFriendsFamilyStartLoading(false);
 																	}
 																}}
-																className='bg-[#111111] text-white font-semibold px-4 py-2 rounded-lg disabled:opacity-50'>
-																{friendsFamilyVerifyLoading ? 'Verifying...' : 'Verify'}
+																className='site-cta cta-primary cta-compact'>
+																{friendsFamilyStartLoading ? 'Sending...' : 'Send code'}
 															</button>
-														</>
-													)}
-												</div>
+															{friendsFamilyEligible === true && (
+																<>
+																	<input
+																		type='text'
+														aria-label='Friends & Family verification code'
+																		value={friendsFamilyCode}
+																		onChange={(e) => setFriendsFamilyCode(e.target.value)}
+																		placeholder='6-digit code'
+																		inputMode='numeric'
+														autoComplete='one-time-code'
+														maxLength={6}
+																		className='w-full bg-white border border-black/10 rounded-lg px-4 py-2 text-sm text-[#2f2f2f] focus:outline-none focus:border-[#6c5dd3] focus:ring-2 focus:ring-[#6c5dd3]/20'
+																	/>
+																	<button
+																		type='button'
+																		disabled={friendsFamilyVerifyLoading || !formData.email.trim() || friendsFamilyCode.trim().length !== 6}
+																		onClick={async () => {
+																			setFriendsFamilyVerifyLoading(true);
+																			setFriendsFamilyError(null);
+																			setFriendsFamilyMessage(null);
+																			try {
+																				const response = await fetch('/api/friends-family/verify', {
+																					method: 'POST',
+																					headers: { 'Content-Type': 'application/json' },
+																					credentials: 'include',
+																					body: JSON.stringify({ email: formData.email, code: friendsFamilyCode }),
+																				});
+																				const data = (await response.json()) as { ok?: boolean; error?: string };
+																				if (!response.ok || !data.ok) {
+																					setFriendsFamilyError(data.error ?? 'Invalid verification code.');
+																					return;
+																				}
+																				setFriendsFamilyVerified(true);
+																				setFriendsFamilyMessage('Verification successful.');
+																				setFriendsFamilyCode('');
+																			} catch (e) {
+																				setFriendsFamilyError(e instanceof Error ? e.message : 'Failed to verify code.');
+																			} finally {
+																				setFriendsFamilyVerifyLoading(false);
+																			}
+																		}}
+																		className='bg-[#111111] text-white font-semibold px-4 py-2 rounded-lg disabled:opacity-50'>
+																		{friendsFamilyVerifyLoading ? 'Verifying...' : 'Verify'}
+																	</button>
+																</>
+															)}
+														</div>
+													</div>
+												)}
 											</div>
 										)}
 									</div>
-								)}
 								</div>
-							</div>
 								{enableCreditCard && (
 									<div
 										className={`mt-3 overflow-hidden rounded-xl border transition-colors ${
@@ -1178,7 +1179,9 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 												/>
 												<span className='min-w-0 flex-1'>
 													<span className='block font-semibold text-base text-deep-tidal-teal-900'>Credit card</span>
-													<span className='mt-0.5 block text-sm text-deep-tidal-teal-600'>5% processing fee · Secure third-party checkout</span>
+													<span className='mt-0.5 block text-sm text-deep-tidal-teal-600'>
+														5% processing fee · Secure third-party checkout · We accept Visa and Mastercard.
+													</span>
 												</span>
 											</span>
 										</label>
@@ -1219,9 +1222,8 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 										</p>
 									</div>
 								)}
-							</div>
-
-						</div>
+							</fieldset>
+					</div>
 					</div>
 
 					<div className='order-2 min-w-0 lg:order-2 lg:col-span-1'>
@@ -1294,30 +1296,35 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 
 							{/* Promo Code */}
 							<div className='mb-4 border-t border-deep-tidal-teal/10 pt-4'>
-								<button
-									type='button'
-									onClick={() => !scheduledPromotion && setShowPromoInput(!showPromoInput)}
-									className='flex items-center justify-between text-sm text-deep-tidal-teal-800 hover:text-deep-tidal-teal w-full'>
-									<span>{scheduledPromotion ? `Sitewide ${scheduledPromotion.discount}% sale applied automatically` : 'Have a promo code?'}</span>
-									{!scheduledPromotion && (
+								{scheduledPromotion ? (
+									<p className='text-sm text-deep-tidal-teal-800'>Sitewide {scheduledPromotion.discount}% sale applied automatically</p>
+								) : (
+									<button
+										type='button'
+										onClick={() => setShowPromoInput(!showPromoInput)}
+										aria-expanded={showPromoInput}
+										aria-controls='checkout-promo-input'
+										className='flex items-center justify-between text-sm text-deep-tidal-teal-800 hover:text-deep-tidal-teal w-full'>
+										<span>Have a promo code?</span>
 										<svg
-											className={`w-4 h-4 transition-transform ${showPromoInput ? 'rotate-180' : ''}`}
-											fill='none'
-											stroke='currentColor'
-											viewBox='0 0 24 24'>
-											<path
-												strokeLinecap='round'
-												strokeLinejoin='round'
-												strokeWidth={2}
-												d='M19 9l-7 7-7-7'
-											/>
-										</svg>
-									)}
+										className={`w-4 h-4 transition-transform ${showPromoInput ? 'rotate-180' : ''}`}
+										fill='none'
+										stroke='currentColor'
+										viewBox='0 0 24 24'
+										aria-hidden='true'>
+										<path
+											strokeLinecap='round'
+											strokeLinejoin='round'
+											strokeWidth={2}
+											d='M19 9l-7 7-7-7'
+										/>
+									</svg>
 								</button>
-								{showPromoInput && !scheduledPromotion && (
-									<div className='space-y-2 mt-2 animate-in fade-in slide-in-from-top-2 duration-300'>
+								)}
+								<div id='checkout-promo-input' hidden={!showPromoInput || Boolean(scheduledPromotion)} className='space-y-2 mt-2 animate-in fade-in slide-in-from-top-2 duration-300'>
 										<div className='flex gap-2'>
 											<input
+												aria-label='Promo code'
 												type='text'
 												value={promoCode}
 												onChange={(e) => setPromoCode(e.target.value)}
@@ -1351,8 +1358,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 												{appliedFreeShipping ? ' Free shipping.' : ''}
 											</p>
 										)}
-									</div>
-								)}
+								</div>
 							</div>
 							{/* Subtotal */}
 							<div className='border-t border-deep-tidal-teal/10 pt-4 space-y-2 text-sm flex flex-col gap-3'>
@@ -1410,6 +1416,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 								<div className='flex items-start gap-3'>
 									<input
 										id='checkout-terms'
+										aria-label='I agree to the Terms and Conditions'
 										type='checkbox'
 										form='checkout-form'
 										checked={agreedToTerms}
@@ -1466,6 +1473,8 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 			{showTermsModal && (
 				<div className='fixed inset-0 z-[200] flex items-center justify-center overflow-hidden bg-black/50 p-3 sm:p-6'>
 					<div
+						ref={termsDialogRef}
+						tabIndex={-1}
 						role='dialog'
 						aria-modal='true'
 						aria-labelledby='terms-modal-title'
@@ -1507,6 +1516,6 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 					</div>
 				</div>
 			)}
-		</div>
+		</main>
 	);
 }

@@ -127,7 +127,7 @@ export default function AffiliateApplicationForm() {
 					/>
 				</label>
 				<label className='text-sm font-semibold sm:col-span-2'>
-					City / region <span className='font-normal text-deep-tidal-teal-700/45'>(optional)</span>
+					City / region <span className='font-normal text-deep-tidal-teal-700'>(optional)</span>
 					<input
 						className={fieldClass}
 						value={form.location}
@@ -142,7 +142,7 @@ export default function AffiliateApplicationForm() {
 				<legend className='text-sm font-semibold'>
 					Where do you create? <span className='text-eucalyptus-600'>*</span>
 				</legend>
-				<p className='mt-1 text-xs text-deep-tidal-teal-700/50'>Choose all that apply.</p>
+				<p className='mt-1 text-xs text-deep-tidal-teal-700'>Choose all that apply.</p>
 				<div className='mt-3 flex flex-wrap gap-2'>
 					{platforms.map((platform) => {
 						const active = form.platforms.includes(platform);
@@ -172,7 +172,7 @@ export default function AffiliateApplicationForm() {
 					/>
 				</label>
 				<label className='text-sm font-semibold'>
-					Audience size <span className='font-normal text-deep-tidal-teal-700/45'>(optional)</span>
+					Audience size <span className='font-normal text-deep-tidal-teal-700'>(optional)</span>
 					<select
 						className={fieldClass}
 						value={form.audienceSize}
@@ -186,7 +186,7 @@ export default function AffiliateApplicationForm() {
 					</select>
 				</label>
 				<label className='text-sm font-semibold sm:col-span-2'>
-					Preferred code <span className='font-normal text-deep-tidal-teal-700/45'>(optional)</span>
+					Preferred code <span className='font-normal text-deep-tidal-teal-700'>(optional)</span>
 					<input
 						className={`${fieldClass} uppercase`}
 						value={form.preferredCode}
@@ -238,7 +238,7 @@ export default function AffiliateApplicationForm() {
 					/>
 				)}
 			</button>
-			<p className='mt-4 text-center text-xs text-deep-tidal-teal-700/45'>Your information is used only to review and respond to your application.</p>
+			<p className='mt-4 text-center text-xs text-deep-tidal-teal-700'>Your information is used only to review and respond to your application.</p>
 		</form>
 	);
 }
