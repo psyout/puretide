@@ -52,9 +52,9 @@ const saleSlides = [
 			: undefined,
 		variant: 'sale' as const,
 		eyebrow: 'The sale is on',
-		title: 'Black Friday',
+		title: 'Cyber Monday',
 		offer: '25% off sitewide',
-		description: 'Our biggest sale of the year, only for a limited time. No code needed.',
+		description: 'No code needed. Your 25% discount is applied automatically in your cart for a limited time.',
 		cta: { label: 'Shop the sale', href: '#products' },
 	},
 ];
