@@ -1003,8 +1003,8 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 							</div>
 
 							{/* Payment Section */}
-							<fieldset className='bento-card min-w-0 p-5'>
-								<legend className='mb-4 text-lg font-semibold text-deep-tidal-teal-800'>Payment Method</legend>
+							<section className='bento-card min-w-0 p-5' aria-labelledby='payment-method-title'>
+								<h2 id='payment-method-title' className='mb-4 text-lg font-semibold text-deep-tidal-teal-800'>Payment Method</h2>
 								<div className='space-y-3'>
 									<div
 										className={`overflow-hidden rounded-xl border transition-colors ${
@@ -1222,7 +1222,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 										</p>
 									</div>
 								)}
-							</fieldset>
+							</section>
 					</div>
 					</div>
 
