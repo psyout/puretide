@@ -192,7 +192,6 @@ jobs:
           # Next's standalone tracer keeps the runtime binary but omits the
           # native source files needed to rebuild it against the VPS glibc.
           rsync -az -e ssh node_modules/better-sqlite3/ "puretide-deploy:${VPS_PATH}/.deploy/next/standalone/node_modules/better-sqlite3/"
-          rsync -az -e ssh node_modules/node-addon-api/ "puretide-deploy:${VPS_PATH}/.deploy/next/standalone/node_modules/node-addon-api/"
 
       - name: Build native SQLite driver for the VPS
         shell: bash
