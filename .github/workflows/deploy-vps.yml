@@ -189,6 +189,10 @@ jobs:
           rsync -az --delete -e ssh public/ "puretide-deploy:${VPS_PATH}/.deploy/public/"
           rsync -az --delete -e ssh ops/ "puretide-deploy:${VPS_PATH}/.deploy/ops/"
           rsync -az -e ssh package.json package-lock.json "puretide-deploy:${VPS_PATH}/.deploy/"
+          # Next's standalone tracer keeps the runtime binary but omits the
+          # native source files needed to rebuild it against the VPS glibc.
+          rsync -az -e ssh node_modules/better-sqlite3/ "puretide-deploy:${VPS_PATH}/.deploy/next/standalone/node_modules/better-sqlite3/"
+          rsync -az -e ssh node_modules/node-addon-api/ "puretide-deploy:${VPS_PATH}/.deploy/next/standalone/node_modules/node-addon-api/"
 
       - name: Build native SQLite driver for the VPS
         shell: bash
@@ -198,6 +202,7 @@ jobs:
             set -euo pipefail
             cd \"${VPS_PATH}/.deploy/next/standalone\"
             npm_config_build_from_source=true npm rebuild better-sqlite3 --no-audit --no-fund
+            test -f node_modules/better-sqlite3/build/Release/better_sqlite3.node
             node -e 'const Database=require(\"better-sqlite3\"); const db=new Database(\":memory:\"); db.close(); console.log(\"better-sqlite3 native driver loaded\")'
           "
 
