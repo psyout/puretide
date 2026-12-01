@@ -1,6 +1,6 @@
-import { chmodSync, existsSync, mkdirSync, readFileSync } from 'fs';
+import initSqlJs from 'sql.js';
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'fs';
 import path from 'path';
-import { OrdersSqliteDatabase } from './sqliteCompat';
 
 export type StoredOrder = Record<string, unknown>;
 
@@ -97,13 +97,13 @@ export type AbandonedCartSettings = {
 const DB_PATH = process.env.ORDERS_DB_PATH ? path.resolve(process.env.ORDERS_DB_PATH) : path.join(process.cwd(), 'data', 'orders.sqlite');
 const LEGACY_ORDERS_JSON_PATH = process.env.LEGACY_ORDERS_JSON_PATH ? path.resolve(process.env.LEGACY_ORDERS_JSON_PATH) : path.join(process.cwd(), 'data', 'orders.json');
 
-type OrdersDatabase = OrdersSqliteDatabase;
+type SqlJsDatabase = import('sql.js').SqlJsDatabase;
 
 declare global {
 	// eslint-disable-next-line no-var
-	var __ordersDb: OrdersDatabase | undefined;
+	var __ordersDb: SqlJsDatabase | undefined;
 	// eslint-disable-next-line no-var
-	var __ordersDbInit: Promise<OrdersDatabase> | undefined;
+	var __ordersDbInit: Promise<SqlJsDatabase> | undefined;
 }
 
 export async function getShippingEmailRecord(orderNumber: string, trackingNumber: string): Promise<ShippingEmailRecord | null> {
@@ -155,6 +155,7 @@ export async function insertShippingEmailRecord(record: ShippingEmailRecord): Pr
 		 VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		[record.orderNumber, record.trackingNumber, record.sentAt, record.wrikeTaskId ?? null, record.via ?? null, record.route ?? null, record.customerEmail ?? null],
 	);
+	persistDb(db);
 }
 
 export async function createLabelGenerationRun(run: Omit<LabelGenerationRun, 'id' | 'startedAt'>): Promise<LabelGenerationRun> {
@@ -180,6 +181,7 @@ export async function createLabelGenerationRun(run: Omit<LabelGenerationRun, 'id
 			run.errorMessage ?? null,
 		],
 	);
+	persistDb(db);
 
 	return { ...run, id, startedAt };
 }
@@ -229,6 +231,7 @@ export async function updateLabelGenerationRun(
 
 	values.push(id);
 	db.run(`UPDATE label_generation_runs SET ${fields.join(', ')} WHERE id = ?`, values);
+	persistDb(db);
 }
 
 export async function getLabelGenerationRun(cronType: string, date: string): Promise<LabelGenerationRun | null> {
@@ -298,14 +301,31 @@ function normalizeOrder(order: StoredOrder): StoredOrder {
 	};
 }
 
-async function getDb(): Promise<OrdersDatabase> {
+function persistDb(db: SqlJsDatabase): void {
+	mkdirSync(path.dirname(DB_PATH), { recursive: true });
+	const data = db.export();
+	const temporaryPath = `${DB_PATH}.${process.pid}.tmp`;
+	writeFileSync(temporaryPath, Buffer.from(data), { mode: 0o600 });
+	renameSync(temporaryPath, DB_PATH);
+}
+
+async function getDb(): Promise<SqlJsDatabase> {
 	if (globalThis.__ordersDb) return globalThis.__ordersDb;
 	if (globalThis.__ordersDbInit) return globalThis.__ordersDbInit;
 
 	globalThis.__ordersDbInit = (async () => {
-		mkdirSync(path.dirname(DB_PATH), { recursive: true });
-		const db = new OrdersSqliteDatabase(DB_PATH);
-		chmodSync(DB_PATH, 0o600);
+		const wasmPath = path.join(process.cwd(), 'node_modules', 'sql.js', 'dist', 'sql-wasm.wasm');
+		const SQL = await initSqlJs({
+			locateFile: (file) => (file === 'sql-wasm.wasm' ? wasmPath : path.join(path.dirname(wasmPath), file)),
+		});
+		let db: SqlJsDatabase;
+
+		if (existsSync(DB_PATH) && statSync(DB_PATH).size > 0) {
+			const buffer = readFileSync(DB_PATH);
+			db = new SQL.Database(buffer);
+		} else {
+			db = new SQL.Database();
+		}
 
 		db.run(`
 			CREATE TABLE IF NOT EXISTS orders (
@@ -322,16 +342,11 @@ async function getDb(): Promise<OrdersDatabase> {
 			(db.exec('PRAGMA table_info(orders)')[0]?.values ?? []).map((row) => String(row[1])),
 		);
 		if (!orderColumns.has('meta_purchase_pending')) {
-			try {
-				db.run('ALTER TABLE orders ADD COLUMN meta_purchase_pending INTEGER NOT NULL DEFAULT 0');
-			} catch (error) {
-				if (!(error instanceof Error && error.message.includes('duplicate column name'))) throw error;
-			}
+			db.run('ALTER TABLE orders ADD COLUMN meta_purchase_pending INTEGER NOT NULL DEFAULT 0');
 		}
 		db.run('CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at DESC)');
 		db.run('CREATE INDEX IF NOT EXISTS idx_orders_order_number ON orders(order_number)');
 		db.run('CREATE INDEX IF NOT EXISTS idx_orders_payment_status ON orders(payment_status)');
-		db.run('CREATE INDEX IF NOT EXISTS idx_orders_pending_created_at ON orders(payment_status, created_at)');
 		db.run('CREATE INDEX IF NOT EXISTS idx_orders_meta_purchase_pending ON orders(meta_purchase_pending, created_at)');
 
 		db.run(`
@@ -363,11 +378,7 @@ async function getDb(): Promise<OrdersDatabase> {
 		db.run('CREATE INDEX IF NOT EXISTS idx_idempotency_expires_at ON idempotency(expires_at)');
 		const idempotencyColumns = new Set((db.exec('PRAGMA table_info(idempotency)')[0]?.values ?? []).map((row) => String(row[1])));
 		if (!idempotencyColumns.has('payload_hash')) {
-			try {
-				db.run('ALTER TABLE idempotency ADD COLUMN payload_hash TEXT');
-			} catch (error) {
-				if (!(error instanceof Error && error.message.includes('duplicate column name'))) throw error;
-			}
+			db.run('ALTER TABLE idempotency ADD COLUMN payload_hash TEXT');
 		}
 
 		db.run(`
@@ -490,6 +501,7 @@ async function getDb(): Promise<OrdersDatabase> {
 		);
 
 		await migrateLegacyOrdersJson(db);
+		persistDb(db);
 
 		globalThis.__ordersDb = db;
 		return db;
@@ -558,6 +570,7 @@ export async function updateAbandonedCartSettings(input: { enabled: boolean; del
 		retentionDays,
 		updatedAt,
 	]);
+	persistDb(db);
 	return { enabled: input.enabled, delayMinutes, retentionDays, updatedAt };
 }
 
@@ -598,6 +611,7 @@ export async function upsertAbandonedCart(input: {
 			last_error = NULL`,
 		[input.id, email, input.firstName?.trim() || null, JSON.stringify(input.items), input.consentAt, input.consentText, now, now, now, input.sendAfter],
 	);
+	persistDb(db);
 	const cart = await getAbandonedCartById(input.id);
 	if (!cart) throw new Error('Failed to save abandoned cart');
 	return cart;
@@ -641,6 +655,7 @@ export async function claimAbandonedCartForSending(id: string): Promise<boolean>
 	const now = new Date().toISOString();
 	db.run("UPDATE abandoned_carts SET status = 'sending', updated_at = ? WHERE id = ? AND status = 'waiting'", [now, id]);
 	const changed = Number(db.exec('SELECT changes() AS count')[0]?.values[0]?.[0] ?? 0) === 1;
+	if (changed) persistDb(db);
 	return changed;
 }
 
@@ -649,6 +664,7 @@ export async function requeueStaleAbandonedCartClaims(cutoffIso: string): Promis
 	const now = new Date().toISOString();
 	db.run("UPDATE abandoned_carts SET status = 'waiting', updated_at = ?, last_error = 'Recovered stale send claim' WHERE status = 'sending' AND updated_at < ?", [now, cutoffIso]);
 	const count = Number(db.exec('SELECT changes() AS count')[0]?.values[0]?.[0] ?? 0);
+	if (count > 0) persistDb(db);
 	return count;
 }
 
@@ -674,6 +690,7 @@ export async function updateAbandonedCartStatus(
 	}
 	values.push(id);
 	db.run(`UPDATE abandoned_carts SET ${fields.join(', ')} WHERE id = ?`, values);
+	persistDb(db);
 }
 
 export async function suppressAbandonedCartEmail(email: string, reason = 'unsubscribe'): Promise<void> {
@@ -682,6 +699,7 @@ export async function suppressAbandonedCartEmail(email: string, reason = 'unsubs
 	const now = new Date().toISOString();
 	db.run('INSERT OR REPLACE INTO abandoned_cart_suppressions (email, created_at, reason) VALUES (?, ?, ?)', [normalized, now, reason]);
 	db.run("UPDATE abandoned_carts SET status = 'suppressed', updated_at = ?, last_error = NULL WHERE email = ? AND status IN ('waiting', 'failed')", [now, normalized]);
+	persistDb(db);
 }
 
 export async function markAbandonedCartsRecoveredByEmail(email: string, recoveredAt = new Date().toISOString()): Promise<void> {
@@ -691,16 +709,18 @@ export async function markAbandonedCartsRecoveredByEmail(email: string, recovere
 		"UPDATE abandoned_carts SET status = 'recovered', recovered_at = ?, updated_at = ?, last_error = NULL WHERE email = ? AND status IN ('waiting', 'sent', 'failed')",
 		[recoveredAt, recoveredAt, normalized],
 	);
+	persistDb(db);
 }
 
 export async function deleteExpiredAbandonedCarts(cutoffIso: string): Promise<number> {
 	const db = await getDb();
 	db.run('DELETE FROM abandoned_carts WHERE updated_at < ?', [cutoffIso]);
 	const count = Number(db.exec('SELECT changes() AS count')[0]?.values[0]?.[0] ?? 0);
+	if (count > 0) persistDb(db);
 	return count;
 }
 
-async function migrateLegacyOrdersJson(db: OrdersDatabase): Promise<void> {
+async function migrateLegacyOrdersJson(db: SqlJsDatabase): Promise<void> {
 	const result = db.exec('SELECT COUNT(*) as count FROM orders');
 	const count = result.length > 0 && result[0].values[0] ? (result[0].values[0][0] as number) : 0;
 	if (count > 0) return;
@@ -782,6 +802,7 @@ export async function claimManualEtransferReminder(orderNumber: string, claimedA
 	db.run('UPDATE orders SET order_json = ?, updated_at = ? WHERE order_number = ? AND payment_status = ?', [JSON.stringify(claimed), claimedAt, orderNumber, 'pending']);
 	const changed = Number(db.exec('SELECT changes() AS count')[0]?.values[0]?.[0] ?? 0);
 	if (changed !== 1) return null;
+	persistDb(db);
 	return claimed;
 }
 
@@ -870,6 +891,7 @@ export async function updatePendingOrderIfPending(orderNumber: string, updates: 
 		return null;
 	}
 
+	persistDb(db);
 	return updatedOrder;
 }
 
@@ -913,7 +935,9 @@ export async function claimPaidOrderForFulfillment(orderNumber: string, claim: P
 	};
 	const now = new Date().toISOString();
 
-	// The conditional update lets only one worker claim a pending order as paid.
+	// There is intentionally no await between the read and conditional update.
+	// sql.js executes this synchronously, so concurrent request handlers cannot
+	// both change the same pending order to paid in this process.
 	db.run(
 		`UPDATE orders
 		 SET payment_status = ?, meta_purchase_pending = ?, order_json = ?, updated_at = ?
@@ -926,6 +950,7 @@ export async function claimPaidOrderForFulfillment(orderNumber: string, claim: P
 		return null;
 	}
 
+	persistDb(db);
 	return claimedOrder;
 }
 
@@ -973,6 +998,7 @@ export async function upsertOrderInDb(order: StoredOrder): Promise<StoredOrder> 
 			now,
 		],
 	);
+	persistDb(db);
 	return stored;
 }
 
@@ -1039,6 +1065,7 @@ export async function upsertRetryJobInDb(job: RetryJob): Promise<RetryJob> {
 			status = excluded.status`,
 		[normalized.id, normalized.session, normalized.attempts, normalized.nextRunAt, normalized.createdAt, normalized.updatedAt, normalized.lastError ?? null, normalized.status],
 	);
+	persistDb(db);
 	return normalized;
 }
 
@@ -1065,7 +1092,7 @@ export async function getIdempotencyEntry(key: string, route: IdempotencyEntry['
 	};
 }
 
-/** The order and idempotency reservation are committed together before contacting the gateway. */
+/** Reserve the card order and idempotency key together before contacting the gateway. */
 export async function reserveCardPaymentOrder(entry: Omit<IdempotencyEntry, 'createdAt' | 'redirectUrl' | 'route'>, order: StoredOrder): Promise<{ reserved: boolean; entry: IdempotencyEntry }> {
 	const db = await getDb();
 	const now = new Date().toISOString();
@@ -1077,7 +1104,7 @@ export async function reserveCardPaymentOrder(entry: Omit<IdempotencyEntry, 'cre
 			'INSERT OR IGNORE INTO idempotency (key, route, order_number, order_id, payload_hash, redirect_url, created_at, expires_at) VALUES (?, ?, ?, ?, ?, NULL, ?, ?)',
 			[entry.key, 'card-payments:create', entry.orderNumber, entry.orderId ?? null, entry.payloadHash ?? null, now, entry.expiresAt],
 		);
-		reserved = Number(db.exec('SELECT changes()')[0]?.values[0]?.[0] ?? 0) === 1;
+		reserved = Number(db.exec('SELECT changes() AS count')[0]?.values[0]?.[0] ?? 0) === 1;
 		if (reserved) {
 			const normalized = normalizeOrder(order);
 			db.run(
@@ -1090,6 +1117,7 @@ export async function reserveCardPaymentOrder(entry: Omit<IdempotencyEntry, 'cre
 		db.run('ROLLBACK');
 		throw error;
 	}
+	persistDb(db);
 	const existing = await getIdempotencyEntry(entry.key, 'card-payments:create');
 	if (!existing) throw new Error('Card payment reservation disappeared');
 	return { reserved, entry: existing };
@@ -1098,7 +1126,8 @@ export async function reserveCardPaymentOrder(entry: Omit<IdempotencyEntry, 'cre
 export async function completeCardPaymentReservation(key: string, orderNumber: string, redirectUrl: string): Promise<void> {
 	const db = await getDb();
 	db.run('UPDATE idempotency SET redirect_url = ? WHERE key = ? AND route = ? AND order_number = ?', [redirectUrl, key, 'card-payments:create', orderNumber]);
-	if (Number(db.exec('SELECT changes()')[0]?.values[0]?.[0] ?? 0) !== 1) throw new Error('Card payment reservation missing');
+	if (Number(db.exec('SELECT changes() AS count')[0]?.values[0]?.[0] ?? 0) !== 1) throw new Error('Card payment reservation missing');
+	persistDb(db);
 }
 
 export async function setIdempotencyEntry(entry: Omit<IdempotencyEntry, 'createdAt'>): Promise<void> {
@@ -1109,12 +1138,14 @@ export async function setIdempotencyEntry(entry: Omit<IdempotencyEntry, 'created
 		 VALUES (?, ?, ?, ?, ?, ?, ?)`,
 		[entry.key, entry.route, entry.orderNumber, entry.orderId ?? null, entry.redirectUrl ?? null, now, entry.expiresAt],
 	);
+	persistDb(db);
 }
 
 export async function deleteExpiredIdempotencyEntries(): Promise<void> {
 	const db = await getDb();
 	const now = new Date().toISOString();
 	db.run('DELETE FROM idempotency WHERE expires_at <= ?', [now]);
+	persistDb(db);
 }
 
 export async function hasProcessedWebhookEvent(provider: string, eventId: string): Promise<boolean> {
@@ -1133,6 +1164,7 @@ export async function recordWebhookEvent(entry: WebhookEventEntry): Promise<void
 		 VALUES (?, ?, ?, ?, ?, ?)`,
 		[entry.provider, entry.eventId, entry.orderNumber, entry.eventType, entry.createdAt, entry.receivedAt],
 	);
+	persistDb(db);
 }
 
 export async function listPendingMetaPurchases(limit = 50): Promise<StoredOrder[]> {
@@ -1179,6 +1211,7 @@ export async function markMetaPurchaseDelivery(
 		`UPDATE orders SET meta_purchase_pending = ?, order_json = ?, updated_at = ? WHERE order_number = ?`,
 		[result.ok ? 0 : 1, JSON.stringify(updated), new Date().toISOString(), orderNumber],
 	);
+	persistDb(db);
 }
 
 export async function getPendingRetryJobs(): Promise<RetryJob[]> {
@@ -1264,11 +1297,13 @@ export async function upsertFriendsFamilyAllowlistEntry(input: { email: string; 
 			updated_at = excluded.updated_at`,
 		[input.email, input.isActive ? 1 : 0, input.note ?? null, now, now],
 	);
+	persistDb(db);
 }
 
 export async function deleteFriendsFamilyAllowlistEntry(email: string): Promise<void> {
 	const db = await getDb();
 	db.run('DELETE FROM friends_family_allowlist WHERE email = ?', [email]);
+	persistDb(db);
 }
 
 export async function isFriendsFamilyEmailAllowlisted(email: string): Promise<boolean> {
@@ -1298,6 +1333,7 @@ export async function insertFriendsFamilyOtpRecord(record: FriendsFamilyOtpRecor
 		 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
 		[record.id, record.email, record.otpHash, record.salt, record.expiresAt, record.attempts, record.consumedAt ?? null, record.createdAt],
 	);
+	persistDb(db);
 }
 
 export async function getUnconsumedFriendsFamilyOtpByEmail(email: string, nowIso: string): Promise<FriendsFamilyOtpRecord | null> {
@@ -1331,9 +1367,11 @@ export async function getUnconsumedFriendsFamilyOtpByEmail(email: string, nowIso
 export async function incrementFriendsFamilyOtpAttempts(id: string): Promise<void> {
 	const db = await getDb();
 	db.run('UPDATE friends_family_email_otps SET attempts = attempts + 1 WHERE id = ?', [id]);
+	persistDb(db);
 }
 
 export async function consumeFriendsFamilyOtp(id: string, consumedAtIso: string): Promise<void> {
 	const db = await getDb();
 	db.run('UPDATE friends_family_email_otps SET consumed_at = ? WHERE id = ? AND consumed_at IS NULL', [consumedAtIso, id]);
+	persistDb(db);
 }

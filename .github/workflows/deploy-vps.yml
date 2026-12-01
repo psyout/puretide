@@ -70,6 +70,9 @@ jobs:
           fi
           ls -la .next/standalone | head -n 50
 
+      - name: Verify SQLite WASM is included in standalone output
+        run: test -f .next/standalone/node_modules/sql.js/dist/sql-wasm.wasm
+
       - name: Sanity check public image assets
         shell: bash
         run: |
@@ -189,22 +192,6 @@ jobs:
           rsync -az --delete -e ssh public/ "puretide-deploy:${VPS_PATH}/.deploy/public/"
           rsync -az --delete -e ssh ops/ "puretide-deploy:${VPS_PATH}/.deploy/ops/"
           rsync -az -e ssh package.json package-lock.json "puretide-deploy:${VPS_PATH}/.deploy/"
-          # Next's standalone tracer keeps the runtime binary but omits the
-          # native source files needed to rebuild it against the VPS glibc.
-          rsync -az -e ssh node_modules/better-sqlite3/ "puretide-deploy:${VPS_PATH}/.deploy/next/standalone/node_modules/better-sqlite3/"
-
-      - name: Build native SQLite driver for the VPS
-        shell: bash
-        run: |
-          set -euo pipefail
-          ssh puretide-deploy "
-            set -euo pipefail
-            cd \"${VPS_PATH}/.deploy/next/standalone\"
-            npm_config_build_from_source=true npm rebuild better-sqlite3 --no-audit --no-fund
-            test -f node_modules/better-sqlite3/build/Release/better_sqlite3.node
-            node -e 'const Database=require(\"better-sqlite3\"); const db=new Database(\":memory:\"); db.close(); console.log(\"better-sqlite3 native driver loaded\")'
-          "
-
       - name: Activate build, restart PM2, and health-check
         shell: bash
         run: |

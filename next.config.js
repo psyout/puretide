@@ -37,7 +37,10 @@ const nextConfig = {
 		],
 	},
 	// Keep server-only integrations out of the client bundle.
-	serverExternalPackages: ['googleapis', 'better-sqlite3'],
+	serverExternalPackages: ['googleapis', 'sql.js'],
+	outputFileTracingIncludes: {
+		'/*': ['./node_modules/sql.js/dist/sql-wasm.wasm'],
+	},
 	// Security & privacy: block indexing (keep under the radar) + harden headers
 	async headers() {
 		const isDev = process.env.NODE_ENV !== 'production';
