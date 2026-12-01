@@ -197,7 +197,7 @@ jobs:
           ssh puretide-deploy "
             set -euo pipefail
             cd \"${VPS_PATH}/.deploy/next/standalone\"
-            npm rebuild better-sqlite3 --build-from-source --no-audit --no-fund
+            npm_config_build_from_source=true npm rebuild better-sqlite3 --no-audit --no-fund
             node -e 'const Database=require(\"better-sqlite3\"); const db=new Database(\":memory:\"); db.close(); console.log(\"better-sqlite3 native driver loaded\")'
           "
 
