@@ -88,6 +88,21 @@ async function getTasksInFolder(folderId: string, apiToken: string): Promise<Arr
 	return data.data ?? [];
 }
 
+export function matchesOrderTaskTitle(title: string, orderNumber: string): boolean {
+	return String(title ?? '').match(/^Order #(\S+)(?:\s|$)/)?.[1] === String(orderNumber).trim();
+}
+
+export async function findOrderTaskByOrderNumber(orderNumber: string): Promise<{ id: string; title: string } | null> {
+	const config = getWrikeConfig();
+	if (!config) return null;
+	const response = await fetch(`${WRIKE_API_BASE}/folders/${encodeURIComponent(config.ordersFolderId)}/tasks`, {
+		headers: { Authorization: `Bearer ${config.apiToken}` },
+	});
+	if (!response.ok) throw new Error(`Wrike order task lookup failed (${response.status})`);
+	const data = (await response.json()) as { data?: Array<{ id: string; title: string }> };
+	return (data.data ?? []).find((task) => matchesOrderTaskTitle(task.title, orderNumber)) ?? null;
+}
+
 async function getTask(taskId: string, apiToken: string): Promise<{ id: string; title: string; description?: string } | null> {
 	const response = await fetch(`${WRIKE_API_BASE}/tasks/${taskId}`, {
 		headers: { Authorization: `Bearer ${apiToken}` },
@@ -185,6 +200,11 @@ export async function createOrderTask(order: OrderData) {
 	}
 
 	const title = `Order #${order.orderNumber} - ${order.customer.firstName} ${order.customer.lastName}`;
+	const existingTask = await findOrderTaskByOrderNumber(order.orderNumber);
+	if (existingTask) {
+		console.log('[Wrike] Existing order task reused:', { orderNumber: order.orderNumber, taskId: existingTask.id });
+		return existingTask;
+	}
 
 	const shippingAddr = order.shipToDifferentAddress && order.shippingAddress ? order.shippingAddress : order.customer;
 	const payment = getOrderPaymentPresentation({

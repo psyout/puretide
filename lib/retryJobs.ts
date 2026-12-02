@@ -1,10 +1,21 @@
-import { RetryJob, getPendingRetryJobs, upsertRetryJobInDb } from './ordersDb';
+import { getPendingRetryJobs, upsertRetryJobInDb } from './ordersDb';
 import { runFulfillment, type FulfillmentOrder } from './orderFulfillment';
-import { getOrderBySessionFromDb, upsertOrderInDb } from './ordersDb';
+import { getOrderBySessionFromDb } from './ordersDb';
 import { buildSafeApiError } from './apiError';
 
 const MAX_ATTEMPTS = 5;
 const RETRY_DELAYS_MS = [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000, 3 * 60 * 60_000]; // 1m, 5m, 15m, 1h, 3h
+const MAX_AUTO_RETRY_AGE_MS = 24 * 60 * 60_000;
+
+export function isStaleFulfillmentRetry(createdAt: string, now = Date.now()): boolean {
+	const created = Date.parse(createdAt);
+	return !Number.isFinite(created) || now - created > MAX_AUTO_RETRY_AGE_MS;
+}
+
+function isPermanentStockFailure(error: unknown): boolean {
+	const message = error instanceof Error ? error.message : String(error);
+	return /Zoho Inventory request failed \(400\)|Insufficient Zoho stock/i.test(message);
+}
 
 export async function processRetryJobs(): Promise<void> {
 	const jobs = await getPendingRetryJobs();
@@ -14,6 +25,11 @@ export async function processRetryJobs(): Promise<void> {
 
 	for (const job of jobs) {
 		try {
+			if (isStaleFulfillmentRetry(job.createdAt)) {
+				await upsertRetryJobInDb({ ...job, status: 'failed', updatedAt: new Date().toISOString(), lastError: 'Automatic retry expired; manual fulfillment review required.' });
+				console.warn(`[retry-jobs] Expired old fulfillment retry for ${job.session}`);
+				continue;
+			}
 			const order = await getOrderBySessionFromDb(job.session);
 			if (!order) {
 				console.warn(`[retry-jobs] Order not found for session ${job.session}, marking job completed`);
@@ -51,14 +67,14 @@ export async function processRetryJobs(): Promise<void> {
 			console.error(`[retry-jobs] Job ${job.id} failed: ${safe.errorId}`, error);
 
 			const nextAttempt = job.attempts + 1;
-			if (nextAttempt > MAX_ATTEMPTS) {
+			if (nextAttempt > MAX_ATTEMPTS || isPermanentStockFailure(error)) {
 				// Max attempts reached, mark as failed
 				await upsertRetryJobInDb({
 					...job,
 					status: 'failed',
 					attempts: nextAttempt,
 					updatedAt: new Date().toISOString(),
-					lastError: safe.message,
+					lastError: isPermanentStockFailure(error) ? 'Zoho rejected stock adjustment; manual review required.' : safe.message,
 				});
 				console.error(`[retry-jobs] Max attempts exceeded for job ${job.id}, marking as failed`);
 			} else {

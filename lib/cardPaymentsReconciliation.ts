@@ -94,13 +94,15 @@ export async function reconcileCardPayment(orderNumber: string, onReturn = false
 		}
 		try {
 			const result = await runFulfillment(claimed as FulfillmentOrder);
+			const afterFulfillment = (await getOrderByOrderNumberFromDb(orderNumber)) ?? claimed;
 			await upsertOrderInDb({
-				...claimed,
+				...afterFulfillment,
 				cardPayments: paymentState,
 				fulfillmentStatus: {
+					...((afterFulfillment.fulfillmentStatus as Record<string, unknown> | undefined) ?? {}),
 					stockUpdated: true,
 					emailsSent: Boolean(result.emailStatus.sent && result.adminEmailStatus.sent),
-					clientSynced: (claimed.fulfillmentStatus as { clientSynced?: boolean } | undefined)?.clientSynced ?? false,
+					clientSynced: (afterFulfillment.fulfillmentStatus as { clientSynced?: boolean } | undefined)?.clientSynced ?? false,
 				},
 				emailStatus: result.emailStatus,
 				adminEmailStatus: result.adminEmailStatus,
@@ -110,7 +112,9 @@ export async function reconcileCardPayment(orderNumber: string, onReturn = false
 			try { await createRetryJobForOrder(orderNumber); } catch (retryError) {
 				console.error(JSON.stringify({ label: 'card_payments:retry_job_failed', orderNumber }));
 			}
-			await upsertOrderInDb({ ...claimed, cardPayments: paymentState, fulfillmentStatus: { failedAt: now, stockUpdated: false, emailsSent: false, clientSynced: false } });
+			const latest = (await getOrderByOrderNumberFromDb(orderNumber)) ?? claimed;
+			const priorStatus = (latest.fulfillmentStatus as Record<string, unknown> | undefined) ?? {};
+			await upsertOrderInDb({ ...latest, cardPayments: paymentState, fulfillmentStatus: { ...priorStatus, failedAt: now, stockUpdated: priorStatus.stockUpdated === true, emailsSent: Boolean((latest.emailStatus as { sent?: boolean } | undefined)?.sent && (latest.adminEmailStatus as { sent?: boolean } | undefined)?.sent), clientSynced: priorStatus.clientSynced === true } });
 		}
 		return getOrderByOrderNumberFromDb(orderNumber);
 	}

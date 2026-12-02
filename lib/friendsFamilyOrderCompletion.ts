@@ -55,8 +55,9 @@ export async function completeManualEtransferOrder(orderNumberRaw: string, expec
 		}
 
 		const paidAt = new Date().toISOString();
+		const latest = (await getOrderByOrderNumberFromDb(orderNumber)) ?? order;
 		const completedOrder = await upsertOrderInDb({
-			...order,
+			...latest,
 			paymentStatus: 'paid',
 			paidAt,
 			etransfer: {
@@ -66,7 +67,7 @@ export async function completeManualEtransferOrder(orderNumberRaw: string, expec
 				paidAt,
 			},
 			fulfillmentStatus: {
-				...priorFulfillment,
+				...((latest.fulfillmentStatus as Record<string, unknown> | undefined) ?? {}),
 				stockUpdated: true,
 				emailsSent: Boolean(
 					(emailStatus as { sent?: boolean } | undefined)?.sent && (adminEmailStatus as { sent?: boolean } | undefined)?.sent,
@@ -80,10 +81,11 @@ export async function completeManualEtransferOrder(orderNumberRaw: string, expec
 
 		return { ok: true, alreadyCompleted: false, order: completedOrder };
 	} catch (error) {
+		const latest = (await getOrderByOrderNumberFromDb(orderNumber)) ?? order;
 		await upsertOrderInDb({
-			...order,
+			...latest,
 			fulfillmentStatus: {
-				...priorFulfillment,
+				...((latest.fulfillmentStatus as Record<string, unknown> | undefined) ?? {}),
 				paymentCompletionFailedAt: new Date().toISOString(),
 				paymentCompletionError: error instanceof Error ? error.message : 'Unknown fulfillment error',
 			},

@@ -392,12 +392,11 @@ export async function POST(request: Request) {
 						...(latestAfter as Record<string, unknown>),
 						fulfillmentStatus: fulfillmentFailed
 							? {
-									stockUpdated: false,
-									emailsSent: false,
-									clientSynced: false,
+								...((latestAfter.fulfillmentStatus as Record<string, unknown> | undefined) ?? {}),
 									failedAt: new Date().toISOString(),
 								}
 							: {
+								...((latestAfter.fulfillmentStatus as Record<string, unknown> | undefined) ?? {}),
 									stockUpdated: true,
 									emailsSent: Boolean((emailStatus as { sent?: boolean } | undefined)?.sent && (adminEmailStatus as { sent?: boolean } | undefined)?.sent),
 									clientSynced: (latestAfter.fulfillmentStatus as { clientSynced?: boolean } | undefined)?.clientSynced ?? false,

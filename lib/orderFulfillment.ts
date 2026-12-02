@@ -5,6 +5,7 @@ import { createOrderTask, createClientTask } from '@/lib/wrike';
 import { upsertSheetClient } from '@/lib/stockSheet';
 import { readProducts } from '@/lib/productCatalog';
 import { decrementZohoStock } from '@/lib/zohoInventory';
+import { getOrderByOrderNumberFromDb, upsertOrderInDb } from '@/lib/ordersDb';
 
 export type FulfillmentOrder = {
 	orderNumber: string;
@@ -89,6 +90,17 @@ export type RunFulfillmentOptions = {
 	sendAdminEmail?: boolean;
 };
 
+export function shouldSendPaidFulfillmentEmail(order: Record<string, unknown> | null, recipient: 'customer' | 'admin', paymentMethod: 'creditcard' | 'etransfer' | undefined): boolean {
+	if (!order) return true;
+	const sentAtKey = recipient === 'customer' ? 'paidCustomerEmailSentAt' : 'paidAdminEmailSentAt';
+	const statusKey = recipient === 'customer' ? 'emailStatus' : 'adminEmailStatus';
+	if (order[sentAtKey]) return false;
+	// Older credit-card orders used emailStatus for the paid receipt. For manual
+	// e-transfer, that status may describe the earlier payment-instructions email.
+	if (paymentMethod === 'creditcard' && (order[statusKey] as EmailStatus | undefined)?.sent) return false;
+	return true;
+}
+
 export async function sendPendingManualEtransferNotifications(order: FulfillmentOrder): Promise<RunFulfillmentResult> {
 	const emailData = buildOrderEmails({
 		orderNumber: order.orderNumber,
@@ -138,6 +150,11 @@ export async function sendPendingManualEtransferNotifications(order: Fulfillment
 
 export async function runFulfillment(order: FulfillmentOrder, options: RunFulfillmentOptions = {}): Promise<RunFulfillmentResult> {
 	console.log(JSON.stringify({ label: 'fulfillment:start', orderNumber: order.orderNumber }));
+	const checkpoint = async (updates: Record<string, unknown>) => {
+		const current = await getOrderByOrderNumberFromDb(order.orderNumber);
+		if (current) await upsertOrderInDb({ ...current, ...updates });
+	};
+	const currentOrder = await getOrderByOrderNumberFromDb(order.orderNumber);
 	const paymentMethod = (order as Record<string, unknown>).paymentMethod as 'etransfer' | 'creditcard' | undefined;
 	const paymentPath = (order as Record<string, unknown>).paymentPath as 'manual' | 'bluepeak' | 'manual_friends_family' | undefined;
 	const paymentConfirmed = options.paymentConfirmed ?? true;
@@ -172,10 +189,12 @@ export async function runFulfillment(order: FulfillmentOrder, options: RunFulfil
 	const adminRecipient = getOrderNotificationRecipient();
 	const customerReplyTo = `${order.customer.firstName} ${order.customer.lastName} <${order.customer.email}>`;
 
-	let emailStatus: EmailStatus = { sent: false, skipped: true };
-	let adminEmailStatus: EmailStatus = { sent: false, skipped: true };
+	let emailStatus: EmailStatus = (currentOrder?.emailStatus as EmailStatus | undefined) ?? { sent: false, skipped: true };
+	let adminEmailStatus: EmailStatus = (currentOrder?.adminEmailStatus as EmailStatus | undefined) ?? { sent: false, skipped: true };
+	const sendCustomer = options.sendCustomerEmail !== false && shouldSendPaidFulfillmentEmail(currentOrder, 'customer', paymentMethod);
+	const sendAdmin = options.sendAdminEmail !== false && shouldSendPaidFulfillmentEmail(currentOrder, 'admin', paymentMethod);
 
-	if (options.sendCustomerEmail !== false) {
+	if (sendCustomer) {
 		const emailResult = await sendMail({
 			to: order.customer.email,
 			from: process.env.ORDER_FROM ?? 'orders@puretide.ca',
@@ -185,9 +204,10 @@ export async function runFulfillment(order: FulfillmentOrder, options: RunFulfil
 			replyTo: customerReplyTo,
 		});
 		emailStatus = emailResult.sent ? { sent: true, skipped: false } : { sent: false, skipped: false, error: emailResult.error };
+		await checkpoint({ emailStatus, ...(emailStatus.sent ? { paidCustomerEmailSentAt: new Date().toISOString() } : {}) });
 	}
 
-	if (options.sendAdminEmail !== false) {
+	if (sendAdmin) {
 		const adminEmailResult = await sendMail({
 			to: adminRecipient,
 			from: process.env.ORDER_FROM ?? 'orders@puretide.ca',
@@ -197,6 +217,10 @@ export async function runFulfillment(order: FulfillmentOrder, options: RunFulfil
 			replyTo: customerReplyTo,
 		});
 		adminEmailStatus = adminEmailResult.sent ? { sent: true, skipped: false } : { sent: false, skipped: false, error: adminEmailResult.error };
+		await checkpoint({ adminEmailStatus, ...(adminEmailStatus.sent ? { paidAdminEmailSentAt: new Date().toISOString() } : {}) });
+	}
+	if ((options.sendCustomerEmail !== false && !emailStatus.sent) || (options.sendAdminEmail !== false && !adminEmailStatus.sent)) {
+		throw new Error('Order notification email was not accepted by SMTP');
 	}
 
 	// Wrike can still receive order tasks, but Zoho is the only product and stock source.
@@ -213,7 +237,7 @@ export async function runFulfillment(order: FulfillmentOrder, options: RunFulfil
 		cardFee?: number;
 	};
 	if (!options.skipOrderTask) {
-		await createOrderTask({
+		const task = await createOrderTask({
 			orderNumber: order.orderNumber,
 			createdAt: order.createdAt,
 			customer: order.customer,
@@ -234,6 +258,8 @@ export async function runFulfillment(order: FulfillmentOrder, options: RunFulfil
 			stockLevels,
 			totalCost,
 		});
+		if (!task && process.env.ENABLE_WRIKE_INTEGRATION === 'true') throw new Error('Wrike order task could not be created');
+		if (task?.id) await checkpoint({ wrikeTaskId: String(task.id) });
 	}
 
 	const clientRecord = {
@@ -252,12 +278,20 @@ export async function runFulfillment(order: FulfillmentOrder, options: RunFulfil
 		promoCode: order.promoCode,
 	};
 
-	await createClientTask(clientRecord);
-	await upsertSheetClient(clientRecord);
+	const beforeStock = await getOrderByOrderNumberFromDb(order.orderNumber);
+	if ((beforeStock?.fulfillmentStatus as { clientSynced?: boolean } | undefined)?.clientSynced !== true) {
+		await createClientTask(clientRecord);
+		await upsertSheetClient(clientRecord);
+		await checkpoint({ fulfillmentStatus: { ...((beforeStock?.fulfillmentStatus as Record<string, unknown> | undefined) ?? {}), clientSynced: true } });
+	}
 
 	// Final step: update Zoho inventory. Writes remain opt-in outside production so
 	// local checkout testing cannot alter live inventory accidentally.
-	await decrementZohoStock(order.orderNumber, order.cartItems);
+	if ((beforeStock?.fulfillmentStatus as { stockUpdated?: boolean } | undefined)?.stockUpdated !== true) {
+		await decrementZohoStock(order.orderNumber, order.cartItems);
+		const afterStock = await getOrderByOrderNumberFromDb(order.orderNumber);
+		await checkpoint({ fulfillmentStatus: { ...((afterStock?.fulfillmentStatus as Record<string, unknown> | undefined) ?? {}), stockUpdated: true } });
+	}
 
 	return { emailStatus, adminEmailStatus };
 }
