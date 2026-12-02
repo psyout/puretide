@@ -310,6 +310,14 @@ function persistDb(db: SqlJsDatabase): void {
 }
 
 async function getDb(): Promise<SqlJsDatabase> {
+	if (process.env.NODE_ENV === 'production') {
+		if (!process.env.ORDERS_DB_PATH || !path.isAbsolute(process.env.ORDERS_DB_PATH)) {
+			throw new Error('ORDERS_DB_PATH must be an absolute path in production');
+		}
+		if (!existsSync(DB_PATH) || statSync(DB_PATH).size === 0) {
+			throw new Error(`Production orders database is missing or empty: ${DB_PATH}`);
+		}
+	}
 	if (globalThis.__ordersDb) return globalThis.__ordersDb;
 	if (globalThis.__ordersDbInit) return globalThis.__ordersDbInit;
 

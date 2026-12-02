@@ -86,6 +86,19 @@ function extractOrderNumberFromWrikeTitle(title: string): string {
 	return match?.[1] ? String(match[1]).trim() : '';
 }
 
+export function extractShippingRecipientFromWrikeTask(task: Pick<WrikeTask, 'title' | 'description'>): { email: string; name: string } | null {
+	const description = String(task.description ?? '')
+		.replace(/&#(\d+);/g, (_match, code: string) => String.fromCharCode(Number(code)))
+		.replace(/&#x([0-9a-f]+);/gi, (_match, code: string) => String.fromCharCode(parseInt(code, 16)))
+		.replace(/&amp;/g, '&');
+	const email = description.match(/<b>\s*(?:✉️\s*)?Email:\s*<\/b>\s*([^<]+)/i)?.[1]?.trim() ?? '';
+	const titleName = String(task.title ?? '').match(/^Order #\S+\s+-\s+(.+)$/)?.[1]?.trim() ?? '';
+	const legacyName = description.match(/<b>\s*Name:\s*<\/b>\s*([^<]+)/i)?.[1]?.trim() ?? '';
+	const name = titleName || legacyName;
+	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name) return null;
+	return { email, name };
+}
+
 async function buildShippingConfirmationDataFromSqlite(params: { orderNumber: string; trackingNumber: string }): Promise<ShippingConfirmationData | null> {
 	const order = await getOrderByOrderNumberFromDb(params.orderNumber);
 	if (!order) return null;
@@ -170,6 +183,9 @@ export async function processShippingConfirmation(params: ShippingProcessParams)
 		});
 		return { ok: true, message: 'skipped: invalid tracking number' };
 	}
+	if (task.description?.includes('Shipping Confirmation Sent')) {
+		return { ok: true, message: 'skipped: already sent (Wrike confirmation marker)' };
+	}
 
 	const alreadySentExact = await getShippingEmailRecord(orderNumber, trackingNormalized);
 	if (alreadySentExact) {
@@ -192,10 +208,24 @@ export async function processShippingConfirmation(params: ShippingProcessParams)
 		});
 		return { ok: true, message: 'skipped: already sent for different tracking (correction resend disabled)' };
 	}
+	const order = await getOrderByOrderNumberFromDb(orderNumber);
+	if (order?.trackingEmailSentAt) {
+		return { ok: true, message: 'skipped: already sent (order record)' };
+	}
 
 	if (await hasTrackingEmailInProgress(orderNumber)) {
 		return { ok: true, message: 'skipped: already sending' };
 	}
+
+	const orderData =
+		(await buildShippingConfirmationDataFromSqlite({ orderNumber, trackingNumber: trackingNormalized })) ??
+		((): ShippingConfirmationData | null => {
+			const recipient = extractShippingRecipientFromWrikeTask(task);
+			return recipient
+				? { orderNumber, customerEmail: recipient.email, customerName: recipient.name, trackingNumber: trackingNormalized, shippingMethod: 'express' }
+				: null;
+		})();
+	if (!orderData) return { ok: false, message: 'customer email missing from both SQLite and Wrike task' };
 
 	await markTrackingEmailSendStarted({
 		orderNumber,
@@ -204,12 +234,6 @@ export async function processShippingConfirmation(params: ShippingProcessParams)
 		via: params.via,
 		route: params.route,
 	});
-
-	const orderData = await buildShippingConfirmationDataFromSqlite({ orderNumber, trackingNumber: trackingNormalized });
-	if (!orderData) {
-		await markTrackingEmailSendFailed({ orderNumber, error: 'sqlite order not found or customer email missing' });
-		return { ok: false, message: 'sqlite order not found or customer email missing' };
-	}
 
 	const emailResult = await sendShippingConfirmation(orderData);
 	if (!emailResult.success) {
@@ -304,16 +328,17 @@ export async function dryRunShippingConfirmation(params: { orderNumber?: string;
 	const customer = (order as { customer?: unknown } | null)?.customer as { firstName?: unknown; lastName?: unknown; email?: unknown } | undefined;
 	const customerEmail = customer?.email != null ? String(customer.email).trim() : '';
 	const customerName = `${customer?.firstName != null ? String(customer.firstName).trim() : ''} ${customer?.lastName != null ? String(customer.lastName).trim() : ''}`.trim();
+	const wrikeRecipient = task ? extractShippingRecipientFromWrikeTask(task) : null;
 
 	const sentExact = extractedOrderNumber && trackingNormalized ? await getShippingEmailRecord(extractedOrderNumber, trackingNormalized) : null;
 	const sentAny = extractedOrderNumber ? await getAnyShippingEmailRecordForOrder(extractedOrderNumber) : null;
-	const sentAt = sentExact?.sentAt ?? sentAny?.sentAt ?? null;
-	const sentTracking = sentAny?.trackingNumber ?? null;
+	const sentAt = sentExact?.sentAt ?? sentAny?.sentAt ?? (order?.trackingEmailSentAt ? String(order.trackingEmailSentAt) : null);
+	const sentTracking = sentAny?.trackingNumber ?? (order?.trackingEmailSentTrackingNumber ? String(order.trackingEmailSentTrackingNumber) : null);
 	const startedAt = order && 'trackingEmailSendStartedAt' in order ? String((order as Record<string, unknown>).trackingEmailSendStartedAt ?? '') : '';
 	const startedTracking = order && 'trackingEmailSendStartedTrackingNumber' in order ? String((order as Record<string, unknown>).trackingEmailSendStartedTrackingNumber ?? '') : '';
 
-	const alreadySentForSameTracking = Boolean(sentExact);
-	const alreadySentForDifferentTracking = Boolean(sentAny && trackingNormalized) && normalizeTrackingNumber(sentAny!.trackingNumber) !== trackingNormalized;
+	const alreadySentForSameTracking = Boolean(sentAt && sentTracking && normalizeTrackingNumber(sentTracking) === trackingNormalized);
+	const alreadySentForDifferentTracking = Boolean(sentAt && sentTracking && normalizeTrackingNumber(sentTracking) !== trackingNormalized);
 	const inProgress = extractedOrderNumber ? await hasTrackingEmailInProgress(extractedOrderNumber) : false;
 
 	let wouldSend = true;
@@ -333,12 +358,9 @@ export async function dryRunShippingConfirmation(params: { orderNumber?: string;
 	} else if (!extractedOrderNumber) {
 		wouldSend = false;
 		reason = 'order number not found';
-	} else if (!order) {
+	} else if (task.description?.includes('Shipping Confirmation Sent')) {
 		wouldSend = false;
-		reason = 'sqlite order not found';
-	} else if (!customerEmail) {
-		wouldSend = false;
-		reason = 'customer email missing in sqlite order_json.customer';
+		reason = 'already sent (Wrike confirmation marker)';
 	} else if (inProgress) {
 		wouldSend = false;
 		reason = 'tracking email send in progress';
@@ -348,6 +370,9 @@ export async function dryRunShippingConfirmation(params: { orderNumber?: string;
 	} else if (alreadySentForDifferentTracking) {
 		wouldSend = false;
 		reason = 'already sent for different tracking (correction policy not implemented)';
+	} else if (!customerEmail && !wrikeRecipient) {
+		wouldSend = false;
+		reason = 'customer email missing from both SQLite and Wrike task';
 	}
 
 	return {

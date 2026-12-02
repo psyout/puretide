@@ -205,6 +205,12 @@ jobs:
             test -f .deploy/next/BUILD_ID
             test -f .env
             test -d data
+            set -a; . ./.env; set +a
+            if [ "\${ORDERS_DB_PATH:-}" != "${VPS_PATH}/data/orders.sqlite" ]; then
+              echo 'Deployment aborted: ORDERS_DB_PATH must point to the persistent VPS database.'
+              exit 1
+            fi
+            test -s "\${ORDERS_DB_PATH}"
 
             # Preserve the pre-migration SQLite file before the native driver
             # first opens it. A rollback can read this standard SQLite file.

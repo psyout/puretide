@@ -8,6 +8,9 @@ PM2_APP="${PM2_APP:-puretide}"
 
 SSH_TARGET="${VPS_USER}@${VPS_HOST}"
 
+echo "Checking persistent database configuration on VPS..."
+ssh "${SSH_TARGET}" "set -euo pipefail; grep -Fxq 'ORDERS_DB_PATH=${VPS_PATH}/data/orders.sqlite' '${VPS_PATH}/.env'; test -s '${VPS_PATH}/data/orders.sqlite'"
+
 echo "Linting..."
 npm run lint
 
@@ -57,7 +60,7 @@ ssh "${SSH_TARGET}" "umask 077 && mkdir -p \"${VPS_PATH}/data\" && chmod 700 \"$
 echo "Installing and verifying managed cron jobs..."
 ssh "${SSH_TARGET}" "set -euo pipefail; chmod 700 \"${VPS_PATH}/ops/run-cron.sh\"; install -m 0644 \"${VPS_PATH}/ops/puretide.cron\" /etc/cron.d/puretide; ((crontab -l 2>/dev/null || true) | grep -vE 'puretide\.ca/api/cron/(daily-labels|afternoon-labels|shipping-automation)' || true) > \"${VPS_PATH}/.deploy/root-crontab\"; crontab \"${VPS_PATH}/.deploy/root-crontab\"; if systemctl list-unit-files crond.service --no-legend 2>/dev/null | grep -q crond; then systemctl enable --now crond; systemctl is-active --quiet crond; else systemctl enable --now cron; systemctl is-active --quiet cron; fi"
 echo "Validating production environment on VPS..."
-ssh "${SSH_TARGET}" "set -euo pipefail; cd \"${VPS_PATH}\"; test ! -e .env.local; test ! -e .env.production.local; test -f .env; grep -q '^NODE_ENV=production$' .env; grep -q '^APP_BASE_URL=https://puretide.ca$' .env; grep -q '^AUTH0_DOMAIN=.' .env; grep -q '^AUTH0_CLIENT_ID=.' .env; grep -q '^AUTH0_CLIENT_SECRET=.' .env; grep -q '^AUTH0_SECRET=.' .env; grep -q '^DASHBOARD_AUTH0_EMAILS=.' .env; grep -q '^GOOGLE_SHEET_ID=.' .env; grep -q '^GOOGLE_SERVICE_ACCOUNT_EMAIL=.' .env; grep -q '^GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY=.' .env; grep -q '^CARD_PAYMENTS_KEY=.' .env; ! grep -q '^NGROK_URL=' .env; ! grep -q 'REPLACE_WITH_' .env"
+ssh "${SSH_TARGET}" "set -euo pipefail; cd \"${VPS_PATH}\"; test ! -e .env.local; test ! -e .env.production.local; test -f .env; grep -q '^NODE_ENV=production$' .env; grep -q '^APP_BASE_URL=https://puretide.ca$' .env; grep -q \"^ORDERS_DB_PATH=${VPS_PATH}/data/orders.sqlite\$\" .env; test -s \"${VPS_PATH}/data/orders.sqlite\"; grep -q '^AUTH0_DOMAIN=.' .env; grep -q '^AUTH0_CLIENT_ID=.' .env; grep -q '^AUTH0_CLIENT_SECRET=.' .env; grep -q '^AUTH0_SECRET=.' .env; grep -q '^DASHBOARD_AUTH0_EMAILS=.' .env; grep -q '^GOOGLE_SHEET_ID=.' .env; grep -q '^GOOGLE_SERVICE_ACCOUNT_EMAIL=.' .env; grep -q '^GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY=.' .env; grep -q '^CARD_PAYMENTS_KEY=.' .env; ! grep -q '^NGROK_URL=' .env; ! grep -q 'REPLACE_WITH_' .env"
 
 echo "Restarting pm2 app (${PM2_APP}) on VPS..."
 # HOSTNAME=0.0.0.0 is the key fix for the 502 error
