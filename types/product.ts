@@ -65,6 +65,10 @@ export interface PromoCode {
 	affiliateName?: string;
 	/** Percentage of discounted merchandise revenue owed to the affiliate. */
 	commissionPercentage?: number;
+	/** Shared printed-card offer: one redemption per customer email across all card codes. */
+	businessCardPromo?: boolean;
+	/** Operator-facing explanation stored with the promo row. */
+	notes?: string;
 	active: boolean;
 }
 

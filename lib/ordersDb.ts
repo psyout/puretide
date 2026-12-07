@@ -4,6 +4,13 @@ import path from 'path';
 
 export type StoredOrder = Record<string, unknown>;
 
+export class BusinessCardPromoUsedError extends Error {
+	constructor() {
+		super('This business-card offer has already been used by this email.');
+		this.name = 'BusinessCardPromoUsedError';
+	}
+}
+
 export type RetryJobStatus = 'pending' | 'failed' | 'completed';
 
 export type RetryJob = {
@@ -356,6 +363,12 @@ async function getDb(): Promise<SqlJsDatabase> {
 		db.run('CREATE INDEX IF NOT EXISTS idx_orders_order_number ON orders(order_number)');
 		db.run('CREATE INDEX IF NOT EXISTS idx_orders_payment_status ON orders(payment_status)');
 		db.run('CREATE INDEX IF NOT EXISTS idx_orders_meta_purchase_pending ON orders(meta_purchase_pending, created_at)');
+		db.run(`CREATE TABLE IF NOT EXISTS business_card_redemptions (
+			order_number TEXT PRIMARY KEY,
+			code TEXT NOT NULL,
+			email TEXT NOT NULL
+		)`);
+		db.run('CREATE INDEX IF NOT EXISTS idx_business_card_redemptions_email ON business_card_redemptions(email)');
 
 		db.run(`
 			CREATE TABLE IF NOT EXISTS retry_jobs (
@@ -770,6 +783,51 @@ export async function listOrdersFromDb(): Promise<StoredOrder[]> {
 	return rows.values.map((row) => parseOrderJson(String(row[colIdx])));
 }
 
+function hasActiveBusinessCardRedemption(db: SqlJsDatabase, email: string): boolean {
+	// All printed-card codes share this email lookup. A pending order reserves the
+	// offer; a paid order stays consumed even if it is subsequently refunded.
+	const statement = db.prepare(`SELECT 1 FROM business_card_redemptions r
+		JOIN orders o ON o.order_number = r.order_number
+		WHERE r.email = ? AND o.payment_status IN ('pending', 'paid', 'refunded', 'partially_refunded', 'chargeback') LIMIT 1`);
+	statement.bind([email.trim().toLowerCase()]);
+	const active = statement.step();
+	statement.free();
+	return active;
+}
+
+export async function isBusinessCardPromoAvailable(email: string): Promise<boolean> {
+	if (!email.trim()) return true;
+	return !hasActiveBusinessCardRedemption(await getDb(), email);
+}
+
+export async function createOrderWithBusinessCardPromo(order: StoredOrder, code: string, email: string): Promise<boolean> {
+	const db = await getDb();
+	const normalized = normalizeOrder(order);
+	const normalizedEmail = email.trim().toLowerCase();
+	if (hasActiveBusinessCardRedemption(db, normalizedEmail)) return false;
+	const now = new Date().toISOString();
+	db.run('BEGIN TRANSACTION');
+	try {
+		db.run(`INSERT INTO orders (id, order_number, created_at, payment_status, meta_purchase_pending, order_json, updated_at)
+			VALUES (?, ?, ?, ?, 0, ?, ?)`, [String(normalized.id), String(normalized.orderNumber), String(normalized.createdAt), String(normalized.paymentStatus), JSON.stringify(normalized), now]);
+		db.run('INSERT INTO business_card_redemptions (order_number, code, email) VALUES (?, ?, ?)', [String(normalized.orderNumber), code.trim().toUpperCase(), normalizedEmail]);
+		db.run('COMMIT');
+	} catch (error) {
+		db.run('ROLLBACK');
+		throw error;
+	}
+	persistDb(db);
+	return true;
+}
+
+export async function listBusinessCardPromoOrders(): Promise<StoredOrder[]> {
+	const db = await getDb();
+	const result = db.exec(`SELECT o.order_json FROM business_card_redemptions r
+		JOIN orders o ON o.order_number = r.order_number ORDER BY o.created_at ASC`);
+	if (!result.length) return [];
+	return result[0].values.map((row) => parseOrderJson(String(row[0])));
+}
+
 /** Return only pending card orders. The minute cron must not parse the entire order history. */
 export async function listPendingCardOrdersFromDb(): Promise<StoredOrder[]> {
 	const db = await getDb();
@@ -1101,7 +1159,7 @@ export async function getIdempotencyEntry(key: string, route: IdempotencyEntry['
 }
 
 /** Reserve the card order and idempotency key together before contacting the gateway. */
-export async function reserveCardPaymentOrder(entry: Omit<IdempotencyEntry, 'createdAt' | 'redirectUrl' | 'route'>, order: StoredOrder): Promise<{ reserved: boolean; entry: IdempotencyEntry }> {
+export async function reserveCardPaymentOrder(entry: Omit<IdempotencyEntry, 'createdAt' | 'redirectUrl' | 'route'>, order: StoredOrder, businessCardPromo?: { code: string; email: string }): Promise<{ reserved: boolean; entry: IdempotencyEntry }> {
 	const db = await getDb();
 	const now = new Date().toISOString();
 	let reserved = false;
@@ -1114,11 +1172,15 @@ export async function reserveCardPaymentOrder(entry: Omit<IdempotencyEntry, 'cre
 		);
 		reserved = Number(db.exec('SELECT changes() AS count')[0]?.values[0]?.[0] ?? 0) === 1;
 		if (reserved) {
+			if (businessCardPromo && hasActiveBusinessCardRedemption(db, businessCardPromo.email)) throw new BusinessCardPromoUsedError();
 			const normalized = normalizeOrder(order);
 			db.run(
 				'INSERT INTO orders (id, order_number, created_at, payment_status, meta_purchase_pending, order_json, updated_at) VALUES (?, ?, ?, ?, 0, ?, ?)',
 				[String(normalized.id), String(normalized.orderNumber), String(normalized.createdAt), String(normalized.paymentStatus), JSON.stringify(normalized), now],
 			);
+			if (businessCardPromo) {
+				db.run('INSERT INTO business_card_redemptions (order_number, code, email) VALUES (?, ?, ?)', [entry.orderNumber, businessCardPromo.code.trim().toUpperCase(), businessCardPromo.email.trim().toLowerCase()]);
+			}
 		}
 		db.run('COMMIT');
 	} catch (error) {

@@ -134,11 +134,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 	const destinationProvince = shipToDifferentAddress ? shippingAddress.province : formData.province;
 	const shippingCost = appliedFreeShipping || qualifiesFreeShipping ? 0 : getEffectiveShippingCost(destinationZipCode, destinationProvince);
 	const useCreditCard = enableCreditCard && paymentMethod === 'creditcard';
-	const cardFee = useCreditCard ? Number(((subtotal - discountAmount) * 0.05).toFixed(2)) : 0;
+	const potentialCardFee = Number(((subtotal - discountAmount) * 0.05).toFixed(2));
+	const cardFee = useCreditCard ? potentialCardFee : 0;
 	const total = Number((subtotal + shippingCost - discountAmount + cardFee).toFixed(2));
 	const CREDIT_CARD_LIMIT = 500;
-	const isCreditCardOverLimit = useCreditCard && total > CREDIT_CARD_LIMIT;
-	const isCreditCardDisabled = total > CREDIT_CARD_LIMIT;
+	const cardTotal = Number((subtotal + shippingCost - discountAmount + potentialCardFee).toFixed(2));
+	const isCreditCardDisabled = cardTotal > CREDIT_CARD_LIMIT;
+	const isCreditCardOverLimit = useCreditCard && isCreditCardDisabled;
 
 	const isPromoEligibleItem = (item: (typeof cartItems)[0]) => appliedProductIds.length === 0 || appliedProductIds.includes(String(item.id));
 	const getDisplayPrice = (item: (typeof cartItems)[0]) => (promoApplied && appliedDiscount > 0 && isPromoEligibleItem(item) ? getSalePrice(item.price, appliedDiscount) : getItemPrice(item));
@@ -300,7 +302,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 			const response = await fetch('/api/promo/verify', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ code: normalizedCode, subtotal: subtotalRaw, cartItems: cartItems.map(({ id, price, quantity }) => ({ id, price, quantity })) }),
+				body: JSON.stringify({ code: normalizedCode, email: formData.email, subtotal: subtotalRaw, cartItems: cartItems.map(({ id, price, quantity }) => ({ id, price, quantity })) }),
 			});
 
 			const data = (await response.json()) as { ok?: boolean; discount?: number; freeShipping?: boolean; productIds?: string[]; error?: string };
@@ -357,7 +359,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 				const response = await fetch('/api/promo/verify', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ code: appliedPromoCode, subtotal: subtotalRaw, cartItems: cartItems.map(({ id, price, quantity }) => ({ id, price, quantity })) }),
+					body: JSON.stringify({ code: appliedPromoCode, email: formData.email, subtotal: subtotalRaw, cartItems: cartItems.map(({ id, price, quantity }) => ({ id, price, quantity })) }),
 					signal: controller.signal,
 				});
 				const data = (await response.json()) as { ok?: boolean; discount?: number; freeShipping?: boolean; productIds?: string[]; error?: string };
@@ -400,7 +402,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 				clearTimeout(promoRevalidateTimeoutRef.current);
 			}
 		};
-	}, [appliedPromoCode, subtotalRaw, cartItems]);
+	}, [appliedPromoCode, subtotalRaw, cartItems, formData.email]);
 
 	const buildPayload = () => {
 		// Capitalize name and address fields
@@ -1160,9 +1162,10 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 								</div>
 								{enableCreditCard && (
 									<div
+										title={isCreditCardDisabled ? 'Credit card payments are limited to $500, including the 5% processing fee. Please use Interac e-Transfer.' : undefined}
 										className={`mt-3 overflow-hidden rounded-xl border transition-colors ${
 											isCreditCardDisabled
-												? 'cursor-not-allowed border-deep-tidal-teal/15 bg-slate-50 opacity-60'
+												? 'cursor-not-allowed border-deep-tidal-teal/15 bg-slate-50'
 												: paymentMethod === 'creditcard'
 													? 'cursor-pointer border-deep-tidal-teal bg-eucalyptus-50/50 ring-1 ring-deep-tidal-teal/20'
 													: 'cursor-pointer border-deep-tidal-teal/20 bg-white hover:border-deep-tidal-teal/50'
@@ -1178,7 +1181,12 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 													className='h-4 w-4 shrink-0 accent-deep-tidal-teal'
 												/>
 												<span className='min-w-0 flex-1'>
-													<span className='block font-semibold text-base text-deep-tidal-teal-900'>Credit card</span>
+													<span className='flex flex-wrap items-center gap-x-2 gap-y-1'>
+														<span className='font-semibold text-base text-deep-tidal-teal-900'>Credit card</span>
+														{isCreditCardDisabled && (
+															<span className='rounded-full bg-deep-tidal-teal-100 px-2 py-0.5 text-xs font-semibold text-deep-tidal-teal-800'>Unavailable over $500</span>
+														)}
+													</span>
 													<span className='mt-0.5 block text-sm text-deep-tidal-teal-600'>
 														5% processing fee · Secure third-party checkout · We accept Visa and Mastercard.
 													</span>
@@ -1189,6 +1197,9 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 											<div
 												className='mx-4 border-t border-deep-tidal-teal/15 pb-4 pt-3'
 												role='status'>
+												<p className='mb-3 text-sm leading-relaxed text-deep-tidal-teal-700'>
+													The secure checkout may display the amount in Mexican pesos (MXN). Your card issuer will convert it and bill your card in its currency, such as CAD. Exchange rates and any conversion fees are set by your card issuer.
+												</p>
 												<label
 													htmlFor='card-phone'
 													className='block text-sm font-semibold text-deep-tidal-teal-800'>

@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import { readProducts } from '@/lib/productCatalog';
 import { readSheetPromoCodes } from '@/lib/stockSheet';
 import { getEffectiveShippingCost } from '@/lib/constants';
-import { completeCardPaymentReservation, getIdempotencyEntry, getOrderByOrderNumberFromDb, markAbandonedCartsRecoveredByEmail, reserveCardPaymentOrder, upsertOrderInDb, type IdempotencyEntry } from '@/lib/ordersDb';
+import { BusinessCardPromoUsedError, completeCardPaymentReservation, getIdempotencyEntry, getOrderByOrderNumberFromDb, markAbandonedCartsRecoveredByEmail, reserveCardPaymentOrder, upsertOrderInDb, type IdempotencyEntry } from '@/lib/ordersDb';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { validateOrderPostalCodes } from '@/lib/postalValidation';
 import { validateCustomer, validateShippingAddress, validateStockAvailability } from '@/lib/orderValidation';
@@ -210,6 +210,9 @@ export async function POST(request: Request) {
 		});
 		if (!pricing.ok) return json({ ok: false, error: pricing.error }, { status: 400 });
 		const { cartItems, appliedPromo, subtotal, shippingCost, discountAmount, cardFee, total } = pricing;
+		if (appliedPromo?.businessCardPromo && appliedPromo.discount !== 25 && appliedPromo.discount !== 30) {
+			return json({ ok: false, error: 'Business-card discount must be 25% or 30%.' }, { status: 400 });
+		}
 		const amountMinor = Math.round(total * 100);
 		const connection = await getCardPaymentsConnection();
 		if (process.env.NODE_ENV === 'production' && connection.environment !== 'live') {
@@ -263,6 +266,12 @@ export async function POST(request: Request) {
 			paymentProvider: 'gatewaylinx_api',
 			...payload,
 			affiliateCommission: createAffiliateCommissionSnapshot(appliedPromo, payload),
+			businessCardAttribution: appliedPromo?.businessCardPromo ? {
+				code: appliedPromo.code,
+				discountPercentage: appliedPromo.discount,
+				affiliateName: appliedPromo.affiliateName ?? '',
+				commissionPercentage: appliedPromo.commissionPercentage ?? 0,
+			} : undefined,
 			cardPayments: {
 				environment: connection.environment,
 				final: false,
@@ -275,7 +284,7 @@ export async function POST(request: Request) {
 			orderId,
 			payloadHash,
 			expiresAt: new Date(Date.now() + 25 * 60 * 1000).toISOString(),
-		}, orderRecord as Record<string, unknown>);
+		}, orderRecord as Record<string, unknown>, appliedPromo?.businessCardPromo ? { code: appliedPromo.code, email: payload.customer.email } : undefined);
 		if (!reservation.reserved) return resumeCardPayment(reservation.entry, payloadHash);
 		const country = paymentCountryCode(payload.customer.country);
 		const payment = await createHostedCardPayment({
@@ -341,6 +350,7 @@ export async function POST(request: Request) {
 			confirmationToken: confirmationToken ?? null,
 		});
 	} catch (error) {
+		if (error instanceof BusinessCardPromoUsedError) return json({ ok: false, error: error.message }, { status: 409 });
 		const safe = buildSafeApiError({ defaultMessage: 'Failed to create payment.', error, logLabel: 'creditcard:create' });
 		console.error(JSON.stringify({ label: 'creditcard:create:error', errorId: safe.errorId }));
 		return json({ ok: false, error: safe.message, errorId: safe.errorId }, { status: 500 });

@@ -12,13 +12,12 @@ type FormState = {
 	platforms: string[];
 	handle: string;
 	audienceSize: string;
-	preferredCode: string;
 	about: string;
 	website: string;
 	agreed: boolean;
 };
 
-const initialForm: FormState = { name: '', email: '', location: '', platforms: [], handle: '', audienceSize: '', preferredCode: '', about: '', website: '', agreed: false };
+const initialForm: FormState = { name: '', email: '', location: '', platforms: [], handle: '', audienceSize: '', about: '', website: '', agreed: false };
 
 export default function AffiliateApplicationForm() {
 	const [form, setForm] = useState<FormState>(initialForm);
@@ -185,16 +184,7 @@ export default function AffiliateApplicationForm() {
 						<option>100,000+</option>
 					</select>
 				</label>
-				<label className='text-sm font-semibold sm:col-span-2'>
-					Preferred code <span className='font-normal text-deep-tidal-teal-700'>(optional)</span>
-					<input
-						className={`${fieldClass} uppercase`}
-						value={form.preferredCode}
-						onChange={(event) => setForm({ ...form, preferredCode: event.target.value.replace(/[^a-zA-Z0-9_-]/g, '') })}
-						maxLength={24}
-						placeholder='YOURNAME'
-					/>
-				</label>
+
 				<label className='text-sm font-semibold sm:col-span-2'>
 					Why are you a good fit for Puretide? <span className='text-eucalyptus-600'>*</span>
 					<textarea
@@ -238,7 +228,7 @@ export default function AffiliateApplicationForm() {
 					/>
 				)}
 			</button>
-			<p className='mt-4 text-center text-xs text-deep-tidal-teal-700'>Your information is used only to review and respond to your application.</p>
+			<p className='mt-4 text-center text-[0.9rem] text-deep-tidal-teal-700'>Your information is used only to review and respond to your application.</p>
 		</form>
 	);
 }

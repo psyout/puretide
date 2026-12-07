@@ -593,6 +593,8 @@ export default function StockDashboardPage() {
 				productIds: [],
 				affiliateName: '',
 				commissionPercentage: 0,
+				businessCardPromo: false,
+				notes: '',
 				startDate: '',
 				endDate: '',
 				active: true,
@@ -1803,6 +1805,18 @@ export default function StockDashboardPage() {
 																	Free shipping
 																</label>
 															</div>
+															<div>
+																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Printed card offer</span>
+															<label className='flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-black/10 bg-white px-3 py-2 text-sm'>
+																<input type='checkbox' checked={Boolean(promo.businessCardPromo)} onChange={(event) => handlePromoChange(i, 'businessCardPromo', event.target.checked)} className='accent-deep-tidal-teal' />
+																One use per customer email
+															</label>
+															<p className='mt-1 text-xs text-[#595959]'>Use only for the 25% and 30% printed-card codes. Set the card distributor and commission above.</p>
+														</div>
+															<label className='block sm:col-span-2 xl:col-span-4'>
+																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Internal note</span>
+																<input type='text' value={promo.notes ?? ''} onChange={(event) => handlePromoChange(i, 'notes', event.target.value)} placeholder='Explain where this code is distributed and who receives commission' className='w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm focus:border-deep-tidal-teal focus:outline-none' />
+															</label>
 														</div>
 													</div>
 												))}
@@ -1953,7 +1967,6 @@ export default function StockDashboardPage() {
 																	)}
 																</div>
 															</div>
-
 															<div className='mt-4 grid grid-cols-2 gap-2'>
 																<div className='rounded-xl bg-[#f4f4f7] px-3 py-2.5'>
 																	<p className='text-[10px] font-semibold uppercase tracking-wide text-[#595959]'>Orders</p>

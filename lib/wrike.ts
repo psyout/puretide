@@ -7,6 +7,7 @@ import { AlignmentType, Document, HeightRule, ImageRun, Packer, Paragraph, TabSt
 import { generateAvery5160DocxSheets } from '@/lib/wrikeDailyLabels';
 import { getProductDisplayName } from '@/lib/productVariant';
 import { getOrderPaymentPresentation } from '@/lib/orderPaymentPresentation';
+import { awaitingPaymentStatusId, paidStatusId } from '@/lib/wrikeOrderWorkflow';
 
 const WRIKE_API_BASE = process.env.WRIKE_API_BASE || 'https://www.wrike.com/api/v4';
 
@@ -30,8 +31,12 @@ function getWrikeConfig(): WrikeConfig | null {
 
 type CustomFieldInput = { id: string; value: string };
 
-async function createTask(folderId: string, title: string, description: string, apiToken: string, options?: { customFields?: CustomFieldInput[]; superTaskId?: string }) {
+async function createTask(folderId: string, title: string, description: string, apiToken: string, options?: { customFields?: CustomFieldInput[]; superTaskId?: string; customStatus?: string }) {
 	const body = new URLSearchParams({ title, description, status: 'Active' });
+	if (options?.customStatus) {
+		body.delete('status');
+		body.set('customStatus', options.customStatus);
+	}
 	const customFields = options?.customFields;
 	if (Array.isArray(customFields) && customFields.length > 0) {
 		body.set('customFields', JSON.stringify(customFields));
@@ -285,15 +290,17 @@ ${order.customer.orderNotes ? `<hr><h4>Internal Notes</h4><p>${order.customer.or
 	try {
 		// Add default tracking number placeholder (PGCA) to make it easier to add actual number later
 		const trackingNumberFieldId = process.env.WRIKE_TRACKING_NUMBER_FIELD_ID;
-		const paymentStatusFieldId = process.env.WRIKE_PAYMENT_STATUS_FIELD_ID;
 		const customFields: CustomFieldInput[] = [];
 		if (trackingNumberFieldId) customFields.push({ id: trackingNumberFieldId, value: 'PGCA' });
-		if (paymentStatusFieldId && shouldSetAwaitingTransferStatus(order)) {
-			customFields.push({ id: paymentStatusFieldId, value: 'Awaiting transfer' });
-		}
 
+		const customStatus = paymentConfirmed
+			? paidStatusId
+			: shouldSetAwaitingTransferStatus(order)
+				? awaitingPaymentStatusId
+				: undefined;
 		const task = await createTask(config.ordersFolderId, title, description, config.apiToken, {
 			customFields: customFields.length > 0 ? customFields : undefined,
+			customStatus,
 		});
 		if (task) {
 			console.log('Wrike order task created:', task.id);

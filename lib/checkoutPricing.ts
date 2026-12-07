@@ -48,6 +48,7 @@ export function calculateCheckoutPricing<T extends CheckoutPricingItem>(params: 
 		sitewideSaleEnabled = isAutomaticSitewideSaleEnabled(),
 	} = params;
 	const promo = getPromotionForOrder(promoCodes, requestedPromoCode, new Date(), sitewideSaleEnabled);
+	if (requestedPromoCode?.trim() && !promo) return { ok: false, error: 'Invalid or expired promo code. Please remove it and try again.' };
 	let cartItems: T[];
 	let discountAmount = 0;
 	let shippingCost = baseShippingCost;

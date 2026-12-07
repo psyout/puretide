@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowDown, BadgeCheck, BarChart3, FlaskConical, Megaphone, Sparkles } from 'lucide-react';
+import { ArrowDown, BadgeCheck, BarChart3, ClipboardPenLine, FileCheck2, FlaskConical, HandCoins, Megaphone, TicketPercent } from 'lucide-react';
 import Header from '@/components/Header';
 import AffiliateApplicationForm from '@/components/AffiliateApplicationForm';
 
@@ -10,10 +10,10 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-	{ number: '01', title: 'Tell us about your work', body: 'Share where you create, who you reach, and why Puretide feels like a fit. Applications are reviewed by a real person.' },
-	{ number: '02', title: 'Receive your partner code', body: 'If approved, we will confirm your commission terms and give you a unique discount code to share with your audience.' },
-	{ number: '03', title: 'Create with confidence', body: 'Introduce Puretide in your own voice while following our research-use and responsible-content guidelines.' },
-	{ number: '04', title: 'Earn on eligible orders', body: 'When a paid order uses your code, the sale is attributed to you and commission is calculated from the eligible merchandise total.' },
+	{ icon: ClipboardPenLine, title: 'Tell us about your work', body: 'Share where you create, who you reach, and why Puretide feels like a fit. Applications are reviewed by a real person.' },
+	{ icon: TicketPercent, title: 'Receive your partner code', body: 'If approved, we will confirm your commission terms and give you a unique discount code to share with your audience.' },
+	{ icon: Megaphone, title: 'Create with confidence', body: 'Introduce Puretide in your own voice while following our research-use and responsible-content guidelines.' },
+	{ icon: HandCoins, title: 'Earn on eligible orders', body: 'When a paid order uses your code, the sale is attributed to you and commission is calculated from the eligible merchandise total.' },
 ];
 
 const principles = [
@@ -27,20 +27,15 @@ export default function AffiliatePage() {
 	return (
 		<div className='min-h-screen overflow-hidden bg-[#efefef] font-outfit text-[#1C4855]'>
 			<Header />
-			<main id='main-content' tabIndex={-1}>
+			<main
+				id='main-content'
+				tabIndex={-1}>
 				<section className='relative isolate overflow-hidden bg-[#1C4855] px-6 pb-[88px] pt-[112px] text-white lg:px-8'>
 					<div className='pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_22%,rgba(168,213,186,0.18),transparent_32%),radial-gradient(circle_at_12%_88%,rgba(77,167,182,0.18),transparent_38%)]' />
 					<div className='pointer-events-none absolute -right-28 top-24 -z-10 h-80 w-80 rounded-full border border-white/10 sm:h-[32rem] sm:w-[32rem]' />
 					<div className='mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16'>
 						<div>
-							<div className='fade-up inline-flex items-center gap-2 rounded-full border border-eucalyptus-300/30 bg-eucalyptus-300/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-eucalyptus-200'>
-								<Sparkles
-									className='h-4 w-4'
-									aria-hidden='true'
-								/>{' '}
-								Puretide affiliate program
-							</div>
-							<h1 className='fade-up d1 mt-7 max-w-4xl text-balance text-[clamp(34px,5.5vw,58px)] font-bold leading-[1.1] tracking-[-0.02em]'>
+							<h1 className='fade-up d1 mt-7 max-w-4xl text-[clamp(34px,5.5vw,58px)] font-bold leading-[1.1] tracking-[-0.02em] text-pretty'>
 								Share better standards. <span className='text-eucalyptus-300'>Earn as you grow.</span>
 							</h1>
 							<p className='fade-up d2 mt-6 max-w-2xl text-[17px] font-light leading-[1.65] tracking-[0.01em] text-white/85'>
@@ -116,15 +111,22 @@ export default function AffiliatePage() {
 							</p>
 						</div>
 						<div className='mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4'>
-							{steps.map((step) => (
-								<article
-									key={step.number}
-									className='min-h-72 rounded-xl border border-[#dde8ed] bg-white p-7 transition-all hover:border-[#d4eaf3] hover:shadow-[0_4px_24px_rgba(110,180,204,0.12)]'>
-									<p className='text-sm font-semibold text-[#266278]'>{step.number}</p>
-									<h3 className='mt-12 text-xl font-bold tracking-[-0.02em]'>{step.title}</h3>
-									<p className='mt-4 text-[14px] leading-[1.75] text-[#3a6070]'>{step.body}</p>
-								</article>
-							))}
+							{steps.map((step) => {
+								const StepIcon = step.icon;
+								return (
+									<article
+										key={step.title}
+										className='min-h-72 rounded-xl border border-[#dde8ed] bg-white p-7 transition-all hover:border-[#d4eaf3] hover:shadow-[0_4px_24px_rgba(110,180,204,0.12)]'>
+										<StepIcon
+											className='h-8 w-8 text-[#266278]'
+											strokeWidth={1.7}
+											aria-hidden='true'
+										/>
+										<h3 className='mt-10 text-xl font-bold tracking-[-0.02em]'>{step.title}</h3>
+										<p className='mt-4 text-[14px] leading-[1.75] text-[#3a6070]'>{step.body}</p>
+									</article>
+								);
+							})}
 						</div>
 					</div>
 				</section>
@@ -135,24 +137,52 @@ export default function AffiliatePage() {
 							<div>
 								<FlaskConical
 									className='h-9 w-9 text-eucalyptus-300'
+									strokeWidth={1.7}
 									aria-hidden='true'
 								/>
-								<p className='mt-10 text-xs font-bold uppercase tracking-[0.22em] text-eucalyptus-300'>Responsible by design</p>
-								<h2 className='mt-4 text-4xl font-semibold tracking-[-0.035em]'>Clear standards protect everyone.</h2>
+								<p className='mt-10 text-xs font-bold uppercase tracking-[0.22em] text-eucalyptus-300'>Evidence worth sharing</p>
+								<h2 className='mt-4 text-4xl font-semibold tracking-[-0.035em] text-pretty'>Lead with proof. Build trust.</h2>
 							</div>
-							<p className='mt-12 text-sm leading-6 text-white/85'>Approved partners receive the full content guidelines before sharing their code.</p>
+							<p className='mt-12 text-sm leading-6 text-white/85'>
+								Independent testing and clear research-use standards give you a stronger story to tell. Approved partners receive the full content guidelines before sharing
+								their code.
+							</p>
 						</div>
 						<div className='p-8 sm:p-12 lg:p-14'>
 							<p className='max-w-2xl text-lg leading-8 text-deep-tidal-teal-700/70'>
-								We want partners who care about accuracy as much as reach. These essentials are part of every Puretide partnership:
+								Give your audience something they can check for themselves. Share the quality story with confidence, then keep every claim grounded in the research-use facts.
 							</p>
-							<ul className='mt-9 grid gap-4 sm:grid-cols-2'>
+							<div className='mt-8 grid gap-4 sm:grid-cols-2'>
+								<div className='rounded-2xl border border-eucalyptus-600/15 bg-white/80 p-5'>
+									<FlaskConical
+										className='h-6 w-6 text-eucalyptus-600'
+										strokeWidth={1.7}
+										aria-hidden='true'
+									/>
+									<h3 className='mt-4 font-semibold text-deep-tidal-teal-800'>Third-party tested in Canada</h3>
+									<p className='mt-2 text-sm leading-6 text-deep-tidal-teal-700'>Independent laboratory testing gives your audience a quality claim backed by evidence.</p>
+								</div>
+								<div className='rounded-2xl border border-eucalyptus-600/15 bg-white/80 p-5'>
+									<FileCheck2
+										className='h-6 w-6 text-eucalyptus-600'
+										strokeWidth={1.7}
+										aria-hidden='true'
+									/>
+									<h3 className='mt-4 font-semibold text-deep-tidal-teal-800'>COAs customers can review</h3>
+									<p className='mt-2 text-sm leading-6 text-deep-tidal-teal-700'>
+										Point to available product-page certificates so people can inspect batch results before buying.
+									</p>
+								</div>
+							</div>
+							<p className='mt-8 text-xs font-bold uppercase tracking-[0.18em] text-deep-tidal-teal-700'>The standards we share</p>
+							<ul className='mt-4 grid gap-4 sm:grid-cols-2'>
 								{principles.map((principle) => (
 									<li
 										key={principle}
-										className='flex gap-3 rounded-2xl bg-white/70 p-5 text-sm leading-6'>
+										className='flex gap-3 rounded-2xl bg-white/70 p-5 text-sm leading-6 text-pretty'>
 										<BadgeCheck
 											className='mt-0.5 h-5 w-5 shrink-0 text-eucalyptus-600'
+											strokeWidth={1.7}
 											aria-hidden='true'
 										/>
 										{principle}

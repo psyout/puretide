@@ -243,6 +243,16 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 												className='block rounded-lg px-3.5 py-2 text-[13px] font-semibold transition hover:bg-deep-tidal-teal/5 hover:text-deep-tidal-teal'>
 												Learn
 											</Link>
+											<Link
+												href='/faq'
+												className='block rounded-lg px-3.5 py-2 text-[13px] font-semibold transition hover:bg-deep-tidal-teal/5 hover:text-deep-tidal-teal'>
+												FAQ
+											</Link>
+											<Link
+												href='/affiliate'
+												className='block rounded-lg px-3.5 py-2 text-[13px] font-semibold transition hover:bg-deep-tidal-teal/5 hover:text-deep-tidal-teal'>
+												Affiliate program
+											</Link>
 										</motion.div>
 									</div>
 								)}
@@ -358,6 +368,16 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 													href='/learn'
 													className={`block py-2 text-[14px] ${mobileNavClass}`}>
 													LEARN
+												</Link>
+												<Link
+													href='/faq'
+													className={`block py-2 text-[14px] ${mobileNavClass}`}>
+													FAQ
+												</Link>
+												<Link
+													href='/affiliate'
+													className={`block py-2 text-[14px] ${mobileNavClass}`}>
+													AFFILIATE PROGRAM
 												</Link>
 											</motion.div>
 										)}

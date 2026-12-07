@@ -308,7 +308,7 @@ export const readSheetPromoCodes = async (): Promise<PromoCode[]> => {
 
 		const response = await sheets.spreadsheets.values.get({
 			spreadsheetId: SHEET_ID,
-			range: 'PromoCodes!A1:K',
+			range: 'PromoCodes!A1:M',
 		});
 
 		const rows = response.data.values ?? [];
@@ -335,6 +335,8 @@ export const readSheetPromoCodes = async (): Promise<PromoCode[]> => {
 				kind: ['affiliate', 'promo', 'general'].includes((row[10] ?? '').trim().toLowerCase())
 					? ((row[10] ?? '').trim().toLowerCase() as PromoCode['kind'])
 					: undefined,
+				businessCardPromo: parseSheetBoolean(row[11]),
+				notes: (row[12] ?? '').trim() || undefined,
 			};
 		});
 	} catch (error) {
@@ -655,7 +657,7 @@ export const writeSheetPromoCodes = async (codes: PromoCode[]) => {
 			return;
 		}
 		const values = [
-			['Code', 'Discount', 'FreeShipping', 'Active', 'MinimumSubtotal', 'Products', 'AffiliateName', 'CommissionPercentage', 'StartDate', 'EndDate', 'Type'],
+			['Code', 'Discount', 'FreeShipping', 'Active', 'MinimumSubtotal', 'Products', 'AffiliateName', 'CommissionPercentage', 'StartDate', 'EndDate', 'Type', 'BusinessCardPromo', 'Notes'],
 			...codes.map((c) => [
 				c.code,
 				String(c.discount),
@@ -668,11 +670,13 @@ export const writeSheetPromoCodes = async (codes: PromoCode[]) => {
 				c.startDate?.trim() ?? '',
 				c.endDate?.trim() ?? '',
 				c.kind ?? '',
+				c.businessCardPromo ? 'true' : 'false',
+				c.notes?.trim() ?? '',
 			]),
 		];
 		await sheets.spreadsheets.values.update({
 			spreadsheetId: SHEET_ID,
-			range: 'PromoCodes!A1:K',
+			range: 'PromoCodes!A1:M',
 			valueInputOption: 'RAW',
 			requestBody: { values },
 		});
@@ -680,6 +684,22 @@ export const writeSheetPromoCodes = async (codes: PromoCode[]) => {
 		reportSheetsError('Error writing promo codes to sheet', error);
 		throw error;
 	}
+};
+
+export const writeBusinessCardPromoConversions = async (rows: Array<Array<string | number>>) => {
+	if (!SHEET_ID) throw new Error('GOOGLE_SHEET_ID is required for business-card conversion tracking');
+	const title = 'Business Card Promo Conversions';
+	const sheets = getSheetsClient();
+	const spreadsheet = await sheets.spreadsheets.get({ spreadsheetId: SHEET_ID, fields: 'sheets.properties(title,sheetId)' });
+	if (!spreadsheet.data.sheets?.some((sheet: { properties?: { title?: string | null } }) => sheet.properties?.title === title)) {
+		await sheets.spreadsheets.batchUpdate({ spreadsheetId: SHEET_ID, requestBody: { requests: [{ addSheet: { properties: { title } } }] } });
+	}
+	const header = ['Order Number', 'Order Date UTC', 'Paid At UTC', 'Payment Status', 'Customer Email', 'Promo Code', 'Discount Percent', 'Discount CAD', 'Order Total CAD', 'Card Distributor', 'Commission Percent', 'Commission CAD'];
+	const current = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: `'${title}'!A:A` });
+	const rowCount = Math.max((current.data.values?.length ?? 0), rows.length + 1);
+	const values: Array<Array<string | number>> = [header, ...rows];
+	while (values.length < rowCount) values.push(Array(header.length).fill(''));
+	await sheets.spreadsheets.values.update({ spreadsheetId: SHEET_ID, range: `'${title}'!A1:L${rowCount}`, valueInputOption: 'RAW', requestBody: { values } });
 };
 
 export const readSheetClients = async (): Promise<ClientRecord[]> => {

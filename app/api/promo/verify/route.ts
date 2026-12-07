@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { readSheetPromoCodes } from '@/lib/stockSheet';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { getAutomaticSitewidePromo, getPromoMinimumSubtotalError, getPromoProductEligibilityError, isPromoActive } from '@/lib/promo';
+import { isBusinessCardPromoAvailable } from '@/lib/ordersDb';
 
 const PROMO_VERIFY_RATE_LIMIT = 20;
 const PROMO_VERIFY_WINDOW_MS = 60 * 60 * 1000; // 1 hour
@@ -17,6 +18,7 @@ export async function POST(request: Request) {
 			code?: unknown;
 			subtotal?: unknown;
 			cartItems?: Array<{ id?: unknown; price?: unknown; quantity?: unknown }>;
+			email?: unknown;
 		};
 		const code = typeof body?.code === 'string' ? body.code : String(body?.code ?? '').trim();
 		if (!code.trim()) {
@@ -41,6 +43,12 @@ export async function POST(request: Request) {
 
 		if (!promo) {
 			return NextResponse.json({ ok: false, error: 'Invalid or expired promo code' }, { status: 404 });
+		}
+		if (promo.businessCardPromo) {
+			if (promo.discount !== 25 && promo.discount !== 30) return NextResponse.json({ ok: false, error: 'Business-card discount must be 25% or 30%.' }, { status: 400 });
+			if (typeof body.email === 'string' && body.email.trim() && !(await isBusinessCardPromoAvailable(body.email))) {
+				return NextResponse.json({ ok: false, error: 'This business-card offer has already been used by this email.' }, { status: 409 });
+			}
 		}
 
 		const minimumError = getPromoMinimumSubtotalError({ promo, subtotal: normalizedSubtotal });

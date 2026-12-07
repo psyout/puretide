@@ -3,13 +3,14 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { FlaskConical, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { PRODUCT_CATEGORY_EVENT, PRODUCT_MENU_CATEGORIES, type ProductFilterCategory } from '@/lib/productCategories';
 
 const companyLinks = [
 	{ href: '/#about', label: 'About us' },
 	{ href: '/learn', label: 'Learn' },
-	// { href: '/affiliate', label: 'Affiliate program' },
+	{ href: '/faq', label: 'FAQ' },
+	{ href: '/affiliate', label: 'Affiliate program' },
 	{ href: '/#contact', label: 'Contact' },
 ];
 

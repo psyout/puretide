@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { paidStatusId } from '@/lib/wrikeOrderWorkflow';
 
 type WrikeTask = {
 	id?: string;
@@ -6,6 +7,7 @@ type WrikeTask = {
 	description?: string;
 	createdDate?: string;
 	status?: string;
+	customStatusId?: string;
 	completedDate?: string;
 	customFields?: Array<{ id?: string; value?: unknown }>;
 };
@@ -47,8 +49,9 @@ export function parseWrikeAffiliateOrder(
 		.trim()
 		.toLowerCase();
 	const transferConfirmed = Boolean(paymentStatusFieldId) && wrikePaymentStatus === 'transferred';
+	const paidWorkflowStatus = task.customStatusId === paidStatusId;
 	const descriptionConfirmsPayment = /(?:PAID\s*[·-]|Payment confirmed|<b>Status:<\/b>\s*Confirmed)/i.test(description);
-	const paymentStatus = transferConfirmed || descriptionConfirmsPayment ? 'paid' : 'pending';
+	const paymentStatus = paidWorkflowStatus || transferConfirmed || descriptionConfirmsPayment ? 'paid' : 'pending';
 	return {
 		id: `wrike_${task.id ?? orderNumber}`,
 		orderNumber,

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { handleWrikeTaskCompletion } from '@/lib/wrikeShipping';
 import { completeManualEtransferOrder } from '@/lib/friendsFamilyOrderCompletion';
 import crypto from 'node:crypto';
+import { isPaidStatusChange, paidStatusId } from '@/lib/wrikeOrderWorkflow';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -21,20 +22,22 @@ type WrikeWebhookEvent = {
 	requestType?: string;
 };
 
-async function getWrikeOrderNumber(taskId: string): Promise<string> {
+async function getWrikeOrderTask(taskId: string): Promise<{ orderNumber: string; customStatusId: string } | null> {
 	const apiToken = process.env.WRIKE_API_TOKEN;
-	if (!apiToken) return '';
+	if (!apiToken) return null;
 	const apiBase = process.env.WRIKE_API_BASE || 'https://www.wrike.com/api/v4';
 	const response = await fetch(`${apiBase}/tasks/${encodeURIComponent(taskId)}`, {
 		headers: { Authorization: `Bearer ${apiToken}` },
 	});
 	if (!response.ok) {
 		console.error(`[wrikeWebhook] Failed to load task ${taskId}: ${response.status}`);
-		return '';
+		return null;
 	}
-	const data = (await response.json()) as { data?: Array<{ title?: string }> };
-	const title = String(data.data?.[0]?.title ?? '');
-	return title.match(/Order #(\S+)/)?.[1]?.trim() ?? '';
+	const data = (await response.json()) as { data?: Array<{ title?: string; customStatusId?: string }> };
+	const task = data.data?.[0];
+	if (!task) return null;
+	const title = String(task.title ?? '');
+	return { orderNumber: title.match(/^Order #(\S+)/)?.[1]?.trim() ?? '', customStatusId: String(task.customStatusId ?? '') };
 }
 
 function computeHmacSha256Hex(secret: string, data: string) {
@@ -136,7 +139,7 @@ export async function POST(request: NextRequest) {
 				const paymentStatusValue = parseWrikeCustomFieldValue(ev.value).toLowerCase();
 				if (!paymentStatusFieldId || ev.customFieldId !== paymentStatusFieldId || paymentStatusValue !== 'transferred') continue;
 
-				const orderNumber = await getWrikeOrderNumber(ev.taskId);
+				const orderNumber = (await getWrikeOrderTask(ev.taskId))?.orderNumber ?? '';
 				if (!orderNumber) {
 					console.error(`[wrikeWebhook] Could not extract order number from payment-transferred task ${ev.taskId}`);
 					failed += 1;
@@ -160,6 +163,22 @@ export async function POST(request: NextRequest) {
 			const oldStatus = ev.oldStatus;
 			const newStatus = ev.status;
 			if (!newStatus) continue;
+			if (isPaidStatusChange(ev)) {
+				const task = await getWrikeOrderTask(ev.taskId);
+				if (!task?.orderNumber || task.customStatusId !== paidStatusId) continue;
+				try {
+					const completion = await completeManualEtransferOrder(task.orderNumber, ev.taskId);
+					if (completion.ok) processed += 1;
+					else {
+						console.error(`[wrikeWebhook] Paid status did not confirm #${task.orderNumber}: ${completion.error}`);
+						failed += 1;
+					}
+				} catch (error) {
+					console.error(`[wrikeWebhook] Paid status failed for #${task.orderNumber}:`, error);
+					failed += 1;
+				}
+				continue;
+			}
 
 			console.log(`[wrikeWebhook] Task ${ev.taskId} status changed from ${oldStatus ?? 'unknown'} to ${newStatus}`);
 			const result = await handleWrikeTaskCompletion({

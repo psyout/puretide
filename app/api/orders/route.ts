@@ -3,7 +3,7 @@ import crypto from 'crypto';
 import { readProducts } from '@/lib/productCatalog';
 import { readSheetPromoCodes } from '@/lib/stockSheet';
 import { getEffectiveShippingCost } from '@/lib/constants';
-import { listOrdersFromDb, markAbandonedCartsRecoveredByEmail, upsertOrderInDb } from '@/lib/ordersDb';
+import { createOrderWithBusinessCardPromo, isBusinessCardPromoAvailable, listOrdersFromDb, markAbandonedCartsRecoveredByEmail, upsertOrderInDb } from '@/lib/ordersDb';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { validateOrderPostalCodes } from '@/lib/postalValidation';
 import { validateCustomer, validateShippingAddress, validateStockAvailability } from '@/lib/orderValidation';
@@ -184,6 +184,9 @@ export async function POST(request: Request) {
 		});
 		if (!pricing.ok) return NextResponse.json({ ok: false, error: pricing.error }, { status: 400 });
 		const { cartItems, appliedPromo, subtotal, shippingCost, discountAmount, cardFee, total } = pricing;
+		if (appliedPromo?.businessCardPromo && appliedPromo.discount !== 25 && appliedPromo.discount !== 30) {
+			return NextResponse.json({ ok: false, error: 'Business-card discount must be 25% or 30%.' }, { status: 400 });
+		}
 		const normalizedCustomer = {
 			...orderPayload.customer,
 			email: String(orderPayload.customer.email ?? '').trim(),
@@ -261,6 +264,12 @@ export async function POST(request: Request) {
 			paymentPath,
 			...payload,
 			affiliateCommission: createAffiliateCommissionSnapshot(appliedPromo, payload),
+			businessCardAttribution: appliedPromo?.businessCardPromo ? {
+				code: appliedPromo.code,
+				discountPercentage: appliedPromo.discount,
+				affiliateName: appliedPromo.affiliateName ?? '',
+				commissionPercentage: appliedPromo.commissionPercentage ?? 0,
+			} : undefined,
 		};
 
 		console.info(
@@ -275,7 +284,13 @@ export async function POST(request: Request) {
 		);
 
 		// Save order to DB first so it's always stored even if email fails
-		await upsertOrderInDb(orderRecord as Record<string, unknown>);
+		if (appliedPromo?.businessCardPromo) {
+			if (!(await isBusinessCardPromoAvailable(normalizedCustomer.email)) || !(await createOrderWithBusinessCardPromo(orderRecord as Record<string, unknown>, appliedPromo.code, normalizedCustomer.email))) {
+				return NextResponse.json({ ok: false, error: 'This business-card offer has already been used by this email.' }, { status: 409 });
+			}
+		} else {
+			await upsertOrderInDb(orderRecord as Record<string, unknown>);
+		}
 		await markAbandonedCartsRecoveredByEmail(normalizedCustomer.email, createdAt);
 
 		// Generate confirmation token and return immediately to avoid request timeouts.
@@ -343,7 +358,8 @@ export async function POST(request: Request) {
 
 		// IMPORTANT: For e-transfer orders, fulfillment (emails, stock decrement, Wrike) must only
 		// happen after payment is confirmed. Manual payments are confirmed through the
-		// Wrike "Transferred" status; BluePeak payments are confirmed via webhook.
+		// Manual payments are confirmed by the Wrike "Paid" task status (legacy "Transferred" field also works);
+		// BluePeak payments are confirmed via webhook.
 		// Credit card orders are created via /api/creditcard/create.
 
 		return response;

@@ -209,6 +209,7 @@ export async function processShippingConfirmation(params: ShippingProcessParams)
 		return { ok: true, message: 'skipped: already sent for different tracking (correction resend disabled)' };
 	}
 	const order = await getOrderByOrderNumberFromDb(orderNumber);
+	if (order?.paymentStatus === 'pending') return { ok: true, message: 'skipped: payment not confirmed' };
 	if (order?.trackingEmailSentAt) {
 		return { ok: true, message: 'skipped: already sent (order record)' };
 	}

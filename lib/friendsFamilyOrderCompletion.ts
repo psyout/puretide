@@ -86,6 +86,7 @@ export async function completeManualEtransferOrder(orderNumberRaw: string, expec
 			...latest,
 			fulfillmentStatus: {
 				...((latest.fulfillmentStatus as Record<string, unknown> | undefined) ?? {}),
+				paymentCompletionStartedAt: null,
 				paymentCompletionFailedAt: new Date().toISOString(),
 				paymentCompletionError: error instanceof Error ? error.message : 'Unknown fulfillment error',
 			},

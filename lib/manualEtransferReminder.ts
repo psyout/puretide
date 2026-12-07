@@ -1,5 +1,7 @@
 import { sendMail } from '@/lib/email';
 import { claimManualEtransferReminder, finishManualEtransferReminder, listOrdersFromDb, type StoredOrder } from '@/lib/ordersDb';
+import { awaitingPaymentStatusId, paidStatusId } from '@/lib/wrikeOrderWorkflow';
+import { completeManualEtransferOrder } from '@/lib/friendsFamilyOrderCompletion';
 
 const DEFAULT_DELAY_HOURS = 2;
 const PAYMENT_EMAIL = 'orders@puretide.ca';
@@ -128,14 +130,17 @@ export function buildManualEtransferReminderEmail(order: StoredOrder): { subject
 export async function getWrikePaymentStatus(taskId: string): Promise<string> {
 	const apiToken = String(process.env.WRIKE_API_TOKEN ?? '').trim();
 	const fieldId = String(process.env.WRIKE_PAYMENT_STATUS_FIELD_ID ?? '').trim();
-	if (!apiToken || !fieldId) throw new Error('Wrike payment status is not configured.');
+	if (!apiToken) throw new Error('Wrike payment status is not configured.');
 	const apiBase = process.env.WRIKE_API_BASE || 'https://www.wrike.com/api/v4';
 	const response = await fetch(`${apiBase}/tasks/${encodeURIComponent(taskId)}?fields=${encodeURIComponent(JSON.stringify(['customFields']))}`, {
 		headers: { Authorization: `Bearer ${apiToken}` },
 	});
 	if (!response.ok) throw new Error(`Wrike task lookup failed (${response.status}).`);
-	const body = (await response.json()) as { data?: Array<{ customFields?: Array<{ id?: string; value?: unknown }> }> };
-	const field = body.data?.[0]?.customFields?.find((item) => String(item.id ?? '') === fieldId);
+	const body = (await response.json()) as { data?: Array<{ customStatusId?: string; customFields?: Array<{ id?: string; value?: unknown }> }> };
+	const task = body.data?.[0];
+	if (task?.customStatusId === awaitingPaymentStatusId) return 'awaiting payment';
+	if (task?.customStatusId === paidStatusId) return 'paid';
+	const field = task?.customFields?.find((item) => String(item.id ?? '') === fieldId);
 	return String(field?.value ?? '')
 		.replace(/^"|"$/g, '')
 		.trim()
@@ -154,7 +159,13 @@ export async function processManualEtransferReminders(): Promise<ManualEtransfer
 		let claimed = false;
 		try {
 			const wrikeStatus = await getWrikePaymentStatus(String(order.wrikeTaskId));
-			if (wrikeStatus !== 'awaiting transfer') {
+			if (wrikeStatus === 'paid') {
+				const completion = await completeManualEtransferOrder(orderNumber, String(order.wrikeTaskId));
+				if (!completion.ok) throw new Error(completion.error);
+				summary.skipped += 1;
+				continue;
+			}
+			if (wrikeStatus !== 'awaiting payment' && wrikeStatus !== 'awaiting transfer') {
 				summary.skipped += 1;
 				continue;
 			}
