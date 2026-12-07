@@ -46,13 +46,15 @@ export default function Header({ stacked = false, variant = 'default' }: HeaderP
 		: 'inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.045em] text-white/95 transition-colors hover:text-white';
 	const mobileNavClass = isLearnVariant ? 'font-medium text-deep-tidal-teal-800 transition-colors hover:text-deep-tidal-teal' : 'font-medium text-white transition-colors hover:text-muted-sage-200';
 
-	useEffect(() => {
+	const [prevPathname, setPrevPathname] = useState(pathname);
+	if (prevPathname !== pathname) {
+		setPrevPathname(pathname);
 		setIsMenuOpen(false);
 		setIsProductsMenuOpen(false);
 		setIsAboutMenuOpen(false);
 		setIsMobileProductsOpen(false);
 		setIsMobileAboutOpen(false);
-	}, [pathname]);
+	}
 
 	useEffect(() => {
 		const handleClickOutside = (event: MouseEvent) => {

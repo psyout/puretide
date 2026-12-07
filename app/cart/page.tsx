@@ -4,6 +4,7 @@ import { getCachedProducts } from '@/lib/sheetCache';
 import { products as fallbackProducts } from '@/lib/products';
 import type { Product } from '@/types/product';
 import type { Metadata } from 'next';
+import { isNewsletterOfferEnabled } from '@/lib/promoBannerConfig';
 
 export const metadata: Metadata = { title: 'Your Cart | Pure Tide' };
 
@@ -24,6 +25,7 @@ export default async function CartPage() {
 		<>
 			<PromoBannerWrapper
 				enabled={promoBannerEnabled}
+				newsletterOfferEnabled={isNewsletterOfferEnabled()}
 				message={process.env.NEXT_PUBLIC_PROMO_BANNER_MESSAGE}
 				cta={process.env.NEXT_PUBLIC_PROMO_BANNER_CTA}
 			/>

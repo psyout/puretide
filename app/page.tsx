@@ -5,6 +5,7 @@ import Contact from '@/components/Contact';
 import PromotionModal from '@/components/PromotionModal';
 import PromoBannerWrapper from '@/components/PromoBannerWrapper';
 import { getCachedActivePromotionCampaign } from '@/lib/sheetCache';
+import { isNewsletterOfferEnabled } from '@/lib/promoBannerConfig';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -26,6 +27,7 @@ export default async function Home() {
 			{activePromotion ? <PromotionModal campaign={activePromotion} /> : null}
 			<PromoBannerWrapper
 				enabled={promoBannerEnabled}
+				newsletterOfferEnabled={isNewsletterOfferEnabled()}
 				message={process.env.NEXT_PUBLIC_PROMO_BANNER_MESSAGE}
 				cta={process.env.NEXT_PUBLIC_PROMO_BANNER_CTA}
 			/>

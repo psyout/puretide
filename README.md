@@ -170,7 +170,7 @@ NEXT_PUBLIC_PROMO_BANNER_ENABLED=true
 NEXT_PUBLIC_PROMO_BANNER_NEWSLETTER_ENABLED=false
 ```
 
-With the newsletter flag disabled, the banner continues rotating the free-shipping and third-party-testing messages but omits the first-order discount message and its CTA. Because this is a `NEXT_PUBLIC_` variable, set it before building or rebuilding the application.
+With the newsletter flag disabled, the banner continues rotating the free-shipping and third-party-testing messages but omits the first-order discount message and its CTA. The newsletter flag is read from the server environment at runtime and takes effect after restarting the application. Deploy the runtime-prop version of the banner once before relying on VPS-only changes.
 
 ### Zoho Inventory catalog
 

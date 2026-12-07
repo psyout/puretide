@@ -8,15 +8,15 @@ import Header from './Header';
 import { useScrollDirection } from '@/lib/useScrollDirection';
 
 const PROMO_BANNER_SUBSCRIBED_KEY = 'promo-banner-subscribed';
-const NEWSLETTER_OFFER_ENABLED = String(process.env.NEXT_PUBLIC_PROMO_BANNER_NEWSLETTER_ENABLED ?? '').toLowerCase() === 'true';
 
 interface PromoBannerWrapperProps {
 	enabled?: boolean;
+	newsletterOfferEnabled?: boolean;
 	message?: string;
 	cta?: string;
 }
 
-export default function PromoBannerWrapper({ enabled = false, message, cta }: PromoBannerWrapperProps) {
+export default function PromoBannerWrapper({ enabled = false, newsletterOfferEnabled = false, message, cta }: PromoBannerWrapperProps) {
 	const [isModalOpen, setIsModalOpen] = useState(false);
 	const ctaButtonRef = useRef<HTMLButtonElement>(null);
 	const topStackRef = useRef<HTMLDivElement>(null);
@@ -65,7 +65,7 @@ export default function PromoBannerWrapper({ enabled = false, message, cta }: Pr
 							<PromoBanner
 								messages={message ? [message] : undefined}
 								cta={cta}
-								newsletterOfferEnabled={NEWSLETTER_OFFER_ENABLED}
+								newsletterOfferEnabled={newsletterOfferEnabled}
 								ctaButtonRef={ctaButtonRef}
 								onCtaClick={() => setIsModalOpen(true)}
 							/>

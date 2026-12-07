@@ -11,6 +11,7 @@ import { resolveProductCoaFile } from '@/lib/productCoa';
 import { getProductFilterCategory } from '@/lib/productCategories';
 import { getCachedProducts } from '@/lib/sheetCache';
 import type { Metadata } from 'next';
+import { isNewsletterOfferEnabled } from '@/lib/promoBannerConfig';
 
 type ProductPageProps = {
 	params: Promise<{ id: string }>;
@@ -75,6 +76,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 		<div className='min-h-screen'>
 			<PromoBannerWrapper
 				enabled={promoBannerEnabled}
+				newsletterOfferEnabled={isNewsletterOfferEnabled()}
 				message={process.env.NEXT_PUBLIC_PROMO_BANNER_MESSAGE}
 				cta={process.env.NEXT_PUBLIC_PROMO_BANNER_CTA}
 			/>
