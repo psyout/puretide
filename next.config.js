@@ -19,7 +19,7 @@ const nextConfig = {
 	},
 	// Privacy-focused: Disable telemetry
 	reactStrictMode: true,
-	// No external tracking scripts
+	// Limit external tracking scripts to the configured analytics providers.
 	poweredByHeader: false,
 	// Smaller deployment footprint and faster startups
 	output: 'standalone',
@@ -70,11 +70,11 @@ const nextConfig = {
 						key: 'Content-Security-Policy',
 						value: [
 							"default-src 'self'",
-							"script-src 'self' 'unsafe-eval' 'unsafe-inline' https://connect.facebook.net",
+							"script-src 'self' 'unsafe-eval' 'unsafe-inline' https://connect.facebook.net https://cdn.matomo.cloud https://puretide.matomo.cloud",
 							"style-src 'self' 'unsafe-inline' fonts.googleapis.com",
-							"img-src 'self' data: blob: https://www.facebook.com https://s.gravatar.com",
+							"img-src 'self' data: blob: https://www.facebook.com https://s.gravatar.com https://puretide.matomo.cloud",
 							"font-src 'self' data: fonts.gstatic.com",
-							"connect-src 'self' https://www.facebook.com https://connect.facebook.net",
+							"connect-src 'self' https://www.facebook.com https://connect.facebook.net https://puretide.matomo.cloud",
 							"frame-src 'self' https://www.facebook.com",
 							"frame-ancestors 'none'",
 							"form-action 'self' https://www.facebook.com",

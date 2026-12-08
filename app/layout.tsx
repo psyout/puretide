@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import './globals.css';
 import { Providers } from './providers';
 import MetaPixel from '@/components/MetaPixel';
+import MatomoTagManager from '@/components/MatomoTagManager';
 import Footer from '@/components/Footer';
 import { getCachedAutomaticSitewidePromo } from '@/lib/sheetCache';
 
@@ -48,6 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 				<Suspense fallback={null}>
 					<MetaPixel />
 				</Suspense>
+				<MatomoTagManager />
 				<Providers automaticPromotion={automaticPromotion}>{children}</Providers>
 				<Footer />
 			</body>
