@@ -12,6 +12,7 @@ import { getProductFilterCategory } from '@/lib/productCategories';
 import { getCachedProducts } from '@/lib/sheetCache';
 import type { Metadata } from 'next';
 import { isNewsletterOfferEnabled } from '@/lib/promoBannerConfig';
+import { getOralTabletProducts, isOralTabletProduct } from '@/lib/oralTabletFamily';
 
 type ProductPageProps = {
 	params: Promise<{ id: string }>;
@@ -61,8 +62,9 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 		(product.variants ?? []).map((variant) => [variant.key, resolveProductCoaFile(variant.coaFile, coaFiles)]),
 	);
 	const relatedProducts = items
-		.filter((item) => item.id !== product.id && item.slug !== product.slug && item.category === product.category && ['published', 'stock-out'].includes(item.status ?? 'published'))
+		.filter((item) => item.id !== product.id && item.slug !== product.slug && item.category === product.category && ['published', 'stock-out'].includes(item.status ?? 'published') && !(isOralTabletProduct(product) && isOralTabletProduct(item)))
 		.slice(0, 4);
+	const formulaProducts = isOralTabletProduct(product) ? getOralTabletProducts(items) : [];
 
 	const promoBannerEnabled = String(process.env.NEXT_PUBLIC_PROMO_BANNER_ENABLED ?? '').toLowerCase() === 'true';
 	const breadcrumbCategory = product.category ? getProductFilterCategory(product.category) : null;
@@ -85,7 +87,9 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 
 				<div>
 					<ProductDetailClient
+						key={product.id}
 						product={product}
+						formulaProducts={formulaProducts.map(({ slug, name }) => ({ slug, name }))}
 						initialVariantKey={typeof selectedVariant === 'string' ? selectedVariant : undefined}
 						description={product.description}
 						details={product.details}

@@ -56,7 +56,9 @@ export default function Footer() {
 									className='h-9 w-auto sm:h-10'
 								/>
 							</Link>
-							<p className='mt-5 text-sm leading-6 text-white/60'>Canadian-sourced, independently tested research products with a focus on quality, clarity and transparency.</p>
+							<p className='mt-5 text-sm leading-6 text-white/60 text-pretty'>
+								Canadian-sourced, independently tested research products with a focus on quality, clarity and transparency
+							</p>
 						</div>
 
 						<nav aria-label='Product categories'>

@@ -11,15 +11,20 @@ import { iconMap } from '@/lib/productIcons';
 import { hasProductImage } from '@/lib/productImage';
 import ProductImagePlaceholder from '@/components/ProductImagePlaceholder';
 import { isProductVariantSellable } from '@/lib/productVariant';
+import { getOralTabletFormulaLabel } from '@/lib/oralTabletFamily';
 
 type ProductCardProps = {
 	product: Product;
+	formulaProducts?: Product[];
 	onImageLoaded?: (productId: string) => void;
 	automaticPromotion?: PromoCode | null;
 };
 
-export default function ProductCard({ product, onImageLoaded, automaticPromotion }: ProductCardProps) {
+export default function ProductCard({ product: baseProduct, formulaProducts, onImageLoaded, automaticPromotion }: ProductCardProps) {
 	const { addToCart } = useCart();
+	const [selectedFormulaSlug, setSelectedFormulaSlug] = useState(baseProduct.slug);
+	const product = formulaProducts?.find((item) => item.slug === selectedFormulaSlug) ?? baseProduct;
+	const hasFormulaSelector = Boolean(formulaProducts && formulaProducts.length > 1);
 	const [hasReportedImageLoaded, setHasReportedImageLoaded] = useState(false);
 	const [justAdded, setJustAdded] = useState(false);
 	const [isNavigating, setIsNavigating] = useState(false);
@@ -146,10 +151,27 @@ export default function ProductCard({ product, onImageLoaded, automaticPromotion
 					<h3 className='line-clamp-2 text-[1.05rem] font-semibold leading-[1.25] text-deep-tidal-teal-700 transition-colors group-hover:text-deep-tidal-teal min-[400px]:text-[0.95rem] min-[680px]:text-base'>
 						{product.name}
 					</h3>
-					{displaySubtitle && !subtitleIsStrengthRange && (
+					{!hasFormulaSelector && displaySubtitle && !subtitleIsStrengthRange && (
 						<p className='mt-1 line-clamp-2 text-[0.75rem] font-medium leading-normal text-deep-tidal-teal-600 min-[400px]:text-[0.75rem] min-[680px]:text-[0.8rem]'>
 							{displaySubtitle}
 						</p>
+					)}
+					{hasFormulaSelector && formulaProducts && (
+						<div className='relative z-20 mt-3'>
+							<label htmlFor={`card-formula-${baseProduct.id}`} className='sr-only'>Select oral tablet formula</label>
+							<select
+								id={`card-formula-${baseProduct.id}`}
+									value={product.slug}
+									onChange={(event) => {
+									setSelectedFormulaSlug(event.target.value);
+									setJustAdded(false);
+								}}
+									className='min-h-9 w-full rounded-lg border border-deep-tidal-teal/25 bg-white px-2 py-1.5 text-xs font-semibold text-deep-tidal-teal-800 outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal/20 sm:text-sm'>
+									{formulaProducts.map((formula) => (
+										<option key={formula.id} value={formula.slug}>{getOralTabletFormulaLabel(formula.name)}</option>
+									))}
+								</select>
+						</div>
 					)}
 					{hasVariants && (
 						<fieldset className='relative z-20 mt-3 flex flex-wrap gap-2 pb-1'>

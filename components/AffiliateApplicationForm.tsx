@@ -141,7 +141,7 @@ export default function AffiliateApplicationForm() {
 				<legend className='text-sm font-semibold'>
 					Where do you create? <span className='text-eucalyptus-600'>*</span>
 				</legend>
-				<p className='mt-1 text-xs text-deep-tidal-teal-700'>Choose all that apply.</p>
+				<p className='mt-1 text-xs text-deep-tidal-teal-700'>Choose all that apply</p>
 				<div className='mt-3 flex flex-wrap gap-2'>
 					{platforms.map((platform) => {
 						const active = form.platforms.includes(platform);
@@ -192,7 +192,7 @@ export default function AffiliateApplicationForm() {
 						value={form.about}
 						onChange={(event) => setForm({ ...form, about: event.target.value })}
 						maxLength={1500}
-						placeholder='Tell us about your content, your audience, and what you would like to create.'
+						placeholder='Tell us about your content, your audience, and what you would like to create'
 						required
 					/>
 				</label>
@@ -205,8 +205,8 @@ export default function AffiliateApplicationForm() {
 					onChange={(event) => setForm({ ...form, agreed: event.target.checked })}
 					required
 				/>
-				<span>
-					I confirm that I am 19 or older and agree to follow Puretide’s research-use, disclosure, and responsible-content guidelines. <span className='text-eucalyptus-600'>*</span>
+				<span style={{ fontSize: '0.8rem', lineHeight: '1.5' }}>
+					I confirm that I am 19 or older and agree to follow Puretide’s research-use, disclosure, and responsible-content guidelines<span className='text-eucalyptus-600'>*</span>
 				</span>
 			</label>
 			{status.type === 'error' && (
@@ -223,12 +223,12 @@ export default function AffiliateApplicationForm() {
 				{isSubmitting ? 'Submitting…' : 'Submit application'}
 				{!isSubmitting && (
 					<ArrowRight
-						className='h-4 w-4'
+						className='h-4 w-4 hidden'
 						aria-hidden='true'
 					/>
 				)}
 			</button>
-			<p className='mt-4 text-center text-[0.9rem] text-deep-tidal-teal-700'>Your information is used only to review and respond to your application.</p>
+			<p className='mt-4 text-center text-[0.8rem] text-deep-tidal-teal-700'>Your information is used only to review and respond to your application</p>
 		</form>
 	);
 }

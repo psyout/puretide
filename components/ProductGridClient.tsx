@@ -6,6 +6,7 @@ import type { Product } from '@/types/product';
 import { useCart } from '@/context/CartContext';
 import { getProductFilterCategory, isProductFilterCategory, PRODUCT_CATEGORY_EVENT, PRODUCT_FILTER_CATEGORIES, type ProductFilterCategory } from '@/lib/productCategories';
 import ProductCard from './ProductCard';
+import { getOralTabletProducts, isOralTabletProduct } from '@/lib/oralTabletFamily';
 
 type ProductGridClientProps = {
 	initialItems: Product[];
@@ -45,9 +46,10 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 		return () => window.removeEventListener(PRODUCT_CATEGORY_EVENT, handleCategorySelection);
 	}, []);
 
+	const oralTabletProducts = useMemo(() => getOralTabletProducts(items), [items]);
 	const visibleProducts = useMemo(() => {
 		const query = searchQuery.trim().toLowerCase();
-		return items.filter((product) => {
+		const matchingProducts = items.filter((product) => {
 			const matchesCategory = selectedCategory === 'All' || getProductFilterCategory(product.category) === selectedCategory;
 			if (!matchesCategory) return false;
 			if (!query) return true;
@@ -55,6 +57,8 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 				.filter(Boolean)
 				.some((value) => String(value).toLowerCase().includes(query));
 		});
+		const firstMatchingTablet = matchingProducts.find(isOralTabletProduct);
+		return matchingProducts.filter((product) => !isOralTabletProduct(product) || product.id === firstMatchingTablet?.id);
 	}, [items, searchQuery, selectedCategory]);
 	const expectedImageIds = useMemo(() => visibleProducts.map((product) => product.id), [visibleProducts]);
 	const expectedImageIdsKey = expectedImageIds.join('|');
@@ -202,6 +206,7 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 									className='self-start lg:h-full lg:self-stretch'>
 									<ProductCard
 										product={product}
+										formulaProducts={isOralTabletProduct(product) ? oralTabletProducts : undefined}
 										onImageLoaded={handleImageLoaded}
 										automaticPromotion={automaticPromotion}
 									/>

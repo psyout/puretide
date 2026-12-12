@@ -15,9 +15,12 @@ import ProductImagePlaceholder from '@/components/ProductImagePlaceholder';
 import { parseProductDescription } from '@/lib/productDescription';
 import { getProductDisplayName, isProductVariantSellable } from '@/lib/productVariant';
 import ProductInfoAccordions from '@/components/ProductInfoAccordions';
+import { useRouter } from 'next/navigation';
+import { getOralTabletFormulaLabel } from '@/lib/oralTabletFamily';
 
 interface ProductDetailClientProps {
 	product: Product;
+	formulaProducts?: Array<{ slug: string; name: string }>;
 	initialVariantKey?: string;
 	description: string;
 	details?: string;
@@ -29,6 +32,7 @@ interface ProductDetailClientProps {
 
 export default function ProductDetailClient({
 	product,
+	formulaProducts = [],
 	initialVariantKey,
 	description,
 	details,
@@ -37,7 +41,9 @@ export default function ProductDetailClient({
 	stockUnavailable = false,
 	relatedProducts = [],
 }: ProductDetailClientProps) {
+	const router = useRouter();
 	const { automaticPromotion } = useCart();
+	const [selectedFormulaSlug, setSelectedFormulaSlug] = useState(product.slug);
 	const variants = useMemo(() => product.variants || [], [product.variants]);
 	const hasVariants = variants.length > 1;
 
@@ -131,6 +137,23 @@ export default function ProductDetailClient({
 					</div>
 					{displaySubtitle && <p className='mb-4 text-[0.9rem] font-medium text-deep-tidal-teal-600 md:text-md'>{displaySubtitle}</p>}
 					{!displaySubtitle && <div className='mb-1' />}
+					{formulaProducts.length > 1 && (
+						<div className='mb-6'>
+							<label htmlFor='product-formula' className='mb-2 block text-sm font-semibold text-deep-tidal-teal-700'>Formula</label>
+							<select
+							id='product-formula'
+								value={selectedFormulaSlug}
+								onChange={(event) => {
+									setSelectedFormulaSlug(event.target.value);
+									router.push(`/product/${event.target.value}`, { scroll: false });
+								}}
+								className='min-h-11 w-full rounded-xl border border-deep-tidal-teal/25 bg-white px-3 py-2 text-sm font-semibold text-deep-tidal-teal-800 outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal/20 sm:max-w-sm'>
+								{formulaProducts.map((formula) => (
+									<option key={formula.slug} value={formula.slug}>{getOralTabletFormulaLabel(formula.name)}</option>
+								))}
+							</select>
+						</div>
+					)}
 
 					{/* Icons ***/}
 					{product.icons && product.icons.length > 0 && (

@@ -12,10 +12,12 @@ export default function FAQPage() {
 	return (
 		<div className='min-h-screen bg-white'>
 			<Header />
-			<main id='main-content' tabIndex={-1} className='pt-[62px] md:pt-[70px]'>
+			<main
+				id='main-content'
+				tabIndex={-1}
+				className='pt-[62px] md:pt-[70px]'>
 				<h1 className='sr-only'>Frequently Asked Questions</h1>
 				<FAQ />
-				<ResearchUseDisclaimer />
 			</main>
 		</div>
 	);
