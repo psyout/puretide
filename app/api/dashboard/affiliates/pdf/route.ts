@@ -3,7 +3,7 @@ import { buildSafeApiError } from '@/lib/apiError';
 import { DEFAULT_AFFILIATE_REPORT_TIME_ZONE } from '@/lib/affiliateCommissions';
 import { buildAffiliateStatement, type AffiliateStatementPeriod } from '@/lib/affiliateStatement';
 import { renderAffiliateStatementPdf } from '@/lib/affiliateStatementPdf';
-import { requireAffiliateDashboardAuth } from '@/lib/dashboardAuth';
+import { getDashboardAccountEmail, requireAffiliateDashboardAuth } from '@/lib/dashboardAuth';
 import { loadAffiliateReport } from '@/lib/loadAffiliateReport';
 
 const currentMonth = () => {
@@ -22,7 +22,8 @@ export async function GET(request: Request) {
 		return NextResponse.json({ ok: false, error: 'Provide a valid month, period, and affiliate code.' }, { status: 400 });
 	}
 	try {
-		const report = await loadAffiliateReport(month);
+		const email = await getDashboardAccountEmail();
+		const report = await loadAffiliateReport(month, email);
 		const statement = buildAffiliateStatement(report, code, period as AffiliateStatementPeriod);
 		if (!statement) return NextResponse.json({ ok: false, error: 'Affiliate code not found.' }, { status: 404 });
 		const bytes = await renderAffiliateStatementPdf(statement);

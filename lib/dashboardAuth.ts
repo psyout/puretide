@@ -83,3 +83,11 @@ export function requireDashboardAuth(request: Request): Promise<NextResponse | n
 export function requireAffiliateDashboardAuth(request: Request): Promise<NextResponse | null> {
 	return requireDashboardRole(request, true);
 }
+
+export async function getDashboardAccountEmail(): Promise<string | null> {
+	const auth0 = getAuth0Client();
+	if (!auth0) return null;
+	const session = await auth0.getSession();
+	const email = session?.user?.email;
+	return typeof email === 'string' ? email.trim().toLowerCase() : null;
+}

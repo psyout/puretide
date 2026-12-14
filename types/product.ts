@@ -63,6 +63,8 @@ export interface PromoCode {
 	productIds?: string[];
 	/** Display name used in affiliate payout reports. */
 	affiliateName?: string;
+	/** Verified dashboard login email allowed to view this affiliate's payouts. */
+	affiliateLoginEmail?: string;
 	/** Percentage of discounted merchandise revenue owed to the affiliate. */
 	commissionPercentage?: number;
 	/** Shared printed-card offer: one redemption per customer email across all card codes. */

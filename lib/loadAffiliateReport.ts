@@ -3,7 +3,7 @@ import { listOrdersFromDb } from '@/lib/ordersDb';
 import { readSheetPromoCodes } from '@/lib/stockSheet';
 import { listWrikeAffiliateOrders, mergeAffiliateOrderSources } from '@/lib/wrikeAffiliateOrders';
 
-export async function loadAffiliateReport(month: string) {
+export async function loadAffiliateReport(month: string, accountEmail?: string | null) {
 	const [databaseOrders, promoCodes, wrikeOrders] = await Promise.all([
 		listOrdersFromDb(),
 		readSheetPromoCodes(),
@@ -12,5 +12,8 @@ export async function loadAffiliateReport(month: string) {
 			return [];
 		}),
 	]);
-	return buildAffiliateReport({ orders: mergeAffiliateOrderSources(databaseOrders, wrikeOrders), promoCodes, month });
+	const visiblePromoCodes = accountEmail
+		? promoCodes.filter((promo) => promo.affiliateLoginEmail?.trim().toLowerCase() === accountEmail.trim().toLowerCase())
+		: promoCodes;
+	return buildAffiliateReport({ orders: mergeAffiliateOrderSources(databaseOrders, wrikeOrders), promoCodes: visiblePromoCodes, month });
 }
