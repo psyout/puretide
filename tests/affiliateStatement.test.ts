@@ -10,22 +10,22 @@ const promo: PromoCode = { code: 'TEST15', discount: 0, affiliateName: 'Test Aff
 
 test('half-month statements use Vancouver order dates and keep pending commission separate', () => {
 	const report = buildAffiliateReport({
-		month: '2026-12',
+		month: '2026-07',
 		promoCodes: [promo],
 		orders: [
-			{ orderNumber: 'EARLY', createdAt: '2026-12-16T07:59:00Z', paymentStatus: 'paid', promoCode: 'TEST15', subtotal: 100, discountAmount: 0, total: 100 },
-			{ orderNumber: 'LATE', createdAt: '2026-12-16T08:01:00Z', paymentStatus: 'pending', promoCode: 'TEST15', subtotal: 200, discountAmount: 0, total: 200 },
+			{ orderNumber: 'EARLY', createdAt: '2026-07-16T06:59:00Z', paymentStatus: 'paid', promoCode: 'TEST15', subtotal: 100, discountAmount: 0, total: 100 },
+			{ orderNumber: 'LATE', createdAt: '2026-07-16T07:01:00Z', paymentStatus: 'pending', promoCode: 'TEST15', subtotal: 200, discountAmount: 0, total: 200 },
 		],
 	});
 	const first = buildAffiliateStatement(report, 'test15', 'first');
 	const second = buildAffiliateStatement(report, 'TEST15', 'second');
-	assert.equal(first?.startDate, '2026-12-01');
-	assert.equal(first?.endDate, '2026-12-15');
+	assert.equal(first?.startDate, '2026-07-01');
+	assert.equal(first?.endDate, '2026-07-15');
 	assert.equal(first?.paidConversions, 1);
 	assert.equal(first?.confirmedCommission, 10);
 	assert.equal(first?.pendingCommission, 0);
-	assert.equal(second?.startDate, '2026-12-16');
-	assert.equal(second?.endDate, '2026-12-31');
+	assert.equal(second?.startDate, '2026-07-16');
+	assert.equal(second?.endDate, '2026-07-31');
 	assert.equal(second?.conversions, 1);
 	assert.equal(second?.confirmedCommission, 0);
 	assert.equal(second?.pendingCommission, 20);
