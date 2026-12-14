@@ -308,13 +308,14 @@ export const readSheetPromoCodes = async (): Promise<PromoCode[]> => {
 
 		const response = await sheets.spreadsheets.values.get({
 			spreadsheetId: SHEET_ID,
-			range: 'PromoCodes!A1:N',
+			range: 'PromoCodes!A1:Z',
 		});
 
 		const rows = response.data.values ?? [];
 		if (rows.length <= 1) return []; // Only header or empty
 
-		const [, ...dataRows] = rows as string[][];
+		const [headerRow, ...dataRows] = rows as string[][];
+		const affiliateEmailIndex = headerRow.findIndex((header) => ['affiliateloginemail', 'affiliateemail', 'loginemail'].includes(header.replace(/[^a-z]/gi, '').toLowerCase()));
 		return dataRows.map((row) => {
 			const hasFourColumns = row.length >= 4;
 			const minimumSubtotal = parseNumber((row[4] ?? '').trim() || '0');
@@ -337,7 +338,7 @@ export const readSheetPromoCodes = async (): Promise<PromoCode[]> => {
 					: undefined,
 				businessCardPromo: parseSheetBoolean(row[11]),
 				notes: (row[12] ?? '').trim() || undefined,
-				affiliateLoginEmail: (row[13] ?? '').trim().toLowerCase() || undefined,
+				affiliateLoginEmail: (row[affiliateEmailIndex >= 0 ? affiliateEmailIndex : 13] ?? '').trim().toLowerCase() || undefined,
 			};
 		});
 	} catch (error) {

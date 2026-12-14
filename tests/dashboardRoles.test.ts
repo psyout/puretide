@@ -26,8 +26,8 @@ test('verified users receive the role assigned to their email', () => {
 	assert.equal(getDashboardRole(session('unknown@example.com')), null);
 });
 
-test('affiliate assignment takes precedence over manager assignment', () => {
+test('manager assignment takes precedence over affiliate assignment', () => {
 	process.env.DASHBOARD_AUTH0_EMAILS = 'both@example.com';
 	process.env.DASHBOARD_AFFILIATE_EMAILS = 'both@example.com';
-	assert.equal(getDashboardRole(session('both@example.com')), 'affiliate');
+	assert.equal(getDashboardRole(session('both@example.com')), 'manager');
 });
