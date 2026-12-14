@@ -28,14 +28,18 @@ export function getDashboardRole(session: SessionData | null): DashboardRole {
 	const email = typeof session?.user?.email === 'string' ? session.user.email.trim().toLowerCase() : '';
 	const emailVerified = session?.user?.email_verified === true;
 	if (!emailVerified || !email) return null;
-	// A restricted assignment takes precedence if an address appears in both lists.
-	if (allowedDashboardEmails(process.env.DASHBOARD_AFFILIATE_EMAILS).has(email)) return 'affiliate';
 	if (allowedDashboardEmails(process.env.DASHBOARD_AUTH0_EMAILS).has(email)) return 'manager';
+	if (allowedDashboardEmails(process.env.DASHBOARD_AFFILIATE_EMAILS).has(email)) return 'affiliate';
 	return null;
 }
 
 export function isAllowedDashboardSession(session: SessionData | null): boolean {
 	return getDashboardRole(session) !== null;
+}
+
+export function getDashboardSessionEmail(session: SessionData | null): string | null {
+	const email = session?.user?.email;
+	return typeof email === 'string' && email.trim() ? email.trim().toLowerCase() : null;
 }
 
 let auth0Client: Auth0Client | null = null;

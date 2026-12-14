@@ -12,8 +12,8 @@ export async function loadAffiliateReport(month: string, accountEmail?: string |
 			return [];
 		}),
 	]);
-	const visiblePromoCodes = accountEmail
-		? promoCodes.filter((promo) => promo.affiliateLoginEmail?.trim().toLowerCase() === accountEmail.trim().toLowerCase())
-		: promoCodes;
+	const visiblePromoCodes = accountEmail === undefined
+		? promoCodes
+		: promoCodes.filter((promo) => Boolean(accountEmail) && promo.affiliateLoginEmail?.trim().toLowerCase() === accountEmail?.trim().toLowerCase());
 	return buildAffiliateReport({ orders: mergeAffiliateOrderSources(databaseOrders, wrikeOrders), promoCodes: visiblePromoCodes, month });
 }

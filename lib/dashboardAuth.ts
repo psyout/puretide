@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
-import { getAuth0Client, getDashboardRole } from '@/lib/auth0';
+import { getAuth0Client, getDashboardRole, getDashboardSessionEmail } from '@/lib/auth0';
 
 export const DASHBOARD_COOKIE_NAME = 'dashboard_session';
 const COOKIE_NAME = DASHBOARD_COOKIE_NAME;
@@ -90,4 +90,11 @@ export async function getDashboardAccountEmail(): Promise<string | null> {
 	const session = await auth0.getSession();
 	const email = session?.user?.email;
 	return typeof email === 'string' ? email.trim().toLowerCase() : null;
+}
+
+export async function getDashboardAffiliateScope(): Promise<{ isAffiliate: boolean; email: string | null }> {
+	const auth0 = getAuth0Client();
+	if (!auth0) return { isAffiliate: false, email: null };
+	const session = await auth0.getSession();
+	return { isAffiliate: getDashboardRole(session) === 'affiliate', email: getDashboardSessionEmail(session) };
 }

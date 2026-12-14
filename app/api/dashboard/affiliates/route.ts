@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { DEFAULT_AFFILIATE_REPORT_TIME_ZONE } from '@/lib/affiliateCommissions';
 import { buildSafeApiError } from '@/lib/apiError';
-import { getDashboardAccountEmail, requireAffiliateDashboardAuth } from '@/lib/dashboardAuth';
+import { getDashboardAffiliateScope, requireAffiliateDashboardAuth } from '@/lib/dashboardAuth';
 import { loadAffiliateReport } from '@/lib/loadAffiliateReport';
 
 const currentMonth = () => {
@@ -22,8 +22,8 @@ export async function GET(request: Request) {
 		if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
 			return NextResponse.json({ ok: false, error: 'Month must use YYYY-MM format.' }, { status: 400 });
 		}
-		const email = await getDashboardAccountEmail();
-		const report = await loadAffiliateReport(month, email);
+		const scope = await getDashboardAffiliateScope();
+		const report = await loadAffiliateReport(month, scope.isAffiliate ? scope.email : undefined);
 		return NextResponse.json({ ok: true, report });
 	} catch (error) {
 		const safe = buildSafeApiError({ defaultMessage: 'Failed to build affiliate payout report.', error, logLabel: 'dashboard:affiliates:get' });

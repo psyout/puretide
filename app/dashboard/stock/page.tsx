@@ -1750,6 +1750,16 @@ export default function StockDashboardPage() {
 																			className='w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm focus:border-deep-tidal-teal focus:outline-none'
 																		/>
 																	</label>
+							<label className='block'>
+								<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Affiliate login email</span>
+								<input
+									type='email'
+									value={promo.affiliateLoginEmail ?? ''}
+									onChange={(event) => handlePromoChange(i, 'affiliateLoginEmail', event.target.value.trim().toLowerCase())}
+									placeholder='affiliate@example.com'
+									className='w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm focus:border-deep-tidal-teal focus:outline-none'
+								/>
+							</label>
 																	<label className='block'>
 																		<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Commission</span>
 																		<span className='relative block'>
