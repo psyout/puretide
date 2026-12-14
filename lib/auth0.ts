@@ -13,19 +13,29 @@ export function isAuth0Configured(): boolean {
 	);
 }
 
-function allowedDashboardEmails(): Set<string> {
+function allowedDashboardEmails(envValue: string | undefined): Set<string> {
 	return new Set(
-		(process.env.DASHBOARD_AUTH0_EMAILS ?? '')
+		(envValue ?? '')
 			.split(',')
 			.map((email) => email.trim().toLowerCase())
 			.filter(Boolean)
 	);
 }
 
-export function isAllowedDashboardSession(session: SessionData | null): boolean {
+export type DashboardRole = 'manager' | 'affiliate' | null;
+
+export function getDashboardRole(session: SessionData | null): DashboardRole {
 	const email = typeof session?.user?.email === 'string' ? session.user.email.trim().toLowerCase() : '';
 	const emailVerified = session?.user?.email_verified === true;
-	return emailVerified && Boolean(email) && allowedDashboardEmails().has(email);
+	if (!emailVerified || !email) return null;
+	// A restricted assignment takes precedence if an address appears in both lists.
+	if (allowedDashboardEmails(process.env.DASHBOARD_AFFILIATE_EMAILS).has(email)) return 'affiliate';
+	if (allowedDashboardEmails(process.env.DASHBOARD_AUTH0_EMAILS).has(email)) return 'manager';
+	return null;
+}
+
+export function isAllowedDashboardSession(session: SessionData | null): boolean {
+	return getDashboardRole(session) !== null;
 }
 
 let auth0Client: Auth0Client | null = null;

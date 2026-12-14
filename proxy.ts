@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { getAuth0Client, isAllowedDashboardSession } from '@/lib/auth0';
+import { getAuth0Client, getDashboardRole } from '@/lib/auth0';
 
 const COOKIE_NAME = 'dashboard_session';
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -68,12 +68,22 @@ export async function proxy(request: NextRequest) {
 
 		if (pathname.startsWith('/dashboard')) {
 			const session = await auth0.getSession(request);
+			const role = getDashboardRole(session);
 			const cookieValue = request.cookies.get(COOKIE_NAME)?.value;
 			const timestamp = cookieValue?.split('.')[0] ?? '';
 			const hasLegacySession = Boolean(cookieValue) && !isExpired(timestamp) && (await verifyDashboardCookie(cookieValue));
 
 			if (pathname === '/dashboard/login') return authResponse;
-			if (!isAllowedDashboardSession(session) && !hasLegacySession) {
+			if (role === 'affiliate') {
+				if (pathname === '/dashboard' || pathname === '/dashboard/') {
+					return NextResponse.redirect(new URL('/dashboard/affiliates', request.url));
+				}
+				if (pathname !== '/dashboard/affiliates') {
+					return NextResponse.redirect(new URL('/dashboard/affiliates', request.url));
+				}
+				return authResponse;
+			}
+			if (role !== 'manager' && !hasLegacySession) {
 				return NextResponse.redirect(new URL('/dashboard/login', request.url));
 			}
 			if (pathname === '/dashboard/stock') {

@@ -37,6 +37,7 @@ yarn-error.log*
 /data/low-stock.json
 /data/zoho-products-cache.json
 /data/zoho-products-cache.json.*.tmp
+/outputs/amino-engine/*.csv
 
 /docs/*
 

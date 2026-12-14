@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { NextResponse } from 'next/server';
-import { getAuth0Client, isAllowedDashboardSession } from '@/lib/auth0';
+import { getAuth0Client, getDashboardRole } from '@/lib/auth0';
 
 export const DASHBOARD_COOKIE_NAME = 'dashboard_session';
 const COOKIE_NAME = DASHBOARD_COOKIE_NAME;
@@ -60,11 +60,13 @@ export function verifySessionCookie(cookieHeader: string | null): boolean {
 	return true;
 }
 
-export async function requireDashboardAuth(request: Request): Promise<NextResponse | null> {
+async function requireDashboardRole(request: Request, allowAffiliate: boolean): Promise<NextResponse | null> {
 	const auth0 = getAuth0Client();
 	if (auth0) {
 		const session = await auth0.getSession();
-		if (isAllowedDashboardSession(session)) return null;
+		const role = getDashboardRole(session);
+		if (role === 'manager' || (allowAffiliate && role === 'affiliate')) return null;
+		if (role === 'affiliate') return NextResponse.json({ ok: false, error: 'Forbidden.' }, { status: 403 });
 	}
 
 	const cookieHeader = request.headers.get('cookie');
@@ -72,4 +74,12 @@ export async function requireDashboardAuth(request: Request): Promise<NextRespon
 		return NextResponse.json({ ok: false, error: 'Unauthorized.' }, { status: 401 });
 	}
 	return null;
+}
+
+export function requireDashboardAuth(request: Request): Promise<NextResponse | null> {
+	return requireDashboardRole(request, false);
+}
+
+export function requireAffiliateDashboardAuth(request: Request): Promise<NextResponse | null> {
+	return requireDashboardRole(request, true);
 }
