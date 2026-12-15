@@ -3,35 +3,35 @@ import { Check, FlaskConical, HeartPulse, Leaf, ShieldCheck, Waves } from 'lucid
 const principles = [
 	{
 		title: 'Scientific integrity',
-		body: 'We bridge advanced peptide research and everyday routines with a clear, evidence-led approach.',
+		body: 'We bridge advanced peptide research and everyday routines with a clear, evidence-led approach',
 		icon: FlaskConical,
 	},
 	{
 		title: 'Purposeful performance',
-		body: 'High purity, stable peptides and considered protocols built to make informed wellness feel approachable.',
+		body: 'High purity, stable peptides and considered protocols built to make informed wellness feel approachable',
 		icon: Leaf,
 	},
 	{
 		title: 'Long-term vitality',
-		body: 'Clean application, practical guidance, and thoughtful details designed to support consistent progress.',
+		body: 'Clean application, practical guidance, and thoughtful details designed to support consistent progress',
 		icon: Waves,
 	},
 ];
 
 const approach = [
 	{
-		title: 'Precision Wellness, Refined.',
-		body: 'Pure Tide blends scientific precision with everyday vitality. Each protocol is built to feel effortless while staying rooted in research and real-world performance.',
+		title: 'Precision Wellness, Refined',
+		body: 'Pure Tide blends scientific precision with everyday vitality. Each protocol is built to feel effortless while staying rooted in research and real-world performance',
 		icon: HeartPulse,
 	},
 	{
-		title: 'Nature-Inspired. Science-Refined.',
-		body: 'Powered by peptides and guided by scientific research, our formulations prioritize purity, stability, and evidence-based application.',
+		title: 'Nature-Inspired. Science-Refined',
+		body: 'Powered by peptides and guided by scientific research, our formulations prioritize purity, stability, and evidence-based application',
 		icon: Leaf,
 	},
 	{
-		title: 'Clean. Calm. Confident.',
-		body: 'From formulation to design, every detail is intentional, wellness without overwhelm, performance without compromise.',
+		title: 'Clean. Calm. Confident',
+		body: 'From formulation to design, every detail is intentional, wellness without overwhelm, performance without compromise',
 		icon: ShieldCheck,
 	},
 ];
@@ -45,14 +45,12 @@ export default function AboutAlternative() {
 			<div className='mx-auto max-w-6xl px-6 py-20 sm:py-24 lg:py-28'>
 				<div className='grid items-end gap-10 border-b border-deep-tidal-teal-800/15 pb-14 lg:grid-cols-[1.35fr_0.65fr] lg:gap-20 lg:pb-20'>
 					<div>
-						<p className='mb-6 text-sm font-bold uppercase tracking-[0.24em] text-deep-tidal-teal-600'>
-							About Pure Tide
-						</p>
+						<p className='mb-6 text-sm font-bold uppercase tracking-[0.24em] text-deep-tidal-teal-600'>About Pure Tide</p>
 						<h2
 							id='about-alternative-title'
 							className='max-w-4xl text-4xl font-bold leading-tight tracking-tight text-deep-tidal-teal-800 sm:text-5xl'>
 							Wellness should feel precise,
-							<span className='block font-medium text-deep-tidal-teal'> never complicated.</span>
+							<span className='block font-medium text-deep-tidal-teal'> never complicated</span>
 						</h2>
 					</div>
 				</div>
@@ -70,7 +68,7 @@ export default function AboutAlternative() {
 									strokeWidth={2.5}
 								/>
 							</div>
-							<p className='mt-16 max-w-sm text-2xl font-bold leading-snug tracking-tight sm:text-3xl lg:mt-auto'>
+							<p className='mt-16 max-w-sm text-2xl font-bold leading-snug tracking-tight sm:text-3xl lg:mt-auto text-pretty'>
 								“Everything is taken into account, from your research to your wellness routine”
 							</p>
 							<div className='mt-10 flex items-center gap-3 border-t border-deep-tidal-teal/10 pt-6 text-sm font-semibold text-deep-tidal-teal-700'>
@@ -89,7 +87,7 @@ export default function AboutAlternative() {
 									key={principle.title}
 									className='group grid gap-5 py-8 first:pt-0 last:pb-0 sm:grid-cols-[1fr_auto] sm:items-start sm:gap-6'>
 									<div>
-										<h3 className='text-2xl font-bold tracking-tight text-deep-tidal-teal-800 sm:text-3xl'>{principle.title}</h3>
+										<h3 className='text-xl font-semibold tracking-tight text-deep-tidal-teal-800 sm:text-2xl'>{principle.title}</h3>
 										<p className='mt-3 max-w-xl text-base text-pretty font-medium leading-relaxed text-deep-tidal-teal-700/70 sm:text-lg'>{principle.body}</p>
 									</div>
 									<div className='flex h-12 w-12 items-center justify-center rounded-full border border-deep-tidal-teal-800/15 text-deep-tidal-teal transition-colors group-hover:border-deep-tidal-teal group-hover:bg-white/60'>
@@ -117,14 +115,14 @@ export default function AboutAlternative() {
 								<article
 									key={item.title}
 									className='bento-card p-8 sm:p-10'>
-									<div className='mb-10 flex h-12 w-12 items-center justify-center rounded-full bg-eucalyptus/45 text-deep-tidal-teal-700'>
+									<div className='mb-10 flex h-12 w-12 items-center justify-center rounded-full bg-eucalyptus/45 text-deep-tidal-teal-700 text-pretty'>
 										<Icon
 											className='h-6 w-6'
 											strokeWidth={1.8}
 										/>
 									</div>
-									<h4 className='text-2xl font-bold leading-tight tracking-[-0.02em] text-deep-tidal-teal-800'>{item.title}</h4>
-									<p className='mt-5 text-base font-medium leading-relaxed text-deep-tidal-teal-700/70'>{item.body}</p>
+									<h4 className='text-xl font-semibold leading-tight tracking-[-0.02em] text-deep-tidal-teal-800'>{item.title}</h4>
+									<p className='mt-5 text-base font-medium leading-relaxed text-deep-tidal-teal-700/70 text-pretty'>{item.body}</p>
 								</article>
 							);
 						})}

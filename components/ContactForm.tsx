@@ -31,23 +31,23 @@ export default function ContactForm({ variant = 'default' }: ContactFormProps) {
 		const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 		if (!trimmedName || !trimmedEmail || !trimmedMessage) {
-			setFormStatus({ type: 'error', message: 'Please complete all fields before sending.' });
+			setFormStatus({ type: 'error', message: 'Please complete all fields before sending' });
 			return;
 		}
 
 		if (!emailPattern.test(trimmedEmail)) {
-			setFormStatus({ type: 'error', message: 'Please enter a valid email address.' });
+			setFormStatus({ type: 'error', message: 'Please enter a valid email address' });
 			return;
 		}
 
 		const MAX_NAME_LENGTH = 100;
 		const MAX_MESSAGE_LENGTH = 2000;
 		if (trimmedName.length > MAX_NAME_LENGTH) {
-			setFormStatus({ type: 'error', message: 'Name is too long.' });
+			setFormStatus({ type: 'error', message: 'Name is too long' });
 			return;
 		}
 		if (trimmedMessage.length > MAX_MESSAGE_LENGTH) {
-			setFormStatus({ type: 'error', message: 'Message is too long.' });
+			setFormStatus({ type: 'error', message: 'Message is too long' });
 			return;
 		}
 
@@ -69,20 +69,20 @@ export default function ContactForm({ variant = 'default' }: ContactFormProps) {
 			let data: { ok?: boolean; error?: string } | null = null;
 			try {
 				data = (await response.json()) as { ok?: boolean; error?: string };
-			} catch (parseError) {
+			} catch {
 				data = null;
 			}
 
-			if (!response.ok || data?.ok === false) {
-				const message = response.status === 429 ? 'Too many requests. Please try again later.' : (data?.error ?? 'Something went wrong. Please try again.');
+			if (!response.ok || data?.ok !== true) {
+				const message = response.status === 429 ? 'Too many requests. Please try again later' : (data?.error ?? 'Something went wrong. Please try again');
 				setFormStatus({ type: 'error', message });
 				return;
 			}
 
-			setFormStatus({ type: 'success', message: 'Thanks for reaching out. We will reply as soon as possible.' });
+			setFormStatus({ type: 'success', message: 'Thanks for reaching out. We will reply as soon as possible' });
 			setFormData({ name: '', email: '', message: '', website: '' });
-		} catch (error) {
-			setFormStatus({ type: 'error', message: 'Unable to send your message right now.' });
+		} catch {
+			setFormStatus({ type: 'error', message: 'Unable to send your message right now' });
 		} finally {
 			setIsSubmitting(false);
 		}
@@ -100,7 +100,7 @@ export default function ContactForm({ variant = 'default' }: ContactFormProps) {
 				<h3 className={isEditorial ? 'text-3xl font-bold tracking-[-0.03em] text-deep-tidal-teal-800 sm:text-4xl' : 'text-2xl font-bold text-deep-tidal-teal-800'}>
 					{isEditorial ? 'How can we help?' : 'Send us a Message'}
 				</h3>
-				{isEditorial && <p className='max-w-lg text-md leading-relaxed text-deep-tidal-teal-700/70'>What are you curious about? We’ll guide you.</p>}
+				{isEditorial && <p className='max-w-lg text-md leading-relaxed text-deep-tidal-teal-700/70'>What are you curious about? We’ll guide you</p>}
 			</div>
 			<form
 				onSubmit={handleSubmit}
@@ -128,6 +128,7 @@ export default function ContactForm({ variant = 'default' }: ContactFormProps) {
 					<input
 						type='text'
 						id='name'
+						placeholder='Your name'
 						value={formData.name}
 						onChange={(e) => setFormData({ ...formData, name: e.target.value })}
 						className={fieldClassName}
@@ -144,6 +145,7 @@ export default function ContactForm({ variant = 'default' }: ContactFormProps) {
 					<input
 						type='email'
 						id='email'
+						placeholder='you@example.com'
 						value={formData.email}
 						onChange={(e) => setFormData({ ...formData, email: e.target.value })}
 						className={fieldClassName}
@@ -158,6 +160,7 @@ export default function ContactForm({ variant = 'default' }: ContactFormProps) {
 					</label>
 					<textarea
 						id='message'
+						placeholder='How can we help?'
 						value={formData.message}
 						onChange={(e) => setFormData({ ...formData, message: e.target.value })}
 						rows={6}
@@ -177,7 +180,7 @@ export default function ContactForm({ variant = 'default' }: ContactFormProps) {
 				<button
 					type='submit'
 					disabled={isSubmitting}
-				className='site-cta cta-primary w-full'>
+					className='site-cta cta-primary w-full'>
 					{isSubmitting ? 'Sending...' : 'Send Message'}
 				</button>
 			</form>

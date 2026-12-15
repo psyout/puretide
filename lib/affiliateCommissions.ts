@@ -144,6 +144,7 @@ export function buildAffiliateReport({
 	}
 
 	for (const order of orders) {
+		if (order.affiliateCommissionExcluded === true) continue;
 		const rawPaymentStatus = String(order.paymentStatus ?? '').toLowerCase();
 		if (['failed', 'cancelled', 'canceled', 'refunded'].includes(rawPaymentStatus)) continue;
 		if (monthInTimeZone(order.createdAt, timeZone) !== month) continue;

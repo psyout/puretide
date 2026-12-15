@@ -58,6 +58,43 @@ test('shows pending conversions but only counts paid commission as owed', () => 
 	assert.equal(report.affiliates[0]?.orders.find((order) => order.orderNumber === 'PAID-1')?.customerName, 'Avery Lee');
 });
 
+test('excludes flagged orders even when a promo code or commission snapshot remains', () => {
+	const report = buildAffiliateReport({
+		month: '2026-12',
+		promoCodes: [affiliatePromo],
+		orders: [
+			{
+				orderNumber: 'EXCLUDED-PROMO',
+				createdAt: '2026-12-14T18:00:00.000Z',
+				paymentStatus: 'paid',
+				promoCode: 'PUREBOYES',
+				subtotal: 18,
+				discountAmount: 5.4,
+				total: 32.6,
+				affiliateCommissionExcluded: true,
+			},
+			{
+				orderNumber: 'EXCLUDED-SNAPSHOT',
+				createdAt: '2026-12-14T19:00:00.000Z',
+				paymentStatus: 'paid',
+				total: 22.7,
+				affiliateCommissionExcluded: true,
+				affiliateCommission: {
+					code: 'PUREBOYES',
+					affiliateName: 'Pure Boyes',
+					commissionPercentage: 15,
+					commissionableAmount: 2.7,
+					commissionAmount: 0.41,
+				},
+			},
+		],
+	});
+
+	assert.equal(report.usageCount, 0);
+	assert.equal(report.totalCommission, 0);
+	assert.equal(report.affiliates[0]?.orders.length, 0);
+});
+
 test('uses the stored snapshot when the current promo rate changes', () => {
 	const report = buildAffiliateReport({
 		month: '2026-09',

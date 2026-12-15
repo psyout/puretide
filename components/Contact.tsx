@@ -10,7 +10,7 @@ const details = [
 	{
 		icon: Clock3,
 		label: 'Typical response',
-		value: 'Within 1–2 business days',
+		value: 'Within 1 – 2 business days',
 	},
 ];
 
@@ -28,8 +28,12 @@ export default function Contact() {
 								<div>
 									<p className='text-sm font-bold uppercase tracking-[0.24em] text-deep-tidal-teal-600'>Contact us</p>
 								</div>
-								<h2 id='contact-title' className='mt-4 max-w-sm text-3xl text-pretty font-semibold leading-tight tracking-[-0.03em] sm:text-4xl'>Clear answers, handled with care.</h2>
-								<p className='mt-1 max-w-sm leading-relaxed text-deep-tidal-teal-700'>Every message is read by our team, not routed through a generic support loop.</p>
+								<h2
+									id='contact-title'
+									className='mt-4 max-w-sm text-3xl text-pretty font-semibold leading-tight tracking-[-0.03em] sm:text-4xl'>
+									Clear answers, handled with care
+								</h2>
+								<p className='mt-1 max-w-sm leading-relaxed text-deep-tidal-teal-700'>Every message is read by our team, not routed through a generic support loop</p>
 							</div>
 
 							<div className='mt-12 space-y-7 lg:mt-auto'>
@@ -73,7 +77,7 @@ export default function Contact() {
 						className='mt-0.5 h-4 w-4 shrink-0 text-deep-tidal-teal-600'
 						strokeWidth={1.8}
 					/>
-					<p>Your contact details stay confidential and are used only to respond to your message.</p>
+					<p>Your contact details stay confidential and are used only to respond to your message</p>
 				</div>
 			</div>
 		</section>

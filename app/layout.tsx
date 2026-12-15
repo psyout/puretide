@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
 	const automaticPromotion = await getCachedAutomaticSitewidePromo();
 	return (
-		<html lang='en'>
+		<html lang='en' data-scroll-behavior='smooth'>
 			<head>
 				<meta
 					name='viewport'

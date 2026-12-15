@@ -22,7 +22,7 @@ const standardSlides = [
 			: undefined,
 		description: (
 			<>
-				<strong>The Pure Tide Promise:</strong> Science-backed. Designed with transparency at every step. Proudly Canadian.
+				<strong>The Pure Tide Promise:</strong> Science-backed. Designed with transparency at every step. Proudly Canadian
 			</>
 		),
 	},
@@ -30,13 +30,13 @@ const standardSlides = [
 		backgroundImage: '/hero/hero-1.webp',
 		description: (
 			<>
-				<strong>Quality You Can Verify:</strong> Third-party tested in Canada. GMP-grade standards. COAs for every batch.
+				<strong>Quality You Can Verify:</strong> Third-party tested in Canada. GMP-grade standards. COAs for every batch
 			</>
 		),
 	},
 	{
 		backgroundImage: '/hero/hero-4.webp',
-		description: 'Science-informed wellness, refined. Thoughtfully sourced peptides studied for recovery, clarity, and longevity.',
+		description: 'Science-informed wellness, refined. Thoughtfully sourced peptides studied for recovery, clarity, and longevity',
 	},
 ];
 
@@ -54,7 +54,7 @@ const saleSlides = [
 		eyebrow: 'The sale is on',
 		title: 'Cyber Monday',
 		offer: '25% off sitewide',
-		description: 'No code needed. Your 25% discount is applied automatically in your cart for a limited time.',
+		description: 'No code needed. Your 25% discount is applied automatically in your cart for a limited time',
 		cta: { label: 'Shop the sale', href: '#products' },
 	},
 ];
