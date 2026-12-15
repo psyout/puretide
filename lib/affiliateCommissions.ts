@@ -21,6 +21,7 @@ export type AffiliateOrderCommission = AffiliateCommissionSnapshot & {
 export type AffiliateSummary = {
 	code: string;
 	affiliateName: string;
+	affiliateLoginEmail?: string;
 	commissionPercentage: number;
 	usageCount: number;
 	paidUsageCount: number;
@@ -130,6 +131,7 @@ export function buildAffiliateReport({
 		summaries.set(code, {
 			code,
 			affiliateName: String(promo.affiliateName ?? '').trim() || code,
+			affiliateLoginEmail: promo.affiliateLoginEmail?.trim().toLowerCase() || undefined,
 			commissionPercentage,
 			usageCount: 0,
 			paidUsageCount: 0,
@@ -162,6 +164,7 @@ export function buildAffiliateReport({
 		const existing = summaries.get(snapshot.code) ?? {
 			code: snapshot.code,
 			affiliateName: snapshot.affiliateName,
+			affiliateLoginEmail: promosByCode.get(snapshot.code)?.affiliateLoginEmail?.trim().toLowerCase() || undefined,
 			commissionPercentage: snapshot.commissionPercentage,
 			usageCount: 0,
 			paidUsageCount: 0,

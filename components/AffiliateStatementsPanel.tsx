@@ -88,9 +88,9 @@ export default function AffiliateStatementsPanel() {
 						<option value='first'>1st to 15th</option><option value='second'>16th to month end</option>
 					</select>
 				</label>
-				<label className='block text-sm font-medium text-[#3f3f3f]'>Affiliate code
+				<label className='block text-sm font-medium text-[#3f3f3f]'>Affiliate email / code
 					<select value={code} onChange={(event) => setCode(event.target.value)} disabled={loading || !report?.affiliates.length} className='mt-2 w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 outline-none focus:border-deep-tidal-teal disabled:opacity-50'>
-						{report?.affiliates.map((affiliate) => <option key={affiliate.code} value={affiliate.code}>{affiliate.affiliateName} - {affiliate.code}</option>)}
+						{report?.affiliates.map((affiliate) => <option key={affiliate.code} value={affiliate.code}>{affiliate.affiliateLoginEmail ?? 'No login email'} · {affiliate.code}</option>)}
 					</select>
 				</label>
 			</div>

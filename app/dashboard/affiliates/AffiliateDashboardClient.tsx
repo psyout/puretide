@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { FileText, HandCoins, LogOut } from 'lucide-react';
 import AffiliatesPanel from '@/components/AffiliatesPanel';
 import AffiliateStatementsPanel from '@/components/AffiliateStatementsPanel';
@@ -9,11 +8,10 @@ import AffiliateStatementsPanel from '@/components/AffiliateStatementsPanel';
 type Section = 'payouts' | 'statements';
 
 export default function AffiliateDashboardClient({ email }: { email: string }) {
-	const router = useRouter();
 	const [section, setSection] = useState<Section>('payouts');
 	const signOut = async () => {
 		await fetch('/api/dashboard/signout', { method: 'POST', credentials: 'include' });
-		router.push('/auth/logout');
+		window.location.href = '/auth/logout';
 	};
 	const navigation = [
 		{ id: 'payouts' as const, label: 'Affiliate Payouts', icon: HandCoins },

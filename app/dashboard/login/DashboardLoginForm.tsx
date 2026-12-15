@@ -2,6 +2,7 @@
 
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, LockKeyhole, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
 
 interface DashboardLoginFormProps {
 	auth0Configured: boolean;
@@ -13,13 +14,12 @@ export default function DashboardLoginForm({ auth0Configured }: DashboardLoginFo
 	const signInUnavailable = !auth0Configured || auth0Unavailable;
 
 	return (
-		<main id='main-content' tabIndex={-1} className='min-h-screen bg-[#edf1ef] text-[#1f1f1f]'>
+		<main
+			id='main-content'
+			tabIndex={-1}
+			className='min-h-screen bg-[#edf1ef] text-[#1f1f1f]'>
 			<div className='grid min-h-screen lg:grid-cols-[minmax(0,1.05fr)_minmax(440px,0.95fr)]'>
 				<section className='relative hidden overflow-hidden bg-deep-tidal-teal px-12 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-14'>
-					<div className='absolute -left-32 -top-32 h-96 w-96 rounded-full border border-white/10' />
-					<div className='absolute -left-16 -top-16 h-64 w-64 rounded-full border border-white/10' />
-					<div className='absolute -bottom-48 -right-32 h-[34rem] w-[34rem] rounded-full bg-white/[0.04]' />
-
 					<div className='relative flex items-center gap-3'>
 						<div className='flex h-11 w-11 items-center justify-center rounded-2xl bg-white font-bold text-deep-tidal-teal shadow-lg shadow-black/10'>P</div>
 						<div>
@@ -29,23 +29,22 @@ export default function DashboardLoginForm({ auth0Configured }: DashboardLoginFo
 					</div>
 
 					<div className='relative max-w-xl'>
-						<span className='mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-white/85'>
-							<ShieldCheck className='h-4 w-4' aria-hidden='true' />
-							Private team workspace
-						</span>
-						<p className='max-w-lg text-4xl font-semibold leading-[1.08] tracking-[-0.035em] xl:text-5xl'>Your store operations, all in one place.</p>
-						<p className='mt-5 max-w-lg text-base leading-7 text-white/70'>Manage customers, inventory, orders, discounts, and fulfillment from a secure internal workspace.</p>
+						<p className='max-w-lg text-4xl font-semibold leading-[1.08] tracking-[-0.035em] xl:text-5xl'>Your store operations, all in one place</p>
+						<p className='mt-5 max-w-lg text-base leading-7 text-white/70'>Manage customers, inventory, orders, discounts, and fulfillment from a secure internal workspace</p>
 					</div>
-
-					<p className='relative text-xs text-white/50'>Authorized Puretide team members only</p>
 				</section>
 
 				<section className='flex min-h-screen items-center justify-center px-5 py-10 sm:px-10'>
 					<div className='w-full max-w-md'>
-						<a href='/' className='mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#595959] transition-colors hover:text-deep-tidal-teal'>
-							<ArrowLeft className='h-4 w-4' aria-hidden='true' />
+						<Link
+							href='/'
+							className='mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#595959] transition-colors hover:text-deep-tidal-teal'>
+							<ArrowLeft
+								className='h-4 w-4'
+								aria-hidden='true'
+							/>
 							Return to store
-						</a>
+						</Link>
 
 						<div className='rounded-[28px] border border-black/[0.06] bg-white p-6 shadow-[0_24px_70px_rgba(22,70,75,0.10)] sm:p-9'>
 							<div className='mb-8 flex items-center gap-3 lg:hidden'>
@@ -57,10 +56,13 @@ export default function DashboardLoginForm({ auth0Configured }: DashboardLoginFo
 							</div>
 
 							<div className='flex h-12 w-12 items-center justify-center rounded-2xl bg-eucalyptus-100 text-deep-tidal-teal'>
-								<LockKeyhole className='h-5 w-5' aria-hidden='true' />
+								<LockKeyhole
+									className='h-5 w-5'
+									aria-hidden='true'
+								/>
 							</div>
 							<h1 className='mt-5 text-3xl font-semibold tracking-[-0.025em] text-[#1f1f1f]'>Welcome back</h1>
-							<p className='mt-2 text-sm leading-6 text-[#6f6f6f]'>Sign in with your approved Puretide email address to continue to the dashboard.</p>
+							<p className='mt-2 text-sm leading-6 text-[#6f6f6f]'>Sign in with your approved Puretide email address to continue to the dashboard</p>
 
 							{signInUnavailable ? (
 								<div className='mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-4'>
@@ -71,17 +73,28 @@ export default function DashboardLoginForm({ auth0Configured }: DashboardLoginFo
 								<a
 									href='/auth/login?returnTo=/dashboard'
 									className='group mt-7 flex min-h-[52px] w-full items-center justify-between rounded-2xl border border-black/10 bg-white px-4 py-3.5 text-sm font-semibold text-[#2f2f2f] shadow-sm transition-all hover:-translate-y-0.5 hover:border-deep-tidal-teal/30 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-deep-tidal-teal/25'>
-										<span className='flex items-center gap-3'>
-											<span className='flex h-9 w-9 items-center justify-center rounded-xl bg-[#f7f7f7]'><LockKeyhole className='h-5 w-5' aria-hidden='true' /></span>
-											Continue to sign in
+									<span className='flex items-center gap-3'>
+										<span className='flex h-9 w-9 items-center justify-center rounded-xl bg-[#f7f7f7]'>
+											<LockKeyhole
+												className='h-5 w-5'
+												aria-hidden='true'
+											/>
 										</span>
-									<ArrowRight className='h-4 w-4 text-[#8a8a8a] transition-transform group-hover:translate-x-0.5 group-hover:text-deep-tidal-teal' aria-hidden='true' />
+										Continue to sign in
+									</span>
+									<ArrowRight
+										className='h-4 w-4 text-[#8a8a8a] transition-transform group-hover:translate-x-0.5 group-hover:text-deep-tidal-teal'
+										aria-hidden='true'
+									/>
 								</a>
 							)}
 
 							<div className='mt-6 flex items-start gap-2.5 rounded-xl bg-[#f7f8f8] px-3.5 py-3 text-xs leading-5 text-[#555555]'>
-								<ShieldCheck className='mt-0.5 h-4 w-4 shrink-0 text-deep-tidal-teal' aria-hidden='true' />
-								<span>Access is restricted to approved team email addresses. Authentication is securely handled by Auth0.</span>
+								<ShieldCheck
+									className='mt-0.5 h-4 w-4 shrink-0 text-deep-tidal-teal'
+									aria-hidden='true'
+								/>
+								<span>Access is restricted to approved team email addresses. Authentication is securely handled by Auth0</span>
 							</div>
 						</div>
 					</div>
