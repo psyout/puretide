@@ -11,7 +11,7 @@ import ProductImagePlaceholder from '@/components/ProductImagePlaceholder';
 import { Plus, Minus, Trash2, Loader2 } from 'lucide-react';
 import TermsContent from './TermsContent';
 import { SHIPPING_COSTS, getEffectiveShippingCost, FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
-import { AUTOMATIC_SITEWIDE_PROMO_CODE, getSalePrice } from '@/lib/promo';
+import { AUTOMATIC_SITEWIDE_PROMO_CODE, getPromoDiscountForItem, getPromoDiscountAmount, getSalePrice } from '@/lib/promo';
 import StoreBreadcrumb from './StoreBreadcrumb';
 import { getProductDisplayName } from '@/lib/productVariant';
 import { useDialogFocus } from '@/components/useDialogFocus';
@@ -89,6 +89,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 	const [appliedDiscount, setAppliedDiscount] = useState<number>(scheduledPromotion?.discount ?? 0);
 	const [appliedFreeShipping, setAppliedFreeShipping] = useState(scheduledPromotion?.freeShipping ?? false);
 	const [appliedProductIds, setAppliedProductIds] = useState<string[]>(scheduledPromotion?.productIds ?? []);
+	const [appliedProductDiscounts, setAppliedProductDiscounts] = useState<Record<string, number>>(scheduledPromotion?.productDiscounts ?? {});
 	const [promoError, setPromoError] = useState<string | null>(null);
 	const [isVerifyingPromo, setIsVerifyingPromo] = useState(false);
 	const promoRevalidateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -126,8 +127,8 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 	const subtotalRaw = cartItems.reduce((s, item) => s + item.price * item.quantity, 0);
 	const promoApplied = appliedPromoCode != null && (appliedDiscount > 0 || appliedFreeShipping);
 	const subtotal = promoApplied ? subtotalRaw : subtotalWithVolume;
-	const promoEligibleSubtotal = cartItems.reduce((sum, item) => (appliedProductIds.length === 0 || appliedProductIds.includes(String(item.id)) ? sum + item.price * item.quantity : sum), 0);
-	const discountAmount = Number((promoEligibleSubtotal * (appliedDiscount / 100)).toFixed(2));
+	const activePromo = { code: appliedPromoCode ?? '', discount: appliedDiscount, active: true, productIds: appliedProductIds, productDiscounts: appliedProductDiscounts };
+	const discountAmount = promoApplied ? getPromoDiscountAmount(activePromo, cartItems) : 0;
 	const subtotalAfterDiscounts = Number((subtotal - discountAmount).toFixed(2));
 	const qualifiesFreeShipping = subtotalAfterDiscounts > FREE_SHIPPING_THRESHOLD;
 	const destinationZipCode = shipToDifferentAddress ? shippingAddress.zipCode : formData.zipCode;
@@ -142,8 +143,8 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 	const isCreditCardDisabled = cardTotal > CREDIT_CARD_LIMIT;
 	const isCreditCardOverLimit = useCreditCard && isCreditCardDisabled;
 
-	const isPromoEligibleItem = (item: (typeof cartItems)[0]) => appliedProductIds.length === 0 || appliedProductIds.includes(String(item.id));
-	const getDisplayPrice = (item: (typeof cartItems)[0]) => (promoApplied && appliedDiscount > 0 && isPromoEligibleItem(item) ? getSalePrice(item.price, appliedDiscount) : getItemPrice(item));
+	const isPromoEligibleItem = (item: (typeof cartItems)[0]) => getPromoDiscountForItem(activePromo, item.id) > 0;
+	const getDisplayPrice = (item: (typeof cartItems)[0]) => promoApplied ? getSalePrice(item.price, getPromoDiscountForItem(activePromo, item.id)) : getItemPrice(item);
 
 	// Canadian postal code
 	const isValidCanadianPostalCode = (zip: string) => /^[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d$/.test((zip || '').trim().replace(/\s{2,}/g, ' '));
@@ -165,11 +166,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 			setAppliedDiscount(scheduledPromotion.discount);
 			setAppliedFreeShipping(Boolean(scheduledPromotion.freeShipping));
 			setAppliedProductIds(scheduledPromotion.productIds ?? []);
+			setAppliedProductDiscounts(scheduledPromotion.productDiscounts ?? {});
 			storeCartPromo({
 				code: scheduledPromotion.code,
 				discount: scheduledPromotion.discount,
 				freeShipping: Boolean(scheduledPromotion.freeShipping),
 				productIds: scheduledPromotion.productIds ?? [],
+				productDiscounts: scheduledPromotion.productDiscounts ?? {},
 			});
 			return;
 		}
@@ -186,6 +189,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 		setAppliedDiscount(storedPromo.discount);
 		setAppliedFreeShipping(storedPromo.freeShipping);
 		setAppliedProductIds(storedPromo.productIds ?? []);
+		setAppliedProductDiscounts(storedPromo.productDiscounts ?? {});
 		setShowPromoInput(true);
 	}, [scheduledPromotion]);
 
@@ -196,6 +200,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 		setAppliedDiscount(0);
 		setAppliedFreeShipping(false);
 		setAppliedProductIds([]);
+		setAppliedProductDiscounts({});
 		storeCartPromo(null);
 	}, [appliedPromoCode, scheduledPromotion]);
 
@@ -305,22 +310,25 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 				body: JSON.stringify({ code: normalizedCode, email: formData.email, subtotal: subtotalRaw, cartItems: cartItems.map(({ id, price, quantity }) => ({ id, price, quantity })) }),
 			});
 
-			const data = (await response.json()) as { ok?: boolean; discount?: number; freeShipping?: boolean; productIds?: string[]; error?: string };
+			const data = (await response.json()) as { ok?: boolean; discount?: number; freeShipping?: boolean; productIds?: string[]; productDiscounts?: Record<string, number>; error?: string };
 			if (data.ok) {
 				const discount = Number(data.discount ?? 0);
 				const freeShipping = Boolean(data.freeShipping);
 				const productIds = Array.isArray(data.productIds) ? data.productIds.map(String) : [];
+				const productDiscounts = data.productDiscounts ?? {};
 				setAppliedDiscount(discount);
 				setAppliedFreeShipping(freeShipping);
 				setAppliedProductIds(productIds);
+				setAppliedProductDiscounts(productDiscounts);
 				setAppliedPromoCode(normalizedCode);
 				setPromoError(null);
-				storeCartPromo({ code: normalizedCode, discount, freeShipping, productIds });
+				storeCartPromo({ code: normalizedCode, discount, freeShipping, productIds, productDiscounts });
 			} else {
 				setPromoError(data.error || 'Invalid code');
 				setAppliedDiscount(0);
 				setAppliedFreeShipping(false);
 				setAppliedProductIds([]);
+				setAppliedProductDiscounts({});
 				setAppliedPromoCode(null);
 				storeCartPromo(null);
 			}
@@ -329,6 +337,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 			setAppliedDiscount(0);
 			setAppliedFreeShipping(false);
 			setAppliedProductIds([]);
+			setAppliedProductDiscounts({});
 			setAppliedPromoCode(null);
 			storeCartPromo(null);
 		} finally {
@@ -343,6 +352,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 		setAppliedDiscount(0);
 		setAppliedFreeShipping(false);
 		setAppliedProductIds([]);
+		setAppliedProductDiscounts({});
 		setPromoError(null);
 		storeCartPromo(null);
 	};
@@ -362,16 +372,18 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 					body: JSON.stringify({ code: appliedPromoCode, email: formData.email, subtotal: subtotalRaw, cartItems: cartItems.map(({ id, price, quantity }) => ({ id, price, quantity })) }),
 					signal: controller.signal,
 				});
-				const data = (await response.json()) as { ok?: boolean; discount?: number; freeShipping?: boolean; productIds?: string[]; error?: string };
+				const data = (await response.json()) as { ok?: boolean; discount?: number; freeShipping?: boolean; productIds?: string[]; productDiscounts?: Record<string, number>; error?: string };
 				if (data.ok) {
 					const discount = Number(data.discount ?? 0);
 					const freeShipping = Boolean(data.freeShipping);
 					const productIds = Array.isArray(data.productIds) ? data.productIds.map(String) : [];
+					const productDiscounts = data.productDiscounts ?? {};
 					setAppliedDiscount(discount);
 					setAppliedFreeShipping(freeShipping);
 					setAppliedProductIds(productIds);
+					setAppliedProductDiscounts(productDiscounts);
 					setPromoError(null);
-					storeCartPromo({ code: appliedPromoCode, discount, freeShipping, productIds });
+					storeCartPromo({ code: appliedPromoCode, discount, freeShipping, productIds, productDiscounts });
 					return;
 				}
 
@@ -379,6 +391,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 				setAppliedDiscount(0);
 				setAppliedFreeShipping(false);
 				setAppliedProductIds([]);
+				setAppliedProductDiscounts({});
 				setAppliedPromoCode(null);
 				storeCartPromo(null);
 			} catch (error) {
@@ -389,6 +402,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 				setAppliedDiscount(0);
 				setAppliedFreeShipping(false);
 				setAppliedProductIds([]);
+				setAppliedProductDiscounts({});
 				setAppliedPromoCode(null);
 				storeCartPromo(null);
 			} finally {
@@ -467,6 +481,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 		setAppliedDiscount(0);
 		setAppliedFreeShipping(false);
 		setAppliedProductIds([]);
+		setAppliedProductDiscounts({});
 		setPromoError(null);
 		setShowPromoInput(false);
 		storeCartPromo(null);
@@ -489,6 +504,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 		setAppliedDiscount(0);
 		setAppliedFreeShipping(false);
 		setAppliedProductIds([]);
+		setAppliedProductDiscounts({});
 		setPromoError(null);
 		setShowPromoInput(false);
 		storeCartPromo(null);
@@ -1365,7 +1381,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 										{(appliedDiscount > 0 || appliedFreeShipping) && (
 											<p className='text-xs text-deep-tidal-teal-400 font-bold'>
 												Promo applied!
-												{appliedDiscount > 0 ? ` ${appliedDiscount}% off subtotal.` : ''}
+												{Object.keys(appliedProductDiscounts).length ? ' Product discounts applied.' : appliedDiscount > 0 ? ` ${appliedDiscount}% off eligible products.` : ''}
 												{appliedFreeShipping ? ' Free shipping.' : ''}
 											</p>
 										)}
@@ -1381,7 +1397,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 									<>
 										<div className='flex justify-between text-deep-tidal-teal font-bold'>
 											<span className='checkout-discount-amount text-lg'>
-												{scheduledPromotion ? 'Sitewide discount' : 'Discount'} ({appliedDiscount}%)
+												{scheduledPromotion ? 'Sitewide discount' : 'Discount'} {Object.keys(appliedProductDiscounts).length ? '(product rates)' : `(${appliedDiscount}%)`}
 											</span>
 											<span className='checkout-discount-amount text-lg'>-${discountAmount.toFixed(2)}</span>
 										</div>

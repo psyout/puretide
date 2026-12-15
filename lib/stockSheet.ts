@@ -329,6 +329,12 @@ export const readSheetPromoCodes = async (): Promise<PromoCode[]> => {
 					.split(',')
 					.map((id) => id.trim())
 					.filter(Boolean),
+				productDiscounts: (() => {
+					try {
+						const parsed = JSON.parse(row[14] || '{}') as Record<string, unknown>;
+						return Object.fromEntries(Object.entries(parsed).filter(([, rate]) => typeof rate === 'number' && rate > 0 && rate <= 100)) as Record<string, number>;
+					} catch { return {}; }
+				})(),
 				affiliateName: (row[6] ?? '').trim() || undefined,
 				commissionPercentage: Math.max(0, Math.min(100, parseNumber(row[7] ?? '0'))),
 				startDate: (row[8] ?? '').trim() || undefined,
@@ -659,7 +665,7 @@ export const writeSheetPromoCodes = async (codes: PromoCode[]) => {
 			return;
 		}
 		const values = [
-			['Code', 'Discount', 'FreeShipping', 'Active', 'MinimumSubtotal', 'Products', 'AffiliateName', 'CommissionPercentage', 'StartDate', 'EndDate', 'Type', 'BusinessCardPromo', 'Notes', 'Affiliate Login Email'],
+			['Code', 'Discount', 'FreeShipping', 'Active', 'MinimumSubtotal', 'Products', 'AffiliateName', 'CommissionPercentage', 'StartDate', 'EndDate', 'Type', 'BusinessCardPromo', 'Notes', 'Affiliate Login Email', 'Product Discounts'],
 			...codes.map((c) => [
 				c.code,
 				String(c.discount),
@@ -675,11 +681,12 @@ export const writeSheetPromoCodes = async (codes: PromoCode[]) => {
 				c.businessCardPromo ? 'true' : 'false',
 				c.notes?.trim() ?? '',
 				c.affiliateLoginEmail?.trim().toLowerCase() ?? '',
+				JSON.stringify(c.productDiscounts ?? {}),
 			]),
 		];
 		await sheets.spreadsheets.values.update({
 			spreadsheetId: SHEET_ID,
-			range: 'PromoCodes!A1:N',
+			range: 'PromoCodes!A1:O',
 			valueInputOption: 'RAW',
 			requestBody: { values },
 		});

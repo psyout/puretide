@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { getAutomaticSitewidePromo, getPromoDiscountAmount, getPromoEligibleSubtotal, getPromoProductEligibilityError, getPromotionForOrder, getSalePrice, isPromoActive } from '../lib/promo';
+import { getAutomaticSitewidePromo, getPromoDiscountAmount, getPromoDiscountForItem, getPromoEligibleSubtotal, getPromoProductEligibilityError, getPromotionForOrder, getSalePrice, isPromoActive } from '../lib/promo';
 import type { PromoCode } from '../types/product';
 
 const items = [
@@ -25,7 +25,26 @@ test('a product-specific promo only discounts selected product IDs', () => {
 test('a product-specific promo gives no discount without an eligible cart item', () => {
 	const promo: PromoCode = { code: 'OTHER10', discount: 10, productIds: ['other'], active: true };
 	assert.equal(getPromoDiscountAmount(promo, items), 0);
-	assert.equal(getPromoProductEligibilityError(promo, items), 'OTHER10 does not apply to the products in your cart.');
+	assert.equal(getPromoProductEligibilityError(promo, items), 'OTHER10 does not apply to the products in your cart');
+});
+
+test('one campaign code applies 40%, 30%, and 25% only to selected products', () => {
+	const promo: PromoCode = {
+		code: 'CUSTOMER-SALE', discount: 25, active: true,
+		productIds: ['new-product', 'slow-one', 'slow-two'],
+		productDiscounts: { 'new-product': 40, 'slow-one': 30 },
+	};
+	const cart = [
+		{ id: 'new-product', price: 100, quantity: 1 },
+		{ id: 'slow-one', price: 100, quantity: 2 },
+		{ id: 'slow-two', price: 100, quantity: 1 },
+		{ id: 'regular', price: 100, quantity: 1 },
+	];
+	assert.equal(getPromoDiscountForItem(promo, 'new-product'), 40);
+	assert.equal(getPromoDiscountForItem(promo, 'slow-one'), 30);
+	assert.equal(getPromoDiscountForItem(promo, 'slow-two'), 25);
+	assert.equal(getPromoDiscountForItem(promo, 'regular'), 0);
+	assert.equal(getPromoDiscountAmount(promo, cart), 125);
 });
 
 test('SITEWIDE25 reuses a valid active sheet row only while the sale flag is enabled', () => {

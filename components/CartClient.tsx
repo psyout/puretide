@@ -14,7 +14,7 @@ import CartItemDetails from './CartItemDetails';
 import type { Product } from '@/types/product';
 import { buildCartStockMap, hasInvalidCartQuantity, resolveCartItemStock } from '@/lib/cartStock';
 import { readStoredCartPromo, storeCartPromo } from '@/lib/cartPromo';
-import { AUTOMATIC_SITEWIDE_PROMO_CODE, getSalePrice } from '@/lib/promo';
+import { AUTOMATIC_SITEWIDE_PROMO_CODE, getPromoDiscountForItem, getPromoDiscountAmount, getSalePrice } from '@/lib/promo';
 import StoreBreadcrumb from './StoreBreadcrumb';
 import { getProductDisplayName } from '@/lib/productVariant';
 
@@ -35,16 +35,17 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 	const [appliedDiscount, setAppliedDiscount] = useState(scheduledPromotion?.discount ?? 0);
 	const [appliedFreeShipping, setAppliedFreeShipping] = useState(scheduledPromotion?.freeShipping ?? false);
 	const [appliedProductIds, setAppliedProductIds] = useState<string[]>(scheduledPromotion?.productIds ?? []);
+	const [appliedProductDiscounts, setAppliedProductDiscounts] = useState<Record<string, number>>(scheduledPromotion?.productDiscounts ?? {});
 	const [promoError, setPromoError] = useState<string | null>(null);
 	const [isVerifyingPromo, setIsVerifyingPromo] = useState(false);
 	const promoApplied = appliedPromoCode != null && (appliedDiscount > 0 || appliedFreeShipping);
 	const summarySubtotal = promoApplied ? rawTotal : total;
-	const promoEligibleSubtotal = cartItems.reduce((sum, item) => (appliedProductIds.length === 0 || appliedProductIds.includes(String(item.id)) ? sum + item.price * item.quantity : sum), 0);
-	const promoDiscountAmount = Number((promoEligibleSubtotal * (appliedDiscount / 100)).toFixed(2));
+	const activePromo = { code: appliedPromoCode ?? '', discount: appliedDiscount, active: true, productIds: appliedProductIds, productDiscounts: appliedProductDiscounts };
+	const promoDiscountAmount = promoApplied ? getPromoDiscountAmount(activePromo, cartItems) : 0;
 	const summaryTotal = Number((summarySubtotal - promoDiscountAmount).toFixed(2));
 	const getDisplayedItemPrice = (item: (typeof cartItems)[0]) => {
-		const isEligible = appliedProductIds.length === 0 || appliedProductIds.includes(String(item.id));
-		return promoApplied && appliedDiscount > 0 && isEligible ? getSalePrice(item.price, appliedDiscount) : getItemPrice(item);
+		const rate = getPromoDiscountForItem(activePromo, item.id);
+		return promoApplied ? (rate > 0 ? getSalePrice(item.price, rate) : item.price) : getItemPrice(item);
 	};
 
 	useEffect(() => {
@@ -54,11 +55,13 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 			setAppliedDiscount(scheduledPromotion.discount);
 			setAppliedFreeShipping(Boolean(scheduledPromotion.freeShipping));
 			setAppliedProductIds(scheduledPromotion.productIds ?? []);
+			setAppliedProductDiscounts(scheduledPromotion.productDiscounts ?? {});
 			storeCartPromo({
 				code: scheduledPromotion.code,
 				discount: scheduledPromotion.discount,
 				freeShipping: Boolean(scheduledPromotion.freeShipping),
 				productIds: scheduledPromotion.productIds ?? [],
+				productDiscounts: scheduledPromotion.productDiscounts ?? {},
 			});
 			return;
 		}
@@ -75,6 +78,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 		setAppliedDiscount(storedPromo.discount);
 		setAppliedFreeShipping(storedPromo.freeShipping);
 		setAppliedProductIds(storedPromo.productIds ?? []);
+		setAppliedProductDiscounts(storedPromo.productDiscounts ?? {});
 		setShowPromoInput(true);
 	}, [scheduledPromotion]);
 
@@ -85,6 +89,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 		setAppliedDiscount(0);
 		setAppliedFreeShipping(false);
 		setAppliedProductIds([]);
+		setAppliedProductDiscounts({});
 		storeCartPromo(null);
 	}, [appliedPromoCode, scheduledPromotion]);
 
@@ -100,31 +105,35 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ code: normalizedCode, subtotal: rawTotal, cartItems: cartItems.map(({ id, price, quantity }) => ({ id, price, quantity })) }),
 			});
-			const data = (await response.json()) as { ok?: boolean; discount?: number; freeShipping?: boolean; productIds?: string[]; error?: string };
+			const data = (await response.json()) as { ok?: boolean; discount?: number; freeShipping?: boolean; productIds?: string[]; productDiscounts?: Record<string, number>; error?: string };
 			if (!data.ok) {
 				setPromoError(data.error || 'Invalid code');
 				setAppliedPromoCode(null);
 				setAppliedDiscount(0);
 				setAppliedFreeShipping(false);
 				setAppliedProductIds([]);
+				setAppliedProductDiscounts({});
 				storeCartPromo(null);
 				return;
 			}
 			const discount = Number(data.discount ?? 0);
 			const freeShipping = Boolean(data.freeShipping);
 			const productIds = Array.isArray(data.productIds) ? data.productIds.map(String) : [];
+			const productDiscounts = data.productDiscounts ?? {};
 			setPromoCode(normalizedCode);
 			setAppliedPromoCode(normalizedCode);
 			setAppliedDiscount(discount);
 			setAppliedFreeShipping(freeShipping);
 			setAppliedProductIds(productIds);
-			storeCartPromo({ code: normalizedCode, discount, freeShipping, productIds });
+			setAppliedProductDiscounts(productDiscounts);
+			storeCartPromo({ code: normalizedCode, discount, freeShipping, productIds, productDiscounts });
 		} catch {
 			setPromoError('Failed to verify code');
 			setAppliedPromoCode(null);
 			setAppliedDiscount(0);
 			setAppliedFreeShipping(false);
 			setAppliedProductIds([]);
+			setAppliedProductDiscounts({});
 			storeCartPromo(null);
 		} finally {
 			setIsVerifyingPromo(false);
@@ -138,6 +147,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 		setAppliedDiscount(0);
 		setAppliedFreeShipping(false);
 		setAppliedProductIds([]);
+		setAppliedProductDiscounts({});
 		setPromoError(null);
 		storeCartPromo(null);
 	};
@@ -454,7 +464,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 								</div>
 								{appliedDiscount > 0 && (
 									<div className='flex justify-between text-[0.8125rem] font-semibold text-emerald-700'>
-										<span>{scheduledPromotion ? 'Sitewide discount' : 'Promo discount'} ({appliedDiscount}%)</span>
+										<span>{scheduledPromotion ? 'Sitewide discount' : 'Promo discount'} {Object.keys(appliedProductDiscounts).length ? '(product rates)' : `(${appliedDiscount}%)`}</span>
 										<span>−${promoDiscountAmount.toFixed(2)}</span>
 									</div>
 								)}

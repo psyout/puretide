@@ -70,6 +70,7 @@ export async function POST(request: Request) {
 			discount: promo.discount,
 			freeShipping: Boolean(promo.freeShipping),
 			productIds: promo.productIds ?? [],
+			productDiscounts: promo.productDiscounts ?? {},
 		});
 	} catch (error) {
 		console.error('Promo verification error:', error);

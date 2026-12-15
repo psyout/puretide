@@ -61,6 +61,8 @@ export interface PromoCode {
 	freeShipping?: boolean;
 	/** Product IDs eligible for the discount. Empty/omitted means all products. */
 	productIds?: string[];
+	/** Product-specific percentages. When present, these products use their own rate. */
+	productDiscounts?: Record<string, number>;
 	/** Display name used in affiliate payout reports. */
 	affiliateName?: string;
 	/** Verified dashboard login email allowed to view this affiliate's payouts. */

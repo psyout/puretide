@@ -5,6 +5,7 @@ export type StoredCartPromo = {
 	discount: number;
 	freeShipping: boolean;
 	productIds?: string[];
+	productDiscounts?: Record<string, number>;
 };
 
 export function readStoredCartPromo(): StoredCartPromo | null {
@@ -19,6 +20,7 @@ export function readStoredCartPromo(): StoredCartPromo | null {
 			discount: Number(parsed.discount) || 0,
 			freeShipping: Boolean(parsed.freeShipping),
 			productIds: Array.isArray(parsed.productIds) ? parsed.productIds.map(String) : undefined,
+			productDiscounts: parsed.productDiscounts && typeof parsed.productDiscounts === 'object' ? parsed.productDiscounts : undefined,
 		};
 	} catch {
 		return null;

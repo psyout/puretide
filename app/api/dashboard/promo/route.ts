@@ -22,6 +22,17 @@ export async function POST(request: Request) {
 	try {
 		const payload = (await request.json()) as { codes?: PromoCode[] };
 		const codes = payload?.codes ?? [];
+		for (const code of codes) {
+			if (!Number.isFinite(code.discount) || code.discount < 0 || code.discount > 100) {
+				return NextResponse.json({ ok: false, error: `${code.code}: discount must be between 0% and 100%.` }, { status: 400 });
+			}
+			const selected = new Set(code.productIds ?? []);
+			for (const [id, rate] of Object.entries(code.productDiscounts ?? {})) {
+				if (!selected.has(id) || !Number.isFinite(rate) || rate <= 0 || rate > 100) {
+					return NextResponse.json({ ok: false, error: `${code.code}: select each product and enter a rate between 1% and 100%.` }, { status: 400 });
+				}
+			}
+		}
 		const cardCodes = codes.filter((code) => code.businessCardPromo);
 		if (cardCodes.some((code) => code.discount !== 25 && code.discount !== 30)) {
 			return NextResponse.json({ ok: false, error: 'Printed-card offers must have a 25% or 30% discount.' }, { status: 400 });

@@ -579,7 +579,24 @@ export default function StockDashboardPage() {
 	const handlePromoProductToggle = (index: number, productId: string, checked: boolean) => {
 		const selectedIds = promoCodes[index]?.productIds ?? [];
 		const nextIds = checked ? Array.from(new Set([...selectedIds, productId])) : selectedIds.filter((id) => id !== productId);
-		handlePromoChange(index, 'productIds', nextIds);
+		setPromoCodes((prev) => prev.map((promo, i) => {
+			if (i !== index) return promo;
+			const productDiscounts = { ...promo.productDiscounts };
+			if (!checked) delete productDiscounts[productId];
+			return { ...promo, productIds: nextIds, productDiscounts };
+		}));
+		setPromoCodesDirty(true);
+	};
+
+	const handlePromoProductRate = (index: number, productId: string, value: string) => {
+		setPromoCodes((prev) => prev.map((promo, i) => {
+			if (i !== index) return promo;
+			const productDiscounts = { ...promo.productDiscounts };
+			if (value === '') delete productDiscounts[productId];
+			else productDiscounts[productId] = Number(value);
+			return { ...promo, productDiscounts };
+		}));
+		setPromoCodesDirty(true);
 	};
 
 	const handleAddPromo = () => {
@@ -591,6 +608,7 @@ export default function StockDashboardPage() {
 				freeShipping: false,
 				minimumSubtotal: 0,
 				productIds: [],
+				productDiscounts: {},
 				affiliateName: '',
 				commissionPercentage: 0,
 				businessCardPromo: false,
@@ -811,9 +829,12 @@ export default function StockDashboardPage() {
 		});
 	}, [orderSearchValue, orderSort, orders]);
 
+	const promoProductOptions = useMemo(() => rows.flatMap((product) => (product.variants?.length ?? 0) > 1
+		? [{ id: product.id, name: product.name, mg: 'Base product' }, ...product.variants!.map((variant) => ({ id: variant.key, name: product.name, mg: variant.label }))]
+		: [{ id: product.id, name: product.name, mg: product.mg }]), [rows]);
 	const visiblePromoCodes = useMemo(() => {
 		const query = promoSearchValue.trim().toLowerCase();
-		const productNames = new Map(rows.map((product) => [product.id, `${product.name} ${product.mg ?? ''}`.toLowerCase()]));
+		const productNames = new Map(promoProductOptions.map((product) => [product.id, `${product.name} ${product.mg ?? ''}`.toLowerCase()]));
 		const visible = promoCodes
 			.map((promo, index) => ({ promo, index }))
 			.filter(({ promo }) => {
@@ -839,7 +860,7 @@ export default function StockDashboardPage() {
 					return a.index - b.index;
 			}
 		});
-	}, [promoCodes, promoKind, promoSearchValue, promoSort, rows]);
+	}, [promoCodes, promoKind, promoSearchValue, promoSort, promoProductOptions]);
 
 	const promoKindCounts = useMemo(
 		() => promoCodes.reduce<Record<PromoCodeKind, number>>((counts, promo) => ({ ...counts, [getPromoKind(promo)]: counts[getPromoKind(promo)] + 1 }), { affiliate: 0, promo: 0, general: 0 }),
@@ -1700,23 +1721,37 @@ export default function StockDashboardPage() {
 																			aria-hidden='true'
 																		/>
 																	</summary>
-																	<div className='absolute left-0 top-full z-20 mt-2 max-h-64 w-64 overflow-y-auto rounded-lg border border-black/10 bg-white p-2 shadow-lg'>
-																		<p className='px-2 pb-2 text-xs text-[#595959]'>No selection applies the code to every product.</p>
-																		{rows.map((product) => (
-																			<label
+																<div className='absolute left-0 top-full z-20 mt-2 max-h-64 w-80 overflow-y-auto rounded-lg border border-black/10 bg-white p-2 shadow-lg'>
+																		<p className='px-2 pb-2 text-xs text-[#595959]'>Select campaign products. The discount above is the default rate; set a different rate beside any selected product. No selection applies the code to every product.</p>
+																		{promoProductOptions.map((product) => (
+																			<div
 																				key={product.id}
-																				className='flex cursor-pointer items-center gap-2 rounded px-2 py-2 hover:bg-eucalyptus-50'>
+																				className='flex items-center gap-2 rounded px-2 py-2 hover:bg-eucalyptus-50'>
+																				<label className='flex min-w-0 flex-1 cursor-pointer items-center gap-2'>
 																				<input
 																					type='checkbox'
 																					checked={(promo.productIds ?? []).includes(product.id)}
 																					onChange={(event) => handlePromoProductToggle(i, product.id, event.target.checked)}
 																					className='accent-deep-tidal-teal'
 																				/>
-																				<span className='truncate'>
+																				<span className='min-w-0 flex-1 truncate'>
 																					{product.name}
 																					{product.mg ? ` – ${product.mg}` : ''}
 																				</span>
-																			</label>
+																				</label>
+																			{(promo.productIds ?? []).includes(product.id) && (
+																				<input
+																					type='number'
+																					min={1}
+																					max={100}
+																					aria-label={`Discount for ${product.name}`}
+																					placeholder={`${promo.discount}%`}
+																					value={promo.productDiscounts?.[product.id] ?? ''}
+																					onChange={(event) => handlePromoProductRate(i, product.id, event.target.value)}
+																					className='w-16 rounded border border-black/10 px-1 py-1 text-xs'
+																				/>
+																			)}
+																			</div>
 																		))}
 																	</div>
 																</details>

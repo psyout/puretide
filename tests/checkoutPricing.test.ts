@@ -60,3 +60,17 @@ test('normal promo and quantity behavior returns when the sitewide flag is disab
 	assert.equal(result.discountAmount, 18);
 	assert.equal(result.total, 182);
 });
+
+test('checkout totals a mixed-rate campaign from trusted item prices', () => {
+	const promo: PromoCode = { code: 'CUSTOMER-SALE', discount: 25, active: true, productIds: ['a', 'b', 'c'], productDiscounts: { a: 40, b: 30 } };
+	const result = calculateCheckoutPricing({
+		trustedCartItems: [{ id: 'a', price: 100, quantity: 1 }, { id: 'b', price: 100, quantity: 1 }, { id: 'c', price: 100, quantity: 1 }, { id: 'excluded', price: 100, quantity: 1 }],
+		promoCodes: [promo], requestedPromoCode: 'CUSTOMER-SALE', paymentMethod: 'etransfer', baseShippingCost: 15, sitewideSaleEnabled: false,
+	});
+	assert.equal(result.ok, true);
+	if (!result.ok) return;
+	assert.equal(result.discountAmount, 95);
+	assert.equal(result.subtotalAfterDiscounts, 305);
+	assert.equal(result.shippingCost, 0);
+	assert.equal(result.total, 305);
+});
