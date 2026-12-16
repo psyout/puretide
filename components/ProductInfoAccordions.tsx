@@ -3,18 +3,20 @@
 import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 
-type ProductInfoSection = 'details' | 'research' | 'shipping';
+type ProductInfoSection = 'details' | 'ingredients' | 'research' | 'shipping';
 
 interface ProductInfoAccordionsProps {
 	details?: string;
+	ingredients?: string;
 	freeShippingThreshold: number;
 }
 
 const RESEARCH_USE_NOTICE =
 	'All compounds sold by Pure Tide are intended exclusively for laboratory and bench-research applications and are not for human or veterinary use. Nothing on this website should be interpreted as medical, dietary, diagnostic, or therapeutic advice. Research information is provided solely for scientific and educational reference.';
 
-export default function ProductInfoAccordions({ details, freeShippingThreshold }: ProductInfoAccordionsProps) {
+export default function ProductInfoAccordions({ details, ingredients, freeShippingThreshold }: ProductInfoAccordionsProps) {
 	const [openSection, setOpenSection] = useState<ProductInfoSection | null>('details');
+	const visibleIngredients = ingredients?.trim();
 
 	const sections: Array<{ id: ProductInfoSection; label: string; content: React.ReactNode }> = [
 		{
@@ -22,6 +24,13 @@ export default function ProductInfoAccordions({ details, freeShippingThreshold }
 			label: 'Details',
 			content: <p>{details || 'Additional product details are not currently available.'}</p>,
 		},
+		...(visibleIngredients
+			? [{
+				id: 'ingredients' as const,
+				label: 'Ingredients',
+				content: <p className='whitespace-pre-line break-words'>{visibleIngredients}</p>,
+			}]
+			: []),
 		{
 			id: 'research',
 			label: 'Research use only',

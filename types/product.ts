@@ -21,6 +21,7 @@ export interface Product {
 	subtitle?: string;
 	description: string;
 	details?: string;
+	ingredients?: string;
 	icons?: string[];
 	price: number;
 	stock: number;

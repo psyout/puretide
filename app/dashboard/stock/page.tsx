@@ -34,6 +34,7 @@ import { resolveProductCoaFile } from '@/lib/productCoa';
 import type { Product, PromoCode, PromoCodeKind } from '@/types/product';
 import AbandonedCartsPanel from '@/components/AbandonedCartsPanel';
 import AffiliatesPanel from '@/components/AffiliatesPanel';
+import PromoProductGroups from '@/components/PromoProductGroups';
 import { useDialogFocus } from '@/components/useDialogFocus';
 
 const clampStock = (value: number) => Math.max(0, Math.min(9999, value));
@@ -596,6 +597,10 @@ export default function StockDashboardPage() {
 			else productDiscounts[productId] = Number(value);
 			return { ...promo, productDiscounts };
 		}));
+		setPromoCodesDirty(true);
+	};
+	const handlePromoGroupsChange = (index: number, changes: Pick<PromoCode, 'discount' | 'productIds' | 'productDiscounts'>) => {
+		setPromoCodes((prev) => prev.map((promo, i) => i === index ? { ...promo, ...changes } : promo));
 		setPromoCodesDirty(true);
 	};
 
@@ -1697,6 +1702,9 @@ export default function StockDashboardPage() {
 																	className='w-full rounded-lg border border-black/10 bg-white px-3 py-2 text-sm font-mono focus:border-deep-tidal-teal focus:outline-none'
 																/>
 															</label>
+																		{promoKind === 'promo' ? (
+																			<PromoProductGroups promo={promo} products={promoProductOptions} onChange={(changes) => handlePromoGroupsChange(i, changes)} />
+																		) : (<>
 															<label className='block'>
 																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Discount</span>
 																<span className='relative block'>
@@ -1756,6 +1764,7 @@ export default function StockDashboardPage() {
 																	</div>
 																</details>
 															</div>
+																		</>)}
 															<label className='block'>
 																<span className='mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-[#595959]'>Minimum order</span>
 																<span className='relative block'>

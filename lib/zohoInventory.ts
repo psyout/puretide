@@ -276,6 +276,7 @@ export function mapZohoItemToProduct(item: ZohoInventoryItem): Product | null {
 		.filter(Boolean);
 	const subtitle = getCustomField(item, 'Website Subtitle');
 	const details = getCustomField(item, 'Website Details');
+	const ingredients = getCustomField(item, 'Web Ingredients');
 	const strength = getCustomField(item, 'Strength');
 	const purity = getCustomField(item, 'Purity');
 	const coaFile = normalizeCoaFile(getCustomField(item, 'COA File'));
@@ -297,6 +298,7 @@ export function mapZohoItemToProduct(item: ZohoInventoryItem): Product | null {
 		...(displayOrder != null ? { displayOrder } : {}),
 		...(subtitle ? { subtitle } : {}),
 		...(details ? { details } : {}),
+		...(ingredients ? { ingredients } : {}),
 		...(strength ? { mg: strength } : {}),
 		...(purity ? { purity } : {}),
 		...(coaFile ? { coaFile } : {}),

@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import ProductInfoAccordions from '../components/ProductInfoAccordions';
+
+test('shows Ingredients only when Zoho provides nonblank content', () => {
+	const withIngredients = renderToStaticMarkup(createElement(ProductInfoAccordions, {
+		details: 'Cream details',
+		ingredients: 'Water\nGlycerin',
+		freeShippingThreshold: 300,
+	}));
+	const withoutIngredients = renderToStaticMarkup(createElement(ProductInfoAccordions, {
+		details: 'Cream details',
+		ingredients: '  \n  ',
+		freeShippingThreshold: 300,
+	}));
+
+	assert.match(withIngredients, />Ingredients</);
+	assert.match(withIngredients, /Water\nGlycerin/);
+	assert.doesNotMatch(withoutIngredients, />Ingredients</);
+});

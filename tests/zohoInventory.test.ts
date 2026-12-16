@@ -41,7 +41,7 @@ test('maps a Zoho Inventory item to the website product contract', () => {
 		rate: '10.99',
 		purchase_rate: '4.50',
 		stock_on_hand: '44',
-		custom_fields: customFields(),
+		custom_fields: customFields({ 'Web Ingredients': 'Water\nGlycerin' }),
 	};
 
 	const product = mapZohoItemToProduct(item);
@@ -55,6 +55,7 @@ test('maps a Zoho Inventory item to the website product contract', () => {
 		subtitle: 'Laboratory reconstitution water',
 		description: 'Short description',
 		details: 'Long details',
+		ingredients: 'Water\nGlycerin',
 		icons: ['Hydration', 'Immune'],
 		price: 10.99,
 		stock: 44,

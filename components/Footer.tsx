@@ -115,7 +115,7 @@ export default function Footer() {
 					</div>
 
 					<div className='mt-10 flex flex-col gap-5 border-t border-white/10 pt-6 md:flex-row md:items-center md:justify-between'>
-						<p className='shrink-0 text-xs text-white/40'>© 2026 Pure Tide Peptides. All rights reserved.</p>
+						<p className='shrink-0 text-xs text-white/40'>© 2026 Pure Tide Peptides. All rights reserved</p>
 					</div>
 				</div>
 			</div>

@@ -139,9 +139,13 @@ export default function ProductDetailClient({
 					{!displaySubtitle && <div className='mb-1' />}
 					{formulaProducts.length > 1 && (
 						<div className='mb-6'>
-							<label htmlFor='product-formula' className='mb-2 block text-sm font-semibold text-deep-tidal-teal-700'>Formula</label>
+							<label
+								htmlFor='product-formula'
+								className='mb-2 block text-sm font-semibold text-deep-tidal-teal-700'>
+								Formula
+							</label>
 							<select
-							id='product-formula'
+								id='product-formula'
 								value={selectedFormulaSlug}
 								onChange={(event) => {
 									setSelectedFormulaSlug(event.target.value);
@@ -149,7 +153,11 @@ export default function ProductDetailClient({
 								}}
 								className='min-h-11 w-full rounded-xl border border-deep-tidal-teal/25 bg-white px-3 py-2 text-sm font-semibold text-deep-tidal-teal-800 outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal/20 sm:max-w-sm'>
 								{formulaProducts.map((formula) => (
-									<option key={formula.slug} value={formula.slug}>{getOralTabletFormulaLabel(formula.name)}</option>
+									<option
+										key={formula.slug}
+										value={formula.slug}>
+										{getOralTabletFormulaLabel(formula.name)}
+									</option>
 								))}
 							</select>
 						</div>
@@ -324,6 +332,7 @@ export default function ProductDetailClient({
 
 					<ProductInfoAccordions
 						details={details}
+						ingredients={product.ingredients}
 						freeShippingThreshold={FREE_SHIPPING_THRESHOLD}
 					/>
 				</div>
@@ -338,6 +347,7 @@ export default function ProductDetailClient({
 						aria-hidden='true'
 					/>
 					<span className='sm:text-[0.9rem] text-[1rem] font-medium leading-tight text-deep-tidal-teal-800 sm:text-sm'>Fast shipping</span>
+					<p className='max-w-[16rem] text-[0.85rem] leading-5 text-deep-tidal-teal-600'>Packed in Vancouver and shipped with Canada Post</p>
 				</div>
 				<div className='flex min-w-0 flex-col items-center justify-center gap-2 border-b border-deep-tidal-teal/15 px-2 py-10 text-center sm:border-b-0 sm:px-4 sm:py-6'>
 					<ShieldCheck
@@ -345,6 +355,7 @@ export default function ProductDetailClient({
 						aria-hidden='true'
 					/>
 					<span className='sm:text-[0.9rem] text-[1rem] font-medium leading-tight text-deep-tidal-teal-800 sm:text-sm'>Quality assured</span>
+					<p className='max-w-[16rem] text-[0.85rem] leading-5 text-deep-tidal-teal-600'>Review product details and available lab reports before ordering</p>
 				</div>
 				<div className='flex min-w-0 flex-col items-center justify-center gap-2 px-2 py-10 text-center sm:px-4 sm:py-6'>
 					<CreditCard
@@ -352,6 +363,7 @@ export default function ProductDetailClient({
 						aria-hidden='true'
 					/>
 					<span className='sm:text-[0.9rem] text-[1rem] font-medium leading-tight text-deep-tidal-teal-800 sm:text-sm'>Secure checkout</span>
+					<p className='max-w-[16rem] text-[0.85rem] leading-5 text-deep-tidal-teal-600'>See your total and available payment options before placing an order</p>
 				</div>
 			</section>
 

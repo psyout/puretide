@@ -664,6 +664,8 @@ export const writeSheetPromoCodes = async (codes: PromoCode[]) => {
 			);
 			return;
 		}
+		const existing = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: 'PromoCodes!A1:O' });
+		const previousRowCount = existing.data.values?.length ?? 0;
 		const values = [
 			['Code', 'Discount', 'FreeShipping', 'Active', 'MinimumSubtotal', 'Products', 'AffiliateName', 'CommissionPercentage', 'StartDate', 'EndDate', 'Type', 'BusinessCardPromo', 'Notes', 'Affiliate Login Email', 'Product Discounts'],
 			...codes.map((c) => [
@@ -690,6 +692,12 @@ export const writeSheetPromoCodes = async (codes: PromoCode[]) => {
 			valueInputOption: 'RAW',
 			requestBody: { values },
 		});
+		if (previousRowCount > values.length) {
+			await sheets.spreadsheets.values.clear({
+				spreadsheetId: SHEET_ID,
+				range: `PromoCodes!A${values.length + 1}:O${previousRowCount}`,
+			});
+		}
 	} catch (error) {
 		reportSheetsError('Error writing promo codes to sheet', error);
 		throw error;

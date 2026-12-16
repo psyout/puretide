@@ -22,6 +22,10 @@ export async function POST(request: Request) {
 	try {
 		const payload = (await request.json()) as { codes?: PromoCode[] };
 		const codes = payload?.codes ?? [];
+		const normalizedCodes = codes.map((code) => code.code.trim().toUpperCase()).filter(Boolean);
+		if (new Set(normalizedCodes).size !== normalizedCodes.length) {
+			return NextResponse.json({ ok: false, error: 'Each promo code must appear only once. Put products with different rates in one code.' }, { status: 400 });
+		}
 		for (const code of codes) {
 			if (!Number.isFinite(code.discount) || code.discount < 0 || code.discount > 100) {
 				return NextResponse.json({ ok: false, error: `${code.code}: discount must be between 0% and 100%.` }, { status: 400 });
