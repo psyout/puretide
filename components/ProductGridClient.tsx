@@ -184,7 +184,7 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 								<div
 									key={index}
 									className='bento-card animate-pulse overflow-hidden'>
-									<div className='h-44 bg-[#f3f4f4] min-[400px]:h-auto min-[400px]:aspect-square' />
+									<div className='h-44 bg-[#f3f4f4] min-[400px]:h-auto min-[400px]:aspect-square min-[680px]:aspect-[4/3]' />
 									<div className='flex flex-col gap-3 px-3 pb-3 pt-4 sm:gap-4 sm:px-5 sm:pb-5 sm:pt-5 lg:min-h-[15rem] lg:px-6 lg:pb-6 lg:pt-7'>
 										<div className='h-5 w-3/4 rounded bg-deep-tidal-teal/10 sm:h-7 sm:w-2/3' />
 										<div className='h-3 w-1/2 rounded bg-deep-tidal-teal/10 sm:h-4' />

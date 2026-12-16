@@ -7,7 +7,6 @@ import { Check, CircleAlert, Eye, Loader2, ShoppingCart } from 'lucide-react';
 import type { Product, PromoCode } from '@/types/product';
 import { getSalePrice } from '@/lib/promo';
 import { useCart } from '@/context/CartContext';
-import { iconMap } from '@/lib/productIcons';
 import { hasProductImage } from '@/lib/productImage';
 import ProductImagePlaceholder from '@/components/ProductImagePlaceholder';
 import { isProductVariantSellable } from '@/lib/productVariant';
@@ -40,8 +39,6 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 	const selectedPrice = selectedVariant?.price ?? product.price;
 	const selectedImage = selectedVariant?.image || product.image;
 	const productHref = `/product/${product.slug}${selectedVariant ? `?variant=${encodeURIComponent(selectedVariant.key)}` : ''}`;
-	const primaryIconName = product.icons?.[0];
-	const PrimaryIcon = primaryIconName ? iconMap[primaryIconName] : null;
 	const saleDiscount = automaticPromotion?.discount ?? 0;
 
 	useEffect(() => {
@@ -101,19 +98,10 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 				className='absolute inset-0 z-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-deep-tidal-teal focus-visible:ring-offset-2'
 			/>
 
-			<div className='relative flex h-44 items-center justify-center overflow-hidden bg-[#f3f4f4] min-[400px]:h-auto min-[400px]:aspect-square'>
+			<div className='relative flex h-44 items-center justify-center overflow-hidden bg-[#f3f4f4] min-[400px]:h-auto min-[400px]:aspect-square min-[680px]:aspect-[4/3]'>
 				{saleDiscount > 0 && (
 					<span className='absolute right-2 top-2 z-20 rounded-full bg-deep-tidal-teal px-2 py-1 text-[10px] font-bold text-white sm:right-4 sm:top-4 sm:px-3 sm:py-1.5 sm:text-xs'>
 						{saleDiscount}% OFF
-					</span>
-				)}
-				{primaryIconName && PrimaryIcon && (
-					<span className='absolute left-2 top-2 inline-flex max-w-[52%] items-center gap-1 rounded-full bg-eucalyptus-100 px-2 py-1 text-[10px] font-medium text-deep-tidal-teal-700 sm:left-4 sm:top-4 sm:max-w-none sm:gap-2 sm:px-3 sm:py-1.5 sm:text-xs'>
-						<PrimaryIcon
-							className='h-3 w-3 shrink-0 text-deep-tidal-teal-700 sm:h-4 sm:w-4'
-							stroke={1.6}
-						/>
-						<span className='truncate'>{primaryIconName}</span>
 					</span>
 				)}
 				{(isLowStock || isSoldOut) && (
@@ -129,7 +117,7 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 					</span>
 				)}
 				{hasProductImage(selectedImage) ? (
-					<div className='relative h-[74%] w-[74%] min-[400px]:h-[64%] min-[400px]:w-[64%]'>
+					<div className='relative h-[74%] w-[74%] min-[400px]:h-[64%] min-[400px]:w-[64%] min-[680px]:h-[78%]'>
 						<Image
 							src={selectedImage}
 							alt={product.name}
@@ -142,7 +130,7 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 						/>
 					</div>
 				) : (
-					<ProductImagePlaceholder className='h-[74%] w-[74%] min-[400px]:h-[64%] min-[400px]:w-[64%]' />
+					<ProductImagePlaceholder className='h-[74%] w-[74%] min-[400px]:h-[64%] min-[400px]:w-[64%] min-[680px]:h-[78%]' />
 				)}
 			</div>
 
@@ -158,19 +146,27 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 					)}
 					{hasFormulaSelector && formulaProducts && (
 						<div className='relative z-20 mt-3'>
-							<label htmlFor={`card-formula-${baseProduct.id}`} className='sr-only'>Select oral tablet formula</label>
+							<label
+								htmlFor={`card-formula-${baseProduct.id}`}
+								className='sr-only'>
+								Select oral tablet formula
+							</label>
 							<select
 								id={`card-formula-${baseProduct.id}`}
-									value={product.slug}
-									onChange={(event) => {
+								value={product.slug}
+								onChange={(event) => {
 									setSelectedFormulaSlug(event.target.value);
 									setJustAdded(false);
 								}}
-									className='min-h-9 w-full rounded-lg border border-deep-tidal-teal/25 bg-white px-2 py-1.5 text-xs font-semibold text-deep-tidal-teal-800 outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal/20 sm:text-sm'>
-									{formulaProducts.map((formula) => (
-										<option key={formula.id} value={formula.slug}>{getOralTabletFormulaLabel(formula.name)}</option>
-									))}
-								</select>
+								className='min-h-9 w-full rounded-lg border border-deep-tidal-teal/25 bg-white px-2 py-1.5 text-xs font-semibold text-deep-tidal-teal-800 outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal/20 sm:text-sm'>
+								{formulaProducts.map((formula) => (
+									<option
+										key={formula.id}
+										value={formula.slug}>
+										{getOralTabletFormulaLabel(formula.name)}
+									</option>
+								))}
+							</select>
 						</div>
 					)}
 					{hasVariants && (
@@ -204,7 +200,10 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 					)}
 				</div>
 
-				<div className={`${hasVariants ? 'min-h-4' : 'min-h-3'} flex-1`} aria-hidden='true' />
+				<div
+					className={`${hasVariants ? 'min-h-4' : 'min-h-3'} flex-1`}
+					aria-hidden='true'
+				/>
 				<div className='border-t border-deep-tidal-teal-800/15 pt-3'>
 					<div className='flex flex-col items-start gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-4'>
 						<div className='space-y-0.5'>
