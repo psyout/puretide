@@ -52,13 +52,13 @@ function productGrid(assets) {
       <a href="https://puretide.ca/#products" aria-label="Explore all Pure Tide products" style="display:block;text-decoration:none">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;background:transparent">
         <tr><td class="card-visual" height="182" align="center" valign="middle" style="height:182px;padding:0 13px;background:transparent">
-          <p style="margin:0 0 9px;color:#f2f8f7;font-size:11px;font-weight:700;letter-spacing:1.4px;text-align:left">THE PURE TIDE PROMISE</p>
+          <p class="promise-heading" style="margin:0 0 9px;color:#f2f8f7;font-size:11px;font-weight:700;letter-spacing:1.4px;text-align:left">THE PURE TIDE PROMISE</p>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;text-align:left">
-            <tr><td width="24" valign="middle" style="width:24px"><img src="${assets}newsletter/maple-icon-2x.png" width="22" height="22" alt="" style="display:block;width:22px;height:22px;border:0"></td><td width="8" style="width:8px"></td><td valign="middle" style="padding:3px 0 3px 7px;border-left:2px solid #a9cbd2;color:#f2f8f7;font-size:12px;font-weight:600;line-height:1.25">Proudly Canadian</td></tr>
+            <tr><td class="promise-icon-cell" width="24" valign="middle" style="width:24px"><img class="promise-icon" src="${assets}newsletter/maple-icon-2x.png" width="22" height="22" alt="" style="display:block;width:22px;height:22px;border:0"></td><td width="8" style="width:8px"></td><td class="promise-copy" valign="middle" style="padding:3px 0 3px 7px;border-left:2px solid #a9cbd2;color:#f2f8f7;font-size:12px;font-weight:600;line-height:1.25">Proudly Canadian</td></tr>
             <tr><td colspan="3" height="7" style="height:7px;font-size:0;line-height:0"></td></tr>
-            <tr><td width="24" valign="middle" style="width:24px"><img src="${assets}newsletter/lab-icon-2x.png" width="22" height="22" alt="" style="display:block;width:22px;height:22px;border:0"></td><td width="8" style="width:8px"></td><td valign="middle" style="padding:3px 0 3px 7px;border-left:2px solid #82b5ba;color:#cce0df;font-size:12px;font-weight:600;line-height:1.25">Independently lab tested</td></tr>
+            <tr><td class="promise-icon-cell" width="24" valign="middle" style="width:24px"><img class="promise-icon" src="${assets}newsletter/lab-icon-2x.png" width="22" height="22" alt="" style="display:block;width:22px;height:22px;border:0"></td><td width="8" style="width:8px"></td><td class="promise-copy" valign="middle" style="padding:3px 0 3px 7px;border-left:2px solid #82b5ba;color:#cce0df;font-size:12px;font-weight:600;line-height:1.25">Independently lab tested</td></tr>
             <tr><td colspan="3" height="7" style="height:7px;font-size:0;line-height:0"></td></tr>
-            <tr><td width="24" valign="middle" style="width:24px"><img src="${assets}newsletter/shipping-icon-2x.png" width="22" height="22" alt="" style="display:block;width:22px;height:22px;border:0"></td><td width="8" style="width:8px"></td><td valign="middle" style="padding:3px 0 3px 7px;border-left:2px solid #c4d5c6;color:#e1ebe8;font-size:12px;font-weight:600;line-height:1.25">Free shipping over $300</td></tr>
+            <tr><td class="promise-icon-cell" width="24" valign="middle" style="width:24px"><img class="promise-icon" src="${assets}newsletter/shipping-icon-2x.png" width="22" height="22" alt="" style="display:block;width:22px;height:22px;border:0"></td><td width="8" style="width:8px"></td><td class="promise-copy" valign="middle" style="padding:3px 0 3px 7px;border-left:2px solid #c4d5c6;color:#e1ebe8;font-size:12px;font-weight:600;line-height:1.25">Free shipping over $300</td></tr>
           </table>
         </td></tr>
         <tr><td align="left" style="height:100px;padding:10px 15px;background:transparent">
@@ -98,10 +98,12 @@ function render(assets, preview) {
 @media only screen and (max-width:460px){
 .grid-cell{display:block!important;width:100%!important;box-sizing:border-box!important;padding:0 0 16px!important}
 .card-visual,.visual-layout{height:218px!important}.card-image{width:148px!important;height:148px!important}.card-title{font-size:19px!important}
+.promise-heading{font-size:13px!important;margin-bottom:14px!important}.promise-icon-cell{width:30px!important}.promise-icon{width:26px!important;height:26px!important}.promise-copy{font-size:14px!important}
 }
 @media only screen and (max-width:440px){
 .stack{display:block!important;width:100%!important;box-sizing:border-box!important}
-.hero-copy{padding:32px 24px!important}.hero-copy h2{font-size:38px!important}
+.hero-copy{padding:24px!important}.hero-copy h2{font-size:32px!important;margin:13px 0 10px!important}.cream-title-break{display:none!important}
+.cream-mobile-size{display:inline!important;float:right;letter-spacing:.5px!important}.cream-size{display:none!important}.cream-description{margin-bottom:20px!important}.cream-cta{display:block!important;width:100%!important;box-sizing:border-box!important;text-align:center!important}
 .ingredient-col{padding-left:0!important;padding-top:8px!important}
 }
 </style></head>
@@ -124,20 +126,20 @@ function render(assets, preview) {
   <p style="margin:0 0 18px;color:#cce0df;font-size:14px;line-height:1.5">Enter this code at checkout</p>
   <a href="https://puretide.ca/#products" style="display:inline-block;padding:12px 21px;background:#fff;color:${ink};font-size:12px;font-weight:700;letter-spacing:.5px;text-decoration:none">SHOP THE OFFER</a>
 </td></tr>
-<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-  <td class="stack hero-copy" width="50%" valign="middle" style="width:50%;padding:30px 26px 28px 36px">
-    <p style="margin:0;color:#6b898e;font-size:11px;font-weight:700;letter-spacing:2px">NEW ARRIVAL</p>
-    <h2 style="margin:18px 0 12px;color:${ink};font-size:38px;font-weight:600;letter-spacing:-1.2px;line-height:1.05">GHK-Cu<br>Cream</h2>
-    <p style="margin:0 0 8px;color:#48656a;font-size:15px;font-weight:500;line-height:1.45">Rich texture, smooth finish</p>
-    <p style="margin:0 0 22px;color:#6b898e;font-size:12px;font-weight:600;letter-spacing:.5px">50 mL</p>
-    <a href="https://puretide.ca/product/ghk-cu-cream" style="display:inline-block;padding:13px 18px;background:${ink};color:#fff;font-size:12px;font-weight:700;letter-spacing:.6px;text-decoration:none">SHOP THE CREAM</a>
-  </td>
-  <td class="stack" width="50%" height="320" align="right" valign="top" background="${assets}newsletter/ghk-cu-cream-hero.jpg" role="img" aria-label="Pure Tide GHK-Cu Copper Peptide Cream, 50 mL" style="width:50%;height:320px;background-color:#e9e2dc;background-image:url('${assets}newsletter/ghk-cu-cream-hero.jpg');background-size:cover;background-position:center">
+<tr><td><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0"><tr>
+  <td class="stack" dir="ltr" width="50%" height="320" align="right" valign="top" background="${assets}newsletter/ghk-cu-cream-hero.jpg" role="img" aria-label="Pure Tide GHK-Cu Copper Peptide Cream, 50 mL" style="width:50%;height:320px;background-color:#e9e2dc;background-image:url('${assets}newsletter/ghk-cu-cream-hero.jpg');background-size:cover;background-position:center">
     <!--[if gte mso 9]><v:rect xmlns:v="urn:schemas-microsoft-com:vml" fill="true" stroke="false" style="width:320px;height:320px"><v:fill type="frame" src="${assets}newsletter/ghk-cu-cream-hero.jpg" color="#e9e2dc"/><v:textbox inset="0,0,0,0"><![endif]-->
     <table role="presentation" width="100%" height="320" cellpadding="0" cellspacing="0"><tr><td align="right" valign="top" style="padding:16px">
       <table role="presentation" width="60" height="60" cellpadding="0" cellspacing="0" style="width:60px;height:60px;border-radius:50%;background:#ffffff"><tr><td align="center" valign="middle" style="color:${ink};font-size:18px;font-weight:700;line-height:1">25%<span style="display:block;margin-top:2px;font-size:9px;letter-spacing:.5px">OFF</span></td></tr></table>
     </td></tr></table>
     <!--[if gte mso 9]></v:textbox></v:rect><![endif]-->
+  </td>
+  <td class="stack hero-copy" dir="ltr" width="50%" valign="middle" style="width:50%;padding:30px 26px 28px 36px">
+    <p style="margin:0;color:#6b898e;font-size:11px;font-weight:700;letter-spacing:2px">NEW ARRIVAL <span class="cream-mobile-size" style="display:none">50 mL</span></p>
+    <h2 style="margin:18px 0 12px;color:${ink};font-size:38px;font-weight:600;letter-spacing:-1.2px;line-height:1.05">GHK-Cu<br class="cream-title-break"> Cream</h2>
+    <p class="cream-description" style="margin:0 0 8px;color:#48656a;font-size:15px;font-weight:500;line-height:1.45">Rich texture, smooth finish</p>
+    <p class="cream-size" style="margin:0 0 22px;color:#6b898e;font-size:12px;font-weight:600;letter-spacing:.5px">50 mL</p>
+    <a class="cream-cta" href="https://puretide.ca/product/ghk-cu-cream" style="display:inline-block;padding:13px 18px;background:${ink};color:#fff;font-size:12px;font-weight:700;letter-spacing:.6px;text-decoration:none">SHOP THE CREAM</a>
   </td>
 </tr></table></td></tr>
 <tr><td class="side" style="padding:30px 36px 34px;background:#f5f8f8">
