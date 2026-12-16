@@ -14,6 +14,24 @@ interface ProductInfoAccordionsProps {
 const RESEARCH_USE_NOTICE =
 	'All compounds sold by Pure Tide are intended exclusively for laboratory and bench-research applications and are not for human or veterinary use. Nothing on this website should be interpreted as medical, dietary, diagnostic, or therapeutic advice. Research information is provided solely for scientific and educational reference.';
 
+function IngredientList({ value }: { value: string }) {
+	const rows = value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+
+	return (
+		<dl className='overflow-hidden rounded-lg border border-deep-tidal-teal/10'>
+			{rows.map((line, index) => {
+				const parts = line.match(/^(.+?)\s+((?:Approx\.?\s*)?\d.*)$/);
+				return (
+					<div key={`${line}-${index}`} className='grid gap-1 px-4 py-3 odd:bg-[#e7f5fa] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:gap-4'>
+						<dt className='break-words font-bold text-deep-tidal-teal-900'>{parts?.[1] ?? line}</dt>
+						{parts && <dd className='break-words text-deep-tidal-teal-800'>{parts[2]}</dd>}
+					</div>
+				);
+			})}
+		</dl>
+	);
+}
+
 export default function ProductInfoAccordions({ details, ingredients, freeShippingThreshold }: ProductInfoAccordionsProps) {
 	const [openSection, setOpenSection] = useState<ProductInfoSection | null>('details');
 	const visibleIngredients = ingredients?.trim();
@@ -28,7 +46,7 @@ export default function ProductInfoAccordions({ details, ingredients, freeShippi
 			? [{
 				id: 'ingredients' as const,
 				label: 'Ingredients',
-				content: <p className='whitespace-pre-line break-words'>{visibleIngredients}</p>,
+				content: <IngredientList value={visibleIngredients} />,
 			}]
 			: []),
 		{
