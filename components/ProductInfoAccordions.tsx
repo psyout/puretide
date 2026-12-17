@@ -15,16 +15,21 @@ const RESEARCH_USE_NOTICE =
 	'All compounds sold by Pure Tide are intended exclusively for laboratory and bench-research applications and are not for human or veterinary use. Nothing on this website should be interpreted as medical, dietary, diagnostic, or therapeutic advice. Research information is provided solely for scientific and educational reference.';
 
 function IngredientList({ value }: { value: string }) {
-	const rows = value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+	const rows = value
+		.split(/\r?\n/)
+		.map((line) => line.trim())
+		.filter(Boolean);
 
 	return (
-		<dl className='overflow-hidden rounded-lg border border-deep-tidal-teal/10'>
+		<dl className='overflow-hidden'>
 			{rows.map((line, index) => {
 				const parts = line.match(/^(.+?)\s+((?:Approx\.?\s*)?\d.*)$/);
 				return (
-					<div key={`${line}-${index}`} className='grid gap-1 px-4 py-3 odd:bg-[#e7f5fa] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:gap-4'>
-						<dt className='break-words font-bold text-deep-tidal-teal-900'>{parts?.[1] ?? line}</dt>
-						{parts && <dd className='break-words text-deep-tidal-teal-800'>{parts[2]}</dd>}
+					<div
+						key={`${line}-${index}`}
+						className='grid gap-1 py-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:gap-4'>
+						<dt className='break-words font-bold text-deep-tidal-teal-900 border-b border-deep-tidal-teal/10'>{parts?.[1] ?? line}</dt>
+						{parts && <dd className='break-words text-deep-tidal-teal-800 border-b border-deep-tidal-teal/10'>{parts[2]}</dd>}
 					</div>
 				);
 			})}
@@ -43,11 +48,13 @@ export default function ProductInfoAccordions({ details, ingredients, freeShippi
 			content: <p>{details || 'Additional product details are not currently available.'}</p>,
 		},
 		...(visibleIngredients
-			? [{
-				id: 'ingredients' as const,
-				label: 'Ingredients',
-				content: <IngredientList value={visibleIngredients} />,
-			}]
+			? [
+					{
+						id: 'ingredients' as const,
+						label: 'Ingredients',
+						content: <IngredientList value={visibleIngredients} />,
+					},
+				]
 			: []),
 		{
 			id: 'research',
@@ -87,11 +94,11 @@ export default function ProductInfoAccordions({ details, ingredients, freeShippi
 							onClick={() => setOpenSection(isOpen ? null : section.id)}
 							aria-expanded={isOpen}
 							aria-controls={panelId}
-							className='group flex min-h-14 w-full items-center justify-between gap-4 px-4 py-1 text-left text-[0.9rem] tracking-wide font-medium text-deep-tidal-teal-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-deep-tidal-teal/40'>
+							className='group flex min-h-14 w-full items-center justify-between gap-4 px-4 py-1 text-left text-[0.9rem] tracking-wide font-medium text-deep-tidal-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-deep-tidal-teal/40'>
 							<span>{section.label}</span>
 							<span
 								className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ease-out group-hover:bg-eucalyptus/45 group-hover:text-deep-tidal-teal-800 group-focus-visible:bg-eucalyptus/45 group-focus-visible:text-deep-tidal-teal-800 ${
-									isOpen ? 'bg-eucalyptus/45 text-deep-tidal-teal-800' : 'text-deep-tidal-teal-500'
+									isOpen ? ' text-deep-tidal-teal-800' : 'text-deep-tidal-teal-500'
 								}`}>
 								{isOpen ? (
 									<Minus

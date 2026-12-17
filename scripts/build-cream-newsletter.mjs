@@ -35,7 +35,7 @@ function productCard([name, slug, image, discount, price, size], assets, index, 
       <tr><td align="left" style="height:100px;padding:10px 15px;background:#315b61;border-radius:0 0 10px 10px">
         <h3 class="card-title" style="margin:0 0 12px;color:#fff;font-size:17px;font-weight:600;line-height:1.15;min-height:20px">${name}${size ? ` <span style="margin-left:5px;color:#c4dada;font-size:11px;font-weight:500;white-space:nowrap">${size}</span>` : ''}</h3>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-          <td width="56%" valign="middle" style="width:56%;color:#fff;white-space:nowrap"><del style="display:block;margin-bottom:3px;color:#bbd1d0;font-size:12px;line-height:1.1">$${price.toFixed(2)}</del><strong class="sale-price" style="color:#fff;font-size:23px;font-weight:700;line-height:1">$${sale}</strong><span style="margin-left:3px;color:#c4dada;font-size:9px">CAD</span></td>
+          <td width="56%" valign="middle" style="width:56%;color:#fff;white-space:nowrap"><del style="display:block;margin-bottom:3px;color:#bbd1d0;font-size:12px;line-height:1.1">$${price.toFixed(2)}</del><strong class="sale-price" style="color:#fff;font-size:23px;font-weight:800;line-height:1">$${sale}</strong><span style="margin-left:3px;color:#c4dada;font-size:9px">CAD</span></td>
           <td width="44%" align="right" valign="middle" style="width:44%;padding-left:8px"><table role="presentation" width="100%" height="38" cellpadding="0" cellspacing="0" style="width:100%;height:38px;background:${ink};border-radius:5px"><tr><td align="center" valign="middle"><img src="${assets}newsletter/cart-icon-2x.png" width="20" height="20" alt="" style="display:block;width:20px;height:20px;border:0"></td></tr></table></td>
         </tr></table>
       </td></tr>
@@ -88,17 +88,19 @@ function render(assets, preview) {
 		: '{{postal_address}}<br><a href="{{unsubscribe_url}}" style="color:#6a8084">Unsubscribe</a>';
 	return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PUREFIRE | A new Pure Tide arrival</title>
+<title>PUREFIRE | Pure Tide Fire Sale</title>
 <style>
 @font-face{font-family:Matimo;src:url('${assets}fonts/matimo-regular-webfont.woff2') format('woff2');font-weight:400}
 @font-face{font-family:Matimo;src:url('${assets}fonts/matimo-medium-webfont.woff2') format('woff2');font-weight:500}
 @font-face{font-family:Matimo;src:url('${assets}fonts/matimo-semibold-webfont.woff2') format('woff2');font-weight:600}
 @font-face{font-family:Matimo;src:url('${assets}fonts/matimo-bold-webfont.woff2') format('woff2');font-weight:700}
+@font-face{font-family:Matimo;src:url('${assets}fonts/matimo-extrabold-webfont.woff2') format('woff2');font-weight:800}
+@font-face{font-family:Matimo;src:url('${assets}fonts/matimo-black-webfont.woff2') format('woff2');font-weight:900}
 @media only screen and (max-width:660px){.shell{width:100%!important}}
 @media only screen and (max-width:620px){
 .side{padding-left:22px!important;padding-right:22px!important}
 .hero-copy{padding:24px 18px!important}.hero-copy h2{font-size:32px!important}
-.ocean-hero{height:300px!important}.ocean-title{font-size:37px!important}.ocean-copy{font-size:15px!important}
+.ocean-hero{height:300px!important}.ocean-title{font-size:52px!important}.ocean-subtitle{font-size:24px!important}.ocean-copy{font-size:15px!important}
 .offer-code{font-size:42px!important}
 .grid-wrap{padding-left:16px!important;padding-right:16px!important}
 }
@@ -110,12 +112,12 @@ function render(assets, preview) {
 @media only screen and (max-width:440px){
 .stack{display:block!important;width:100%!important;box-sizing:border-box!important}
 .hero-copy{padding:24px!important}.hero-copy h2{font-size:32px!important;margin:13px 0 10px!important}.cream-title-break{display:none!important}
-.cream-mobile-size{display:inline!important;float:right;letter-spacing:.5px!important}.cream-size{display:none!important}.cream-description{margin-bottom:20px!important}.cream-cta{display:block!important;width:100%!important;box-sizing:border-box!important;text-align:center!important}
+.cream-description{margin-bottom:20px!important}.cream-cta{display:block!important;width:100%!important;box-sizing:border-box!important;text-align:center!important}
 .ingredient-col{padding-left:0!important;padding-top:8px!important}
 }
 </style></head>
 <body style="margin:0;padding:0;background:#e8efef;color:${ink};font-family:${type}">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px">A new 50mg cream, plus a thank-you offer for Pure Tide customers. Use PUREFIRE at checkout.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px">The Pure Tide Fire Sale ends Monday at midnight. Discover our new GHK-Cu cream and seven selected products with PUREFIRE.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8efef"><tr><td align="center" style="padding:26px 10px 38px">
 <table role="presentation" class="shell" width="640" cellpadding="0" cellspacing="0" style="width:640px;max-width:640px;border-collapse:collapse;background:#fff">
 <tr><td class="side" style="padding:15px 36px;background:${ink};color:#dbe8e7;font-size:10px;font-weight:600;letter-spacing:1.5px">ADVANCED PEPTIDE WELLNESS <span style="float:right">EXCLUSIVE FOR OUR CUSTOMERS</span></td></tr>
@@ -123,15 +125,16 @@ function render(assets, preview) {
 <tr><td align="center" class="side ocean-hero" height="280" background="${assets}newsletter/tide-water-hero-clean.jpg" style="height:280px;padding:0 46px;background-color:#e8f2f4;background-image:url('${assets}newsletter/tide-water-hero-clean.jpg');background-size:cover;background-position:center;color:${ink}">
   <!--[if gte mso 9]><v:rect xmlns:v="urn:schemas-microsoft-com:vml" fill="true" stroke="false" style="width:640px;height:280px"><v:fill type="frame" src="${assets}newsletter/tide-water-hero-clean.jpg" color="#e8f2f4"/><v:textbox inset="0,0,0,0"><![endif]-->
   <p style="margin:0 0 17px;color:#4e747a;font-size:11px;font-weight:700;letter-spacing:2.5px">A LITTLE THANK-YOU, FROM US TO YOU</p>
-  <h1 class="ocean-title" style="margin:0 auto 18px;color:${ink};font-size:49px;font-weight:600;letter-spacing:-1.8px;line-height:1.06">Your invitation to<br>something new</h1>
-  <p class="ocean-copy" style="margin:0;color:#315b63;font-size:17px;font-weight:500;line-height:1.5">Meet our new GHK-Cu cream and seven selected products</p>
+  <h1 class="ocean-title" style="margin:0 auto 6px;color:${ink};font-size:72px;font-weight:900;letter-spacing:-2px;line-height:1">FIRE SALE</h1>
+  <p class="ocean-subtitle" style="margin:0 0 15px;color:${ink};font-size:28px;font-weight:600;line-height:1.15">On new and exclusive products</p>
+  <p class="ocean-copy" style="margin:0;color:#315b63;font-size:17px;font-weight:500;line-height:1.5">Featuring our new GHK-Cu cream and seven selected products</p>
   <!--[if gte mso 9]></v:textbox></v:rect><![endif]-->
 </td></tr>
 <tr><td align="center" class="side" style="padding:33px 36px 35px;background:${ink}">
-  <p style="margin:0 0 9px;color:#b9dcda;font-size:11px;font-weight:700;letter-spacing:2.3px">A PRIVATE OFFER FOR OUR CUSTOMERS</p>
-  <p class="offer-code" style="margin:0 0 6px;color:#fff;font-size:54px;font-weight:700;letter-spacing:2px;line-height:1.1">PUREFIRE</p>
+  <p style="margin:0 0 9px;color:#b9dcda;font-size:19px;font-weight:700;letter-spacing:1.5px;line-height:1.25">ENDS MONDAY AT MIDNIGHT</p>
+  <p class="offer-code" style="margin:0 0 6px;color:#fff;font-size:54px;font-weight:800;letter-spacing:2px;line-height:1.1">PUREFIRE</p>
   <p style="margin:0 0 18px;color:#cce0df;font-size:14px;line-height:1.5">Enter this code at checkout</p>
-  <a href="https://puretide.ca/#products" style="display:inline-block;padding:12px 21px;background:#fff;color:${ink};font-size:12px;font-weight:700;letter-spacing:.5px;text-decoration:none">SHOP THE OFFER</a>
+  <a href="https://puretide.ca/#products" style="display:inline-block;padding:12px 21px;background:#fff;color:${ink};font-size:12px;font-weight:700;letter-spacing:.5px;text-decoration:none">SHOP THE SALE</a>
 </td></tr>
 <tr><td><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0"><tr>
   <td class="stack" dir="ltr" width="50%" height="320" align="right" valign="top" background="${assets}newsletter/ghk-cu-cream-hero.jpg" role="img" aria-label="Pure Tide GHK-Cu Copper Peptide Cream, 50mg" style="width:50%;height:320px;background-color:#e9e2dc;background-image:url('${assets}newsletter/ghk-cu-cream-hero.jpg');background-size:cover;background-position:center">
@@ -142,10 +145,10 @@ function render(assets, preview) {
     <!--[if gte mso 9]></v:textbox></v:rect><![endif]-->
   </td>
   <td class="stack hero-copy" dir="ltr" width="50%" valign="middle" style="width:50%;padding:30px 26px 28px 36px">
-    <p style="margin:0;color:#6b898e;font-size:11px;font-weight:700;letter-spacing:2px">NEW ARRIVAL <span class="cream-mobile-size" style="display:none">50mg</span></p>
-    <h2 style="margin:18px 0 12px;color:${ink};font-size:38px;font-weight:600;letter-spacing:-1.2px;line-height:1.05">GHK-Cu<br class="cream-title-break"> Cream</h2>
+    <p style="margin:0;color:#6b898e;font-size:11px;font-weight:700;letter-spacing:2px">NEW ARRIVAL</p>
+    <h2 style="margin:18px 0 12px;color:${ink};font-size:38px;font-weight:600;letter-spacing:-1.2px;line-height:1.05">GHK-Cu<br class="cream-title-break"> <span style="white-space:nowrap">Cream <span style="font-size:14px;font-weight:600;letter-spacing:0">50mg</span></span></h2>
     <p class="cream-description" style="margin:0 0 8px;color:#48656a;font-size:15px;font-weight:500;line-height:1.45">Rich texture, smooth finish</p>
-    <p class="cream-size" style="margin:0 0 22px;color:#6b898e;font-size:12px;font-weight:600;letter-spacing:.5px">50mg</p>
+    <p style="margin:0 0 20px;color:${ink};font-size:26px;font-weight:800;line-height:1">$39.99 <span style="font-size:12px;font-weight:600">CAD</span></p>
     <a class="cream-cta" href="https://puretide.ca/product/ghk-cu-cream" style="display:inline-block;padding:13px 18px;background:${ink};color:#fff;font-size:12px;font-weight:700;letter-spacing:.6px;text-decoration:none">SHOP THE CREAM</a>
   </td>
 </tr></table></td></tr>
