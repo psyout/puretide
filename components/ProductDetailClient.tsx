@@ -16,11 +16,12 @@ import { parseProductDescription } from '@/lib/productDescription';
 import { getProductDisplayName, isProductVariantSellable } from '@/lib/productVariant';
 import ProductInfoAccordions from '@/components/ProductInfoAccordions';
 import { useRouter } from 'next/navigation';
-import { getOralTabletFormulaLabel } from '@/lib/oralTabletFamily';
+import { getOralTabletFormulaLabel, getOralTabletVariantTitle, isOralTabletProduct, ORAL_TABLET_CARD_IMAGE, ORAL_TABLET_GROUP_TITLE } from '@/lib/oralTabletFamily';
 
 interface ProductDetailClientProps {
 	product: Product;
 	formulaProducts?: Array<{ slug: string; name: string }>;
+	initialFormulaSelected?: boolean;
 	initialVariantKey?: string;
 	description: string;
 	details?: string;
@@ -33,6 +34,7 @@ interface ProductDetailClientProps {
 export default function ProductDetailClient({
 	product,
 	formulaProducts = [],
+	initialFormulaSelected = false,
 	initialVariantKey,
 	description,
 	details,
@@ -43,7 +45,7 @@ export default function ProductDetailClient({
 }: ProductDetailClientProps) {
 	const router = useRouter();
 	const { automaticPromotion } = useCart();
-	const [selectedFormulaSlug, setSelectedFormulaSlug] = useState(product.slug);
+	const [showGenericFormula, setShowGenericFormula] = useState(!initialFormulaSelected && !initialVariantKey);
 	const variants = useMemo(() => product.variants || [], [product.variants]);
 	const hasVariants = variants.length > 1;
 
@@ -66,11 +68,18 @@ export default function ProductDetailClient({
 	const salePrice = getSalePrice(displayPrice, saleDiscount);
 	const displayMg = currentVariant?.label ?? product.mg;
 	const displayStock = currentVariant?.stock ?? product.stock;
-	const displayImage = currentVariant?.image || product.image;
+	const isOralTabletFamily = isOralTabletProduct(product);
+	const hasOralTabletVariantSelector = isOralTabletFamily && hasVariants;
+	const displayGenericFormula = isOralTabletFamily && showGenericFormula && (hasOralTabletVariantSelector || formulaProducts.length > 1);
+	const displayImage = displayGenericFormula ? ORAL_TABLET_CARD_IMAGE : currentVariant?.image || product.image;
 	const displaySubtitle = currentVariant?.subtitle ?? product.subtitle;
 	const isSoldOut = currentVariant ? !isProductVariantSellable(currentVariant) : displayStock <= 0 || product.status === 'stock-out';
 	const isPreOrder = product.slug === 'cartalax' || product.slug === 'dsip';
-	const displayName = getProductDisplayName(product.name, displayMg, Boolean(currentVariant));
+	const displayName = displayGenericFormula
+		? ORAL_TABLET_GROUP_TITLE
+		: hasOralTabletVariantSelector && currentVariant
+			? getOralTabletVariantTitle(currentVariant.label)
+			: getProductDisplayName(product.name, displayMg, Boolean(currentVariant));
 	const { copy: descriptionCopy, ctas: descriptionCtas } = parseProductDescription(description, product.slug);
 
 	// For variant products, check if all variants are sold out
@@ -80,6 +89,7 @@ export default function ProductDetailClient({
 		const variant = variants.find((v) => v.key === variantKey);
 		if (variant) {
 			setSelectedVariant(variant);
+			setShowGenericFormula(false);
 		}
 	};
 
@@ -88,6 +98,7 @@ export default function ProductDetailClient({
 		if (currentVariant) {
 			return {
 				...product,
+				name: hasOralTabletVariantSelector ? getOralTabletVariantTitle(currentVariant.label) : product.name,
 				id: currentVariant.key,
 				price: currentVariant.price,
 				stock: currentVariant.stock,
@@ -137,7 +148,23 @@ export default function ProductDetailClient({
 					</div>
 					{displaySubtitle && <p className='mb-4 text-[0.9rem] font-medium text-deep-tidal-teal-600 md:text-md'>{displaySubtitle}</p>}
 					{!displaySubtitle && <div className='mb-1' />}
-					{formulaProducts.length > 1 && (
+					{hasOralTabletVariantSelector && (
+						<div className='mb-6'>
+							<label htmlFor='product-formula' className='mb-2 block text-sm font-semibold text-deep-tidal-teal-700'>Formula</label>
+							<select
+								id='product-formula'
+								value={selectedVariant?.key ?? ''}
+								onChange={(event) => handleVariantChange(event.target.value)}
+								className='min-h-11 w-full rounded-xl border border-deep-tidal-teal/25 bg-white px-3 py-2 text-sm font-semibold text-deep-tidal-teal-800 outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal/20 sm:max-w-sm'>
+								{variants.map((variant) => (
+									<option key={variant.key} value={variant.key} disabled={!isProductVariantSellable(variant)}>
+										{getOralTabletFormulaLabel(variant.label)}{!isProductVariantSellable(variant) ? ' (Sold out)' : ''}
+									</option>
+								))}
+							</select>
+						</div>
+					)}
+					{formulaProducts.length > 1 && !hasOralTabletVariantSelector && (
 						<div className='mb-6'>
 							<label
 								htmlFor='product-formula'
@@ -146,10 +173,10 @@ export default function ProductDetailClient({
 							</label>
 							<select
 								id='product-formula'
-								value={selectedFormulaSlug}
+								value={product.slug}
 								onChange={(event) => {
-									setSelectedFormulaSlug(event.target.value);
-									router.push(`/product/${event.target.value}`, { scroll: false });
+									setShowGenericFormula(false);
+									router.push(`/product/${event.target.value}?formula=selected`, { scroll: false });
 								}}
 								className='min-h-11 w-full rounded-xl border border-deep-tidal-teal/25 bg-white px-3 py-2 text-sm font-semibold text-deep-tidal-teal-800 outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal/20 sm:max-w-sm'>
 								{formulaProducts.map((formula) => (
@@ -234,7 +261,7 @@ export default function ProductDetailClient({
 					)}
 
 					{/* Strength selector - keep every option visible */}
-					{hasVariants && (
+					{hasVariants && !hasOralTabletVariantSelector && (
 						<fieldset className='mb-6'>
 							<legend className='mb-2 block text-sm font-semibold text-deep-tidal-teal-700'>Strength</legend>
 							<div

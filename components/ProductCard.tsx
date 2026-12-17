@@ -10,7 +10,7 @@ import { useCart } from '@/context/CartContext';
 import { hasProductImage } from '@/lib/productImage';
 import ProductImagePlaceholder from '@/components/ProductImagePlaceholder';
 import { isProductVariantSellable } from '@/lib/productVariant';
-import { getOralTabletCardImage, getOralTabletFormulaLabel } from '@/lib/oralTabletFamily';
+import { getOralTabletCardImage, getOralTabletFormulaLabel, getOralTabletVariantTitle, isOralTabletProduct } from '@/lib/oralTabletFamily';
 
 type ProductCardProps = {
 	product: Product;
@@ -29,6 +29,8 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 	const [isNavigating, setIsNavigating] = useState(false);
 	const variants = product.variants ?? [];
 	const hasVariants = variants.length > 1;
+	const isOralTabletVariantProduct = isOralTabletProduct(product) && hasVariants;
+	const showFormulaSelector = hasFormulaSelector || isOralTabletVariantProduct;
 	const defaultVariant = hasVariants ? (variants.find(isProductVariantSellable) ?? variants[0]) : null;
 	const [selectedVariantKey, setSelectedVariantKey] = useState<string | null>(defaultVariant?.key ?? null);
 	const selectedVariant = variants.find((variant) => variant.key === selectedVariantKey) ?? defaultVariant;
@@ -38,7 +40,7 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 	const isLowStock = !isSoldOut && Number(selectedVariant?.stock ?? product.stock) < 10;
 	const selectedPrice = selectedVariant?.price ?? product.price;
 	const selectedProductImage = selectedVariant?.image || product.image;
-	const cardImage = getOralTabletCardImage(selectedProductImage, hasFormulaSelector);
+	const cardImage = getOralTabletCardImage(selectedProductImage, isOralTabletProduct(product) || hasFormulaSelector);
 	const productHref = `/product/${product.slug}${selectedVariant ? `?variant=${encodeURIComponent(selectedVariant.key)}` : ''}`;
 	const saleDiscount = automaticPromotion?.discount ?? 0;
 
@@ -65,6 +67,7 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 		if (selectedVariant) {
 			addToCart({
 				...product,
+				name: isOralTabletVariantProduct ? getOralTabletVariantTitle(selectedVariant.label) : product.name,
 				id: selectedVariant.key,
 				price: selectedVariant.price,
 				stock: selectedVariant.stock,
@@ -121,7 +124,7 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 					<div className='relative h-[74%] w-[74%] min-[400px]:h-[64%] min-[400px]:w-[64%] min-[680px]:h-[78%]'>
 						<Image
 							src={cardImage}
-							alt={hasFormulaSelector ? 'Oral Tablets' : product.name}
+							alt={product.name}
 							fill
 							sizes='(max-width: 640px) 42vw, (max-width: 1024px) 32vw, 16vw'
 							unoptimized={cardImage.startsWith('http')}
@@ -140,12 +143,12 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 					<h3 className='line-clamp-2 text-[1.05rem] font-semibold leading-[1.25] text-deep-tidal-teal-700 transition-colors group-hover:text-deep-tidal-teal min-[400px]:text-[0.95rem] min-[680px]:text-base'>
 						{product.name}
 					</h3>
-					{!hasFormulaSelector && displaySubtitle && !subtitleIsStrengthRange && (
+					{!showFormulaSelector && displaySubtitle && !subtitleIsStrengthRange && (
 						<p className='mt-1 line-clamp-2 text-[0.75rem] font-medium leading-normal text-deep-tidal-teal-600 min-[400px]:text-[0.75rem] min-[680px]:text-[0.8rem]'>
 							{displaySubtitle}
 						</p>
 					)}
-					{hasFormulaSelector && formulaProducts && (
+					{showFormulaSelector && (
 						<div className='relative z-20 mt-3'>
 							<label
 								htmlFor={`card-formula-${baseProduct.id}`}
@@ -154,23 +157,28 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 							</label>
 							<select
 								id={`card-formula-${baseProduct.id}`}
-								value={product.slug}
+								value={isOralTabletVariantProduct ? selectedVariant?.key ?? '' : product.slug}
 								onChange={(event) => {
-									setSelectedFormulaSlug(event.target.value);
+									if (isOralTabletVariantProduct) setSelectedVariantKey(event.target.value);
+									else setSelectedFormulaSlug(event.target.value);
 									setJustAdded(false);
 								}}
 								className='min-h-9 w-full rounded-lg border border-deep-tidal-teal/25 bg-white px-2 py-1.5 text-xs font-semibold text-deep-tidal-teal-800 outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal/20 sm:text-sm'>
-								{formulaProducts.map((formula) => (
-									<option
-										key={formula.id}
-										value={formula.slug}>
-										{getOralTabletFormulaLabel(formula.name)}
-									</option>
-								))}
+								{isOralTabletVariantProduct
+									? variants.map((variant) => (
+											<option key={variant.key} value={variant.key}>
+												{getOralTabletFormulaLabel(variant.label)}
+											</option>
+										))
+									: formulaProducts?.map((formula) => (
+											<option key={formula.id} value={formula.slug}>
+												{getOralTabletFormulaLabel(formula.name)}
+											</option>
+										))}
 							</select>
 						</div>
 					)}
-					{hasVariants && (
+					{hasVariants && !isOralTabletVariantProduct && (
 						<fieldset className='relative z-20 mt-3 flex flex-wrap gap-2 pb-1'>
 							<legend className='sr-only'>Select strength for {product.name}</legend>
 							{variants.map((variant) => {

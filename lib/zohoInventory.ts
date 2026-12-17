@@ -329,6 +329,7 @@ export function mapZohoItemsToProducts(items: ZohoInventoryItem[]): Product[] {
 
 		const groupId = asTrimmedString(item.group_id);
 		const siblings = groupId ? (groupedItems.get(groupId) ?? []) : [];
+		const isOralTabletGroup = asTrimmedString(item.group_name).toLowerCase() === 'bpc/kpv/slu-322 oral tablets' || slug === 'bpc-157-oral-tablets';
 		const anchors = siblings.filter((candidate) => Boolean(getCustomField(candidate, 'Website Slug')));
 		if (siblings.length > 1 && anchors.length > 1) {
 			throw new Error(`Zoho variant group ${groupId} has more than one Website Slug. Keep the slug only on the existing website item.`);
@@ -345,7 +346,9 @@ export function mapZohoItemsToProducts(items: ZohoInventoryItem[]): Product[] {
 		const variants = siblings
 			.map((variant) => {
 				const variantId = asTrimmedString(variant.item_id);
-				const label = asTrimmedString(variant.attribute_option_name1) || getCustomField(variant, 'Strength');
+				const variantName = asTrimmedString(variant.name);
+				const oralFormulaLabel = isOralTabletGroup ? variantName.replace(/\s+Oral Tablets$/i, '') : '';
+				const label = asTrimmedString(variant.attribute_option_name1) || getCustomField(variant, 'Strength') || oralFormulaLabel;
 				const price = asFiniteNumber(variant.rate);
 				const status = normalizeWebsiteStatus(getCustomField(variant, 'Website Status'));
 				const coaFile = normalizeCoaFile(getCustomField(variant, 'COA File'));

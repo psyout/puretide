@@ -1,4 +1,4 @@
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { products as fallbackProducts } from '@/lib/products';
 import { readProducts } from '@/lib/productCatalog';
 import StoreBreadcrumb from '@/components/StoreBreadcrumb';
@@ -16,7 +16,7 @@ import { getOralTabletProducts, isOralTabletProduct } from '@/lib/oralTabletFami
 
 type ProductPageProps = {
 	params: Promise<{ id: string }>;
-	searchParams?: Promise<{ variant?: string | string[] }>;
+	searchParams?: Promise<{ variant?: string | string[]; formula?: string | string[] }>;
 };
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
@@ -46,8 +46,18 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 	}
 
 	const slug = (await params).id;
-	const selectedVariant = (await searchParams)?.variant;
+	const resolvedSearchParams = await searchParams;
+	const selectedVariant = resolvedSearchParams?.variant;
 	const product = items.find((item) => item.slug === slug || item.id === slug);
+
+	if (!product && (slug === 'kpv-oral-tablets' || slug === 'slu-322')) {
+		const oralTabletGroup = items.find((item) => isOralTabletProduct(item));
+		const formulaTerm = slug === 'kpv-oral-tablets' ? 'kpv' : 'slu-322';
+		const matchingFormula = oralTabletGroup?.variants?.find((variant) => variant.label.toLowerCase().includes(formulaTerm));
+		if (oralTabletGroup && matchingFormula) {
+			redirect(`/product/${oralTabletGroup.slug}?variant=${encodeURIComponent(matchingFormula.key)}`);
+		}
+	}
 
 	if (!product || !['published', 'stock-out'].includes(product.status ?? 'published')) {
 		notFound();
@@ -90,6 +100,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
 						key={product.id}
 						product={product}
 						formulaProducts={formulaProducts.map(({ slug, name }) => ({ slug, name }))}
+						initialFormulaSelected={resolvedSearchParams?.formula === 'selected'}
 						initialVariantKey={typeof selectedVariant === 'string' ? selectedVariant : undefined}
 						description={product.description}
 						details={product.details}
