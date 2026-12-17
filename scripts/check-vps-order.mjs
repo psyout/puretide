@@ -1,4 +1,4 @@
-#!/usr/bin/env node
+'use strict';
 
 // Script to check a specific order from VPS database via SSH
 import { execSync } from 'child_process';

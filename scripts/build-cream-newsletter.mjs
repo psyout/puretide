@@ -14,9 +14,10 @@ const products = [
 const ink = '#123b46';
 const type = "Matimo,'Trebuchet MS',Arial,sans-serif";
 const cardColors = ['#a9cbd2', '#c8d9d7', '#c4d5c6', '#b5d2dd', '#d5ded7', '#b9d6d2', '#b4d1dc'];
+const promoLanding = 'https://puretide.ca/?promo=PUREFIRE#products';
 
 function productCard([name, slug, image, discount, price, size], assets, index, right = false, send = false) {
-	const link = `https://puretide.ca/product/${slug}`;
+	const link = `https://puretide.ca/product/${slug}?promo=PUREFIRE`;
 	const sale = (price * (1 - discount / 100)).toFixed(2);
 	const outer = send ? 'div' : 'td';
 	return `<${outer} class="grid-cell" ${send ? '' : 'width="50%" valign="top"'} style="${send ? 'flex:1 1 260px;min-width:0;box-sizing:border-box;padding:0 8px 16px' : `width:50%;padding:0 ${right ? '0' : '8px'} 16px ${right ? '8px' : '0'}`}">
@@ -52,7 +53,7 @@ function productGrid(assets, send = false) {
 		const right = products[i + 1]
 			? productCard(products[i + 1], assets, i + 1, true, send)
 			: `<${send ? 'div' : 'td'} class="grid-cell" ${send ? '' : 'width="50%" valign="top"'} style="${send ? 'flex:1 1 260px;min-width:0;box-sizing:border-box;padding:0 8px 16px' : 'width:50%;padding:0 0 16px 8px'}">
-      <a href="https://puretide.ca/#products" aria-label="Explore all Pure Tide products" style="display:block;text-decoration:none">
+      <a href="${promoLanding}" aria-label="Explore all Pure Tide products" style="display:block;text-decoration:none">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${ink}" style="width:100%;border-collapse:collapse;background-color:${ink}">
         <tr><td class="card-visual" height="182" align="center" valign="middle" bgcolor="${ink}" style="height:182px;padding:0 13px;background-color:${ink}">
           <p class="promise-heading" style="margin:0 0 9px;color:#f2f8f7;font-size:11px;font-weight:700;letter-spacing:1.4px;text-align:left">THE PURE TIDE PROMISE</p>
@@ -86,24 +87,24 @@ function ingredientList(items) {
 function renderPlainText() {
 	const picks = products.map(([name, slug, , discount, price, size]) => {
 		const sale = (price * (1 - discount / 100)).toFixed(2);
-		return `${name}${size ? ` ${size}` : ''} — ${discount}% off, $${sale} CAD (regular $${price.toFixed(2)} CAD)\nhttps://puretide.ca/product/${slug}`;
+		return `${name}${size ? ` ${size}` : ''} — ${discount}% off, $${sale} CAD (regular $${price.toFixed(2)} CAD)\nhttps://puretide.ca/product/${slug}?promo=PUREFIRE`;
 	});
 	return `Hi {{first_name}},
 
 A little thank-you from us to you: the Pure Tide Fire Sale is on new and exclusive products. The offer ends Monday at midnight.
 
 Use PUREFIRE at checkout.
-Shop the sale: https://puretide.ca/#products
+Shop the sale: ${promoLanding}
 
 NEW ARRIVAL
-GHK-CU Cream 50mg — $39.99 CAD, 25% off with PUREFIRE
+GHK-CU Cream 50mg — $29.99 CAD with PUREFIRE (regular $39.99 CAD, 25% off)
 Rich texture, smooth finish. Made with GHK-CU copper peptide, vitamin E, aloe vera, collagen and elastin, wheat germ oil, sunflower seed oil, squalane and glycerin.
-https://puretide.ca/product/ghk-cu-cream
+https://puretide.ca/product/ghk-cu-cream?promo=PUREFIRE
 
 MORE TO EXPLORE
 ${picks.join('\n\n')}
 
-Shop the full collection: https://puretide.ca/#products
+Shop the full collection: ${promoLanding}
 
 Research compounds are for laboratory and bench research only.
 You are receiving this because you subscribed to Pure Tide updates.
@@ -162,11 +163,19 @@ function render(assets, preview, send = false) {
   <p class="ocean-copy" style="margin:0;color:#315b63;font-size:17px;font-weight:500;line-height:1.5">Featuring our new GHK-CU cream and seven selected products</p>
   <!--[if gte mso 9]></v:textbox></v:rect><![endif]-->
 </td></tr>
-<tr><td align="center" class="side" bgcolor="${ink}" style="padding:33px 36px 35px;background-color:${ink}">
+<tr><td align="center" class="side" bgcolor="${ink}" style="padding:22px 36px 23px;background-color:${ink}">
   <p style="margin:0 0 9px;color:#b9dcda;font-size:20px;font-weight:800;letter-spacing:1.5px;line-height:1.25">ENDS MONDAY AT MIDNIGHT</p>
-  <p class="offer-code" style="margin:0 0 6px;color:#fff;font-size:${send ? '40px;font-size:clamp(36px,8vw,56px)' : '56px'};font-weight:900;line-height:1.1">PUREFIRE</p>
-  <p style="margin:0 0 18px;color:#cce0df;font-size:14px;line-height:1.5">Enter this code at checkout</p>
-  <a href="https://puretide.ca/#products" style="display:inline-block;padding:12px 21px;background:#fff;color:${ink};font-size:12px;font-weight:700;letter-spacing:.5px;text-decoration:none;border-radius:4px">SHOP THE SALE</a>
+  <table role="presentation" width="340" cellpadding="0" cellspacing="0" align="center" style="width:100%;max-width:340px;margin:0 auto 11px;border-collapse:separate;border-spacing:0">
+    <tr><td colspan="4" align="center" style="padding:0 0 8px;color:#cce0df;font-size:13px;line-height:1.4">Have a promo code?</td></tr>
+    <tr>
+      <td width="71" style="width:71px;font-size:0;line-height:0">&nbsp;</td>
+      <td align="center" bgcolor="#ffffff" style="padding:10px 6px;border:1px solid #dfe4e5;border-radius:6px;background-color:#ffffff;color:${ink};font-size:18px;font-weight:700;letter-spacing:.4px;line-height:1.2">PUREFIRE</td>
+      <td width="7" style="width:7px;font-size:0;line-height:0">&nbsp;</td>
+      <td width="64" align="center" bgcolor="#91a2a6" style="width:64px;padding:0;border-radius:6px;background-color:#91a2a6;color:#ffffff;font-size:12px;font-weight:700;letter-spacing:.4px;line-height:1.2"><a href="${promoLanding}" aria-label="Shop with PUREFIRE promo code" style="display:block;padding:10px 4px;color:#ffffff;text-decoration:none">APPLY</a></td>
+    </tr>
+  </table>
+  <p style="margin:0 0 18px;color:#cce0df;font-size:14px;line-height:1.5">Enter this code in the promo code field at checkout to see your savings.</p>
+  <a href="${promoLanding}" style="display:inline-block;padding:12px 21px;background:#fff;color:${ink};font-size:12px;font-weight:700;letter-spacing:.5px;text-decoration:none;border-radius:4px">SHOP THE SALE</a>
 </td></tr>
 <tr><td>${send ? '<div style="display:flex;flex-wrap:wrap;flex-direction:row-reverse;width:100%">' : '<table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0"><tr>'}
   <${send ? 'div' : 'td'} class="stack" dir="ltr" ${send ? '' : 'width="50%"'} height="320" align="right" valign="top" background="${assets}newsletter/ghk-cu-cream-hero.jpg" role="img" aria-label="Pure Tide GHK-CU Copper Peptide Cream, 50mg" style="${send ? 'flex:1 1 280px;min-width:0;box-sizing:border-box;' : 'width:50%;'}height:320px;background-color:#e9e2dc;background-image:url('${assets}newsletter/ghk-cu-cream-hero.jpg');background-size:cover;background-position:center">
@@ -180,8 +189,9 @@ function render(assets, preview, send = false) {
     <p style="margin:0;color:#6b898e;font-size:11px;font-weight:700;letter-spacing:2px">NEW ARRIVAL</p>
     <h2 style="margin:18px 0 12px;color:${ink};font-size:38px;font-weight:600;letter-spacing:-1.2px;line-height:1.05">GHK-CU<br class="cream-title-break"> <span style="white-space:nowrap">Cream <span style="font-size:14px;font-weight:600;letter-spacing:0">50mg</span></span></h2>
     <p class="cream-description" style="margin:0 0 8px;color:#48656a;font-size:15px;font-weight:500;line-height:1.45">Rich texture, smooth finish</p>
-    <p style="margin:0 0 20px;color:${ink};font-size:26px;font-weight:800;line-height:1">$39.99 <span style="font-size:12px;font-weight:600">CAD</span></p>
-    <a class="cream-cta" href="https://puretide.ca/product/ghk-cu-cream" style="display:inline-block;padding:13px 18px;background-color:${ink};color:#fff;font-size:12px;font-weight:700;letter-spacing:.6px;text-decoration:none;border-radius:4px">SHOP THE CREAM</a>
+    <p style="margin:0 0 4px"><del style="color:#6b898e;font-size:14px;line-height:1.2">$39.99 CAD</del></p>
+    <p style="margin:0 0 20px;color:${ink};font-size:26px;font-weight:800;line-height:1">$29.99 <span style="font-size:12px;font-weight:600">CAD</span></p>
+    <a class="cream-cta" href="https://puretide.ca/product/ghk-cu-cream?promo=PUREFIRE" style="display:inline-block;padding:13px 18px;background-color:${ink};color:#fff;font-size:12px;font-weight:700;letter-spacing:.6px;text-decoration:none;border-radius:4px">SHOP THE CREAM</a>
   </${send ? 'div' : 'td'}>
 ${send ? '</div>' : '</tr></table>'}</td></tr>
 <tr><td class="side" style="padding:30px ${send ? '18px' : '36px'} 34px;background:#f5f8f8">

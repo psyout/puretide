@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Header from '@/components/Header';
 import FAQ from '@/components/FAQ';
-import ResearchUseDisclaimer from '@/components/ResearchUseDisclaimer';
 
 export const metadata: Metadata = {
 	title: 'FAQ | Pure Tide',

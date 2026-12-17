@@ -13,7 +13,7 @@ export default function FAQ() {
 		},
 		{
 			q: 'How are research peptides typically administered?',
-			a: 'Administration methods vary by compound and research application. In laboratory research settings, peptides are commonly reconstituted with bacteriostatic water and administered via subcutaneous or intramuscular injection. Some peptides are studied in nasal spray form (such as Semax and Selank). Oral administration is generally less studied for most peptides due to degradation in the digestive tract.\n\nPureTide products are sold as lyophilized (freeze-dried) powder for research purposes only. Read the Lyophilization section on our Learn page for more information.',
+			a: 'Administration methods vary by compound and research application. In laboratory research settings, peptides are commonly reconstituted with bacteriostatic water and administered via subcutaneous or intramuscular injection. Some peptides are studied in nasal spray form (such as Semax and Selank). Oral administration is generally less studied for most peptides due to degradation in the digestive tract.\n\nPureTide research peptides are sold as lyophilized (freeze-dried) powder for research purposes only. Read the Lyophilization section on our Learn page for more information.',
 			link: { text: 'Read about lyophilization', href: '/learn#lyophilization' },
 		},
 		{
@@ -22,7 +22,7 @@ export default function FAQ() {
 		},
 		{
 			q: 'Are peptides legal in Canada?',
-			a: 'Research peptides occupy a regulatory space in Canada that varies by compound. Many peptides are not scheduled substances and are legally purchasable for research purposes. They are not approved by Health Canada as drugs, and PureTide sells all products explicitly for research use only, not for human or animal consumption.\n\nIt is your responsibility as a purchaser to understand and comply with the regulations applicable in your jurisdiction.',
+			a: 'Research peptides occupy a regulatory space in Canada that varies by compound. Many peptides are not scheduled substances and are legally purchasable for research purposes. They are not approved by Health Canada as drugs, and PureTide sells its research peptide products for research use only, not for human or animal consumption. Topical skincare products have their own directions on their product pages.\n\nIt is your responsibility as a purchaser to understand and comply with the regulations applicable in your jurisdiction.',
 		},
 		{
 			q: 'What is BPC-157 and why is it so popular?',

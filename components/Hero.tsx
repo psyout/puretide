@@ -27,16 +27,20 @@ const standardSlides = [
 		),
 	},
 	{
+		variant: 'product' as const,
+		productImage: '/hero/ghk-cu-cream.webp',
+		eyebrow: 'New from Pure Tide',
+		title: 'GHK-CU Copper Peptide Cream',
+		description: 'A rich, silky face cream with copper peptides and squalane',
+		cta: { label: 'Shop the cream', href: '/product/ghk-cu-cream' },
+	},
+	{
 		backgroundImage: '/hero/hero-1.webp',
 		description: (
 			<>
 				<strong>Quality You Can Verify:</strong> Third-party tested in Canada. GMP-grade standards. COAs for every batch
 			</>
 		),
-	},
-	{
-		backgroundImage: '/hero/hero-4.webp',
-		description: 'Science-informed wellness, refined. Thoughtfully sourced peptides studied for recovery, clarity, and longevity',
 	},
 ];
 

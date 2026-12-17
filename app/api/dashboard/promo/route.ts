@@ -21,10 +21,12 @@ export async function POST(request: Request) {
 	if (authError) return authError;
 	try {
 		const payload = (await request.json()) as { codes?: PromoCode[] };
-		const codes = payload?.codes ?? [];
-		const normalizedCodes = codes.map((code) => code.code.trim().toUpperCase()).filter(Boolean);
-		if (new Set(normalizedCodes).size !== normalizedCodes.length) {
-			return NextResponse.json({ ok: false, error: 'Each promo code must appear only once. Put products with different rates in one code.' }, { status: 400 });
+		const codes = (payload?.codes ?? []).map((code) => ({ ...code, code: code.code.trim() })).filter((code) => code.code);
+		const normalizedCodes = codes.map((code) => code.code.toUpperCase());
+		const codeCounts = normalizedCodes.reduce<Record<string, number>>((counts, code) => ({ ...counts, [code]: (counts[code] ?? 0) + 1 }), {});
+		const duplicates = Object.keys(codeCounts).filter((code) => codeCounts[code] > 1);
+		if (duplicates.length > 0) {
+			return NextResponse.json({ ok: false, error: `Duplicate promo code${duplicates.length > 1 ? 's' : ''}: ${duplicates.join(', ')}. Each promo code must appear only once — put products with different rates in one code.` }, { status: 400 });
 		}
 		for (const code of codes) {
 			if (!Number.isFinite(code.discount) || code.discount < 0 || code.discount > 100) {

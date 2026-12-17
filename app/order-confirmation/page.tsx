@@ -59,8 +59,6 @@ type Order = {
 const paymentDetails = {
 	recipientName: 'Pure Tide Payments',
 	recipientEmail: 'orders@puretide.ca',
-	securityQuestion: 'Order number',
-	securityAnswerPrefix: '',
 	supportEmail: 'info@puretide.ca',
 };
 
@@ -69,6 +67,19 @@ const formatMoney = (value: number) =>
 		style: 'currency',
 		currency: 'CAD',
 	}).format(value);
+
+function nowMs() {
+	return Date.now();
+}
+
+function nowIso() {
+	return new Date().toISOString();
+}
+
+function isOrderStale(createdAt: string): boolean {
+	const createdAtMs = Date.parse(createdAt);
+	return Number.isFinite(createdAtMs) ? nowMs() - createdAtMs > 15 * 60 * 1000 : false;
+}
 
 async function getOrderByNumber(orderNumber: string | null): Promise<Order | null> {
 	if (!orderNumber?.trim()) return null;
@@ -95,7 +106,7 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 			try {
 				const payment = await getCurrentCardPayment(orderNumberParam, savedPaymentId);
 				returnToCart = shouldReturnToCart(payment, orderNumberParam, savedPaymentId);
-			} catch (error) {
+			} catch {
 				console.error(JSON.stringify({ label: 'card_payments:return_state_failed', orderNumber: orderNumberParam }));
 			}
 			if (returnToCart) redirect('/cart');
@@ -104,7 +115,7 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 	if (order?.paymentStatus === 'pending' && (order as unknown as Record<string, unknown>).paymentProvider === 'gatewaylinx_api' && orderNumberParam) {
 		try {
 			order = (await reconcileCardPayment(orderNumberParam, Boolean(paymentId))) as Order | null;
-		} catch (error) {
+		} catch {
 			console.error(JSON.stringify({ label: 'card_payments:return_read_failed', orderNumber: orderNumberParam }));
 		}
 	}
@@ -112,8 +123,7 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 	// Additional security: If token is valid and order exists, mark it as accessed.
 	// Gatewaylinx uses the signed token too, but its confirmation URL may be revisited after
 	// an iframe payment flow, so it remains refreshable while still requiring possession of it.
-	const isRefreshableGatewaylinxOrder =
-		order?.paymentMethod === 'creditcard' && ['gatewaylinx', 'gatewaylinx_api'].includes(String((order as unknown as Record<string, unknown>).paymentProvider));
+	const isRefreshableGatewaylinxOrder = order?.paymentMethod === 'creditcard' && ['gatewaylinx', 'gatewaylinx_api'].includes(String((order as unknown as Record<string, unknown>).paymentProvider));
 	if (isAllowed && order && token && !isRefreshableGatewaylinxOrder) {
 		// Check if this token was already used
 		if ((order as unknown as Record<string, unknown>).tokenAccessedAt) {
@@ -121,7 +131,11 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 			return (
 				<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 					<Header />
-					<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto px-6 py-24'>
+					<div
+						id='main-content'
+						tabIndex={-1}
+						role='main'
+						className='max-w-6xl mx-auto px-6 py-24'>
 						<div className='max-w-2xl mx-auto bg-mineral-white backdrop-blur-sm rounded-lg ui-border p-6 shadow-lg'>
 							<h1 className='text-4xl font-bold text-deep-tidal-teal-800 mb-6'>Link already used</h1>
 							<p className='text-deep-tidal-teal-800 mb-6'>
@@ -148,7 +162,11 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 			return (
 				<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 					<Header />
-					<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto px-6 py-24'>
+					<div
+						id='main-content'
+						tabIndex={-1}
+						role='main'
+						className='max-w-6xl mx-auto px-6 py-24'>
 						<div className='max-w-2xl mx-auto bg-mineral-white backdrop-blur-sm rounded-lg ui-border p-6 shadow-lg'>
 							<h1 className='text-4xl font-bold text-deep-tidal-teal-800 mb-6'>Payment received</h1>
 							<p className='text-deep-tidal-teal-800 mb-6'>We’ve confirmed your Interac e-Transfer payment. Your order is now being processed.</p>
@@ -178,7 +196,7 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 		// Store that this token has been used by adding a timestamp to the order
 		const orderWithTokenAccess = {
 			...(order as unknown as Record<string, unknown>),
-			tokenAccessedAt: new Date().toISOString(),
+			tokenAccessedAt: nowIso(),
 		};
 		await upsertOrderInDb(orderWithTokenAccess);
 	}
@@ -187,7 +205,11 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 		return (
 			<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 				<Header />
-				<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto px-6 py-24'>
+				<div
+					id='main-content'
+					tabIndex={-1}
+					role='main'
+					className='max-w-6xl mx-auto px-6 py-24'>
 					<div className='max-w-2xl mx-auto bg-mineral-white backdrop-blur-sm rounded-lg ui-border p-6 shadow-lg'>
 						<h1 className='text-4xl font-bold text-deep-tidal-teal-800 mb-6'>Order not found</h1>
 						<p className='text-deep-tidal-teal-800 mb-6'>We could not find a recent order. Please return to the shop.</p>
@@ -217,7 +239,11 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 				maxRefreshes={24}>
 				<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 					<Header />
-					<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto px-6 py-24'>
+					<div
+						id='main-content'
+						tabIndex={-1}
+						role='main'
+						className='max-w-6xl mx-auto px-6 py-24'>
 						<div className='max-w-2xl mx-auto bg-mineral-white backdrop-blur-sm rounded-lg ui-border p-6 shadow-lg'>
 							<h1 className='text-4xl font-bold text-deep-tidal-teal-800 mb-6'>Confirming your payment</h1>
 							<p className='text-deep-tidal-teal-800 mb-4'>
@@ -246,7 +272,11 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 		return (
 			<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 				<Header />
-				<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto px-6 py-24'>
+				<div
+					id='main-content'
+					tabIndex={-1}
+					role='main'
+					className='max-w-6xl mx-auto px-6 py-24'>
 					<div className='max-w-2xl mx-auto bg-mineral-white backdrop-blur-sm rounded-lg ui-border p-6 shadow-lg'>
 						<h1 className='text-4xl font-bold text-deep-tidal-teal-800 mb-6'>Payment not completed</h1>
 						<p className='text-deep-tidal-teal-800 mb-6'>
@@ -278,7 +308,7 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 			paymentFailure: {
 				reason: 'return_not_approved',
 				providerStatus: providerStatusRaw,
-				updatedAt: new Date().toISOString(),
+				updatedAt: nowIso(),
 			},
 		} as Record<string, unknown>);
 		order = { ...(order as Order), paymentStatus: 'failed' };
@@ -290,7 +320,11 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 			return (
 				<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 					<Header />
-					<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto px-6 py-24'>
+					<div
+						id='main-content'
+						tabIndex={-1}
+						role='main'
+						className='max-w-6xl mx-auto px-6 py-24'>
 						<div className='max-w-2xl mx-auto bg-mineral-white rounded-lg ui-border p-6 shadow-lg'>
 							<h1 className='text-4xl font-bold text-deep-tidal-teal-800 mb-6'>Payment under review</h1>
 							<p className='text-deep-tidal-teal-800 mb-4'>We need to verify this card payment before processing your order. Please do not pay again.</p>
@@ -300,13 +334,16 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 				</div>
 			);
 		}
-		const createdAtMs = Date.parse(order.createdAt);
-		const isStale = Number.isFinite(createdAtMs) ? Date.now() - createdAtMs > 15 * 60 * 1000 : false;
+		const isStale = isOrderStale(order.createdAt);
 		if (isDigipayOrder && isStale && paymentProvider !== 'gatewaylinx_api') {
 			return (
 				<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 					<Header />
-					<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto px-6 py-24'>
+					<div
+						id='main-content'
+						tabIndex={-1}
+						role='main'
+						className='max-w-6xl mx-auto px-6 py-24'>
 						<div className='max-w-2xl mx-auto bg-mineral-white backdrop-blur-sm rounded-lg ui-border p-6 shadow-lg'>
 							<h1 className='text-4xl font-bold text-deep-tidal-teal-800 mb-6'>Payment not confirmed</h1>
 							<p className='text-deep-tidal-teal-800 mb-6'>
@@ -338,7 +375,11 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 					maxRefreshes={24}>
 					<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 						<Header />
-						<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto px-6 py-24'>
+						<div
+							id='main-content'
+							tabIndex={-1}
+							role='main'
+							className='max-w-6xl mx-auto px-6 py-24'>
 							<div className='max-w-2xl mx-auto bg-mineral-white backdrop-blur-sm rounded-lg ui-border p-6 shadow-lg'>
 								<h1 className='text-4xl font-bold text-deep-tidal-teal-800 mb-6'>Processing your payment</h1>
 								<p className='text-deep-tidal-teal-800 mb-4'>
@@ -405,7 +446,7 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 					);
 
 					if (firstName && lastName && email && amountExpected) {
-						const startedAt = Date.now();
+						const startedAt = nowMs();
 						console.info(
 							JSON.stringify({
 								label: 'order_confirmation:etransfer:bluepeak_checkout_start',
@@ -423,7 +464,7 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 							JSON.stringify({
 								label: 'order_confirmation:etransfer:bluepeak_checkout_success',
 								orderNumber: String(order.orderNumber ?? ''),
-								durationMs: Date.now() - startedAt,
+								durationMs: nowMs() - startedAt,
 								status: String(checkout.status ?? ''),
 								hasCheckoutId: Boolean(String(checkout.checkout_id ?? '').trim()),
 								hasDepositEmail: Boolean(String(checkout.deposit_email ?? '').trim()),
@@ -478,7 +519,11 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 			return (
 				<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 					<Header />
-					<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto px-6 py-24'>
+					<div
+						id='main-content'
+						tabIndex={-1}
+						role='main'
+						className='max-w-6xl mx-auto px-6 py-24'>
 						<div className='max-w-2xl mx-auto bg-mineral-white backdrop-blur-sm rounded-lg ui-border p-6 shadow-lg'>
 							<h1 className='text-4xl font-bold text-deep-tidal-teal-800 mb-6'>Interac e-Transfer required</h1>
 							<p className='text-deep-tidal-teal-800 mb-4'>Your order was received. Please send an Interac e-Transfer using the details below.</p>
@@ -550,7 +595,11 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 		return (
 			<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 				<Header />
-				<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto px-6 py-24'>
+				<div
+					id='main-content'
+					tabIndex={-1}
+					role='main'
+					className='max-w-6xl mx-auto px-6 py-24'>
 					<div className='max-w-2xl mx-auto bg-mineral-white backdrop-blur-sm rounded-lg ui-border p-6 shadow-lg'>
 						<h1 className='text-4xl font-bold text-deep-tidal-teal-800 mb-6'>Order received</h1>
 						<p className='text-deep-tidal-teal-800 mb-4'>Your order was received and is awaiting payment confirmation.</p>
@@ -568,18 +617,21 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 	if (order.paymentStatus === 'failed') {
 		const cardMessage = ((order as unknown as Record<string, unknown>).cardPayments as { cardholderMessage?: { headline?: string; guidance?: string } } | undefined)?.cardholderMessage;
 		const headline = typeof cardMessage?.headline === 'string' ? cardMessage.headline : 'Payment not completed';
-		const guidance = typeof cardMessage?.guidance === 'string'
-			? cardMessage.guidance
-			: 'Your order was received, but the payment was not completed. No charge was captured. Please try again or contact support if you need help.';
+		const guidance =
+			typeof cardMessage?.guidance === 'string'
+				? cardMessage.guidance
+				: 'Your order was received, but the payment was not completed. No charge was captured. Please try again or contact support if you need help.';
 		return (
 			<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 				<Header />
-				<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto px-6 py-24'>
+				<div
+					id='main-content'
+					tabIndex={-1}
+					role='main'
+					className='max-w-6xl mx-auto px-6 py-24'>
 					<div className='max-w-2xl mx-auto bg-mineral-white backdrop-blur-sm rounded-lg ui-border p-6 shadow-lg'>
 						<h1 className='text-4xl font-bold text-deep-tidal-teal-800 mb-6'>{headline}</h1>
-						<p className='text-deep-tidal-teal-800 mb-6'>
-							{guidance}
-						</p>
+						<p className='text-deep-tidal-teal-800 mb-6'>{guidance}</p>
 						<div className='flex flex-col sm:flex-row gap-3'>
 							<Link
 								href='/checkout'
@@ -603,7 +655,11 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 		return (
 			<div className='min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 				<Header />
-				<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto px-6 py-24'>
+				<div
+					id='main-content'
+					tabIndex={-1}
+					role='main'
+					className='max-w-6xl mx-auto px-6 py-24'>
 					<div className='max-w-2xl mx-auto bg-mineral-white backdrop-blur-sm rounded-lg ui-border p-6 shadow-lg'>
 						<h1 className='text-4xl font-bold text-deep-tidal-teal-800 mb-6'>Payment not completed</h1>
 						<p className='text-deep-tidal-teal-800 mb-6'>
@@ -637,7 +693,6 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 	});
 	const paymentMethod = confirmedOrder.paymentMethod;
 	const isCreditCardOrder = paymentMethod === 'creditcard';
-	const securityAnswer = `${paymentDetails.securityAnswerPrefix}${orderNumber}`;
 	const shippingLabel = confirmedOrder.shippingMethod === 'express' ? 'Express Shipping' : '';
 	const billingAddressLines = [
 		`${confirmedOrder.customer.firstName} ${confirmedOrder.customer.lastName}`,
@@ -663,7 +718,11 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 				paymentMethod={confirmedOrder.paymentMethod ?? undefined}
 			/>
 			<Header />
-			<div id='main-content' tabIndex={-1} role='main' className='max-w-6xl mx-auto pt-40 pb-6 py-24'>
+			<div
+				id='main-content'
+				tabIndex={-1}
+				role='main'
+				className='max-w-6xl mx-auto pt-40 pb-6 py-24'>
 				<div className='max-w-4xl mx-auto bg-mineral-white backdrop-blur-sm rounded-lg ui-border p-6 shadow-lg'>
 					<h1 className='text-4xl font-bold mb-8 text-deep-tidal-teal-800'>Thank you. Your order has been received.</h1>
 					<p className='text-deep-tidal-teal-800 mb-8'>
@@ -790,15 +849,15 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
 						</div>
 					</div>
 
-			<OrderConfirmationSurvey
-				orderNumber={orderNumber}
-				customerEmail={confirmedOrder.customer.email}
-				confirmationToken={token ?? ''}
-			/>
+					<OrderConfirmationSurvey
+						orderNumber={orderNumber}
+						customerEmail={confirmedOrder.customer.email}
+						confirmationToken={token ?? ''}
+					/>
 
 					<div className='mt-8 pt-6 border-t border-deep-tidal-teal/10 text-xs text-deep-tidal-teal-600 space-y-2'>
 						<p>Your personal data will be used to process your order, support your experience on this website, and for other purposes described in our privacy policy.</p>
-						<p>Products are for research use only and are not intended for human or animal consumption.</p>
+						<p>Research peptide products are for research use only and are not intended for human or animal consumption. Follow the directions on topical skincare products.</p>
 					</div>
 					<div className='mt-8'>
 						<Link

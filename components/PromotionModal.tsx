@@ -26,7 +26,7 @@ export default function PromotionModal({ campaign }: PromotionModalProps) {
 	const close = useCallback(() => setIsOpen(false), []);
 	const dialogRef = useDialogFocus<HTMLDivElement>(isOpen, close);
 	const backgroundImage = campaign.backgroundImage?.trim() || '';
-	const hasBackgroundImage = true;
+	const hasBackgroundImage = Boolean(backgroundImage);
 	const { primary, accent } = titleParts(campaign.title);
 
 	const excluded = useMemo(() => {
@@ -66,7 +66,7 @@ export default function PromotionModal({ campaign }: PromotionModalProps) {
 
 	const backgroundStyle = hasBackgroundImage
 		? {
-				backgroundImage: `linear-gradient(180deg, rgba(3, 20, 36, 0.15), rgba(2, 17, 31, 0.25)), url(/promotions/summer-sale.jpeg)`,
+				backgroundImage: `linear-gradient(180deg, rgba(3, 20, 36, 0.15), rgba(2, 17, 31, 0.25)), url(${backgroundImage})`,
 				backgroundSize: 'cover',
 				backgroundPosition: 'center',
 			}

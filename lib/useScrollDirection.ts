@@ -1,38 +1,37 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+
+function subscribeToMobile(onStoreChange: () => void) {
+	const m = window.matchMedia('(max-width: 768px)');
+	m.addEventListener('change', onStoreChange);
+	return () => m.removeEventListener('change', onStoreChange);
+}
+
+function getIsMobile() {
+	return window.matchMedia('(max-width: 768px)').matches;
+}
 
 export function useScrollDirection() {
 	const [isScrollingUp, setIsScrollingUp] = useState(true);
-	const [lastScrollY, setLastScrollY] = useState(0);
-	const [isMobile, setIsMobile] = useState(false);
+	const lastScrollYRef = useRef(0);
+	const isMobile = useSyncExternalStore(subscribeToMobile, getIsMobile, () => false);
 
 	useEffect(() => {
-		const m = window.matchMedia('(max-width: 768px)');
-		setIsMobile(m.matches);
-		const fn = () => setIsMobile(m.matches);
-		m.addEventListener('change', fn);
-		return () => m.removeEventListener('change', fn);
-	}, []);
+		if (isMobile) return;
 
-	useEffect(() => {
-		if (isMobile) {
-			setIsScrollingUp(true);
-			return;
-		}
-
-		setLastScrollY(window.scrollY);
+		lastScrollYRef.current = window.scrollY;
 
 		const handleScroll = () => {
 			const currentScrollY = window.scrollY;
-			const direction = currentScrollY > lastScrollY ? 'down' : 'up';
+			const direction = currentScrollY > lastScrollYRef.current ? 'down' : 'up';
 			setIsScrollingUp(direction === 'up');
-			setLastScrollY(currentScrollY);
+			lastScrollYRef.current = currentScrollY;
 		};
 
 		window.addEventListener('scroll', handleScroll, { passive: true });
 		return () => window.removeEventListener('scroll', handleScroll);
-	}, [lastScrollY, isMobile]);
+	}, [isMobile]);
 
-	return isScrollingUp;
+	return isMobile || isScrollingUp;
 }

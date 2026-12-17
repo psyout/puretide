@@ -285,7 +285,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 												<button
 													onClick={item.quantity === 1 ? () => removeFromCart(item.id) : () => updateQuantity(item.id, item.quantity - 1, availableStock)}
 													className='p-1.5 text-deep-tidal-teal-800 hover:bg-deep-tidal-teal/10 transition-colors'
-													aria-label={item.quantity === 1 ? `Remove ${itemDisplayName} from cart` : `Decrease ${itemDisplayName} quantity`}>
+													aria-label={item.quantity === 1 ? `Decrease ${itemDisplayName} quantity to zero and remove from cart` : `Decrease ${itemDisplayName} quantity`}>
 													<span className='w-4 h-4 flex items-center justify-center text-base font-medium'>−</span>
 												</button>
 												<span className='w-12 px-2 py-1 text-center text-deep-tidal-teal-800 border-x border-deep-tidal-teal/10 font-medium text-sm'>
@@ -369,7 +369,7 @@ export default function CartClient({ products, stockUnavailable }: CartClientPro
 																item.quantity === 1 ? () => removeFromCart(item.id) : () => updateQuantity(item.id, item.quantity - 1, availableStock)
 															}
 															className='p-1.5 text-deep-tidal-teal-800 hover:bg-deep-tidal-teal/10 transition-colors'
-													aria-label={item.quantity === 1 ? `Remove ${itemDisplayName} from cart` : `Decrease ${itemDisplayName} quantity`}>
+															aria-label={item.quantity === 1 ? `Decrease ${itemDisplayName} quantity to zero and remove from cart` : `Decrease ${itemDisplayName} quantity`}>
 															<span className='w-4 h-4 flex items-center justify-center text-base font-medium'>−</span>
 														</button>
 														<span className='w-12 px-2 py-1 text-center text-deep-tidal-teal-800 border-x border-deep-tidal-teal/10 font-medium text-sm'>

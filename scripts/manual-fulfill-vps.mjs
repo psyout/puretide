@@ -3,7 +3,6 @@
 // Script to manually fulfill an order by directly updating the database
 // This script is meant to be run on the VPS
 import { readFileSync, existsSync } from 'fs';
-import { join } from 'path';
 import initSqlJs from 'sql.js';
 
 const DB_PATH = process.env.ORDERS_DB_PATH || '/var/www/puretide/data/orders.sqlite';

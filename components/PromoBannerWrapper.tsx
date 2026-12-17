@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import PromoBanner from './PromoBanner';
 import EmailCaptureModal from './EmailCaptureModal';
@@ -20,16 +20,16 @@ export default function PromoBannerWrapper({ enabled = false, newsletterOfferEna
 	const [isModalOpen, setIsModalOpen] = useState(false);
 	const ctaButtonRef = useRef<HTMLButtonElement>(null);
 	const topStackRef = useRef<HTMLDivElement>(null);
-	const [isCollapsed, setIsCollapsed] = useState(false);
+	const [isCollapsed, setIsCollapsed] = useState(
+		() => typeof window !== 'undefined' && localStorage.getItem(PROMO_BANNER_SUBSCRIBED_KEY) === 'true'
+	);
 	const [collapsePending, setCollapsePending] = useState(false);
-	const [isMounted, setIsMounted] = useState(false);
+	const isMounted = useSyncExternalStore(
+		() => () => {},
+		() => true,
+		() => false
+	);
 	const isScrollingUp = useScrollDirection();
-
-	useEffect(() => {
-		setIsMounted(true);
-		const subscribed = localStorage.getItem(PROMO_BANNER_SUBSCRIBED_KEY);
-		setIsCollapsed(subscribed === 'true');
-	}, []);
 
 	useEffect(() => {
 		if (!isMounted || !topStackRef.current) return;
@@ -73,7 +73,7 @@ export default function PromoBannerWrapper({ enabled = false, newsletterOfferEna
 						<Header stacked />
 					</>
 				) : (
-					<Header />
+					<Header stacked />
 				)}
 			</div>
 			<EmailCaptureModal

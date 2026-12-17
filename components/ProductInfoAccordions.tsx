@@ -9,6 +9,7 @@ interface ProductInfoAccordionsProps {
 	details?: string;
 	ingredients?: string;
 	freeShippingThreshold: number;
+	researchUseOnly?: boolean;
 }
 
 const RESEARCH_USE_NOTICE =
@@ -20,24 +21,95 @@ function IngredientList({ value }: { value: string }) {
 		.map((line) => line.trim())
 		.filter(Boolean);
 
+	const formulaRows = rows.map((line) => line.match(/^(.+?)\s+((?:Approx\.?\s*)?\d.*)$/));
+	const hasCopperFormula = rows.some((line) => /GHK-Cu Copper Peptide/i.test(line));
+	const baseIngredients = [
+		'Aqua (Water)',
+		'Carbomer',
+		'Cetyl Alcohol',
+		'Cocos Nucifera (Coconut) Oil',
+		'Diazolidinyl Urea',
+		'Dimethicone',
+		'Glycerin',
+		'Glyceryl Stearate',
+		'Helianthus Annuus (Sunflower) Seed Oil',
+		'Propylene Glycol',
+		'Propylparaben',
+		'Soluble Collagen',
+		'Squalane',
+		'Stearic Acid',
+		'Stearyl Alcohol',
+		'Tocopheryl Acetate (Vitamin E)',
+		'Triethanolamine',
+	];
+	const ingredientColumnBreak = Math.ceil(baseIngredients.length / 2);
+	const ingredientColumns = [baseIngredients.slice(0, ingredientColumnBreak), baseIngredients.slice(ingredientColumnBreak)];
+
 	return (
-		<dl className='overflow-hidden'>
-			{rows.map((line, index) => {
-				const parts = line.match(/^(.+?)\s+((?:Approx\.?\s*)?\d.*)$/);
-				return (
-					<div
-						key={`${line}-${index}`}
-						className='grid gap-1 py-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] sm:gap-4'>
-						<dt className='break-words font-bold text-deep-tidal-teal-900 border-b border-deep-tidal-teal/10'>{parts?.[1] ?? line}</dt>
-						{parts && <dd className='break-words text-deep-tidal-teal-800 border-b border-deep-tidal-teal/10'>{parts[2]}</dd>}
+		<div className='space-y-5 sm:space-y-7'>
+			<section aria-labelledby='formula-details-heading'>
+				{hasCopperFormula && (
+					<p className='text-sm leading-6 text-deep-tidal-teal-600'>
+						The reference gives 200 mg and 10% without specifying the basis for either figure. Confirm the amount per jar, percentage basis and full formula with the Pure Tide
+						supplier
+					</p>
+				)}
+				<h3
+					id='formula-details-heading'
+					className='mt-3 rounded-lg bg-[#08789f] px-4 py-2.5 text-[1rem] font-bold text-white sm:text-[1rem]'>
+					Formula details
+				</h3>
+				<div className='mt-3 min-w-0 overflow-hidden'>
+					<table className='w-full table-fixed text-left text-sm sm:text-base'>
+						<tbody>
+							{formulaRows.map(
+								(parts, index) =>
+									parts && (
+										<tr
+											key={`${rows[index]}-${index}`}
+											className={`border-b border-deep-tidal-teal/10 ${index === formulaRows.length - 1 ? 'border-deep-tidal-teal/20' : ''}`}>
+											<th
+												scope='row'
+												className='break-words px-2 py-3 font-bold text-deep-tidal-teal-900 sm:px-3'>
+												{parts[1]}
+											</th>
+											<td className='break-words px-2 py-3 text-deep-tidal-teal-800 sm:px-3'>{parts[2]}</td>
+										</tr>
+									),
+							)}
+						</tbody>
+					</table>
+				</div>
+			</section>
+			{hasCopperFormula && (
+				<section aria-labelledby='base-ingredients-heading'>
+					<h3
+						id='base-ingredients-heading'
+						className='rounded-lg bg-[#078b98] px-4 py-2.5 text-[1rem] font-bold text-white sm:text-[1rem]'>
+						Base ingredients from reference
+					</h3>
+					<div className='mt-3 grid grid-cols-1 rounded-lg border-deep-tidal-teal/10 px-4 text-sm leading-6 text-deep-tidal-teal-800 sm:grid-cols-2 sm:p-5'>
+						{ingredientColumns.map((column, columnIndex) => (
+							<ul
+								key={columnIndex}
+								className={`divide-y divide-deep-tidal-teal/10 ${columnIndex === 1 ? 'sm:border-l sm:border-deep-tidal-teal/10 sm:pl-5' : 'sm:pr-5'}`}>
+								{column.map((ingredient) => (
+									<li
+										key={ingredient}
+										className='break-words py-2'>
+										{ingredient}
+									</li>
+								))}
+							</ul>
+						))}
 					</div>
-				);
-			})}
-		</dl>
+				</section>
+			)}
+		</div>
 	);
 }
 
-export default function ProductInfoAccordions({ details, ingredients, freeShippingThreshold }: ProductInfoAccordionsProps) {
+export default function ProductInfoAccordions({ details, ingredients, freeShippingThreshold, researchUseOnly = true }: ProductInfoAccordionsProps) {
 	const [openSection, setOpenSection] = useState<ProductInfoSection | null>('details');
 	const visibleIngredients = ingredients?.trim();
 
@@ -56,11 +128,7 @@ export default function ProductInfoAccordions({ details, ingredients, freeShippi
 					},
 				]
 			: []),
-		{
-			id: 'research',
-			label: 'Research use only',
-			content: <p>{RESEARCH_USE_NOTICE}</p>,
-		},
+		...(researchUseOnly ? [{ id: 'research' as const, label: 'Research use only', content: <p>{RESEARCH_USE_NOTICE}</p> }] : []),
 		{
 			id: 'shipping',
 			label: 'Shipping',
@@ -121,7 +189,7 @@ export default function ProductInfoAccordions({ details, ingredients, freeShippi
 							<div className='overflow-hidden'>
 								<div
 									id={panelId}
-									className='border-t border-deep-tidal-teal/10 px-5 pb-4 pt-4 text-[0.9rem] md:text-[0.95rem] text-pretty leading-7 text-deep-tidal-teal-700 text'>
+									className='border-t border-deep-tidal-teal/10 px-5 pb-4 pt-2 text-[0.9rem] md:text-[0.95rem] text-pretty leading-7 text-deep-tidal-teal-700 text'>
 									{section.content}
 								</div>
 							</div>

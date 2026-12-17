@@ -18,7 +18,7 @@ const steps = [
 
 const principles = [
 	'Your audience must be 19 or older',
-	'Puretide products must be presented strictly for laboratory research use',
+	'PureTide research peptide products must be presented strictly for laboratory research use',
 	'No dosing guidance, personal-use claims, or medical promises',
 	'Be clear about your affiliate relationship whenever you share your code',
 ];

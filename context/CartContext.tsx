@@ -6,6 +6,7 @@ import { getDiscountedPrice } from '@/lib/pricing';
 import { getSalePrice } from '@/lib/promo';
 import { useScheduledPromotion } from '@/lib/useScheduledPromotion';
 import { CART_PROMO_STORAGE_KEY } from '@/lib/cartPromo';
+import { trackCart } from '@/lib/matomoCommerce';
 
 export type PaymentMethod = 'etransfer' | 'creditcard';
 
@@ -118,8 +119,11 @@ export function CartProvider({ children, automaticPromotion: automaticPromotionP
 	useEffect(() => {
 		if (isInitialized && typeof window !== 'undefined') {
 			localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+			trackCart(cartItems, getItemPrice);
 		}
-	}, [cartItems, isInitialized]);
+	// Price is derived from the current promotion, so update Matomo when it changes.
+	// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [cartItems, isInitialized, automaticPromotion]);
 
 	const addToCart = (product: Product, quantity = 1, options?: { openDrawer?: boolean }) => {
 		const rawId = String(product.id ?? '').trim();

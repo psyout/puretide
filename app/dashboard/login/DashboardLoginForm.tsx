@@ -67,7 +67,7 @@ export default function DashboardLoginForm({ auth0Configured }: DashboardLoginFo
 							{signInUnavailable ? (
 								<div className='mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-4'>
 									<p className='text-sm font-semibold text-amber-900'>Sign-in is temporarily unavailable</p>
-									<p className='mt-1 text-sm leading-5 text-amber-800'>Please contact the site administrator or try again shortly.</p>
+									<p className='mt-1 text-sm leading-5 text-amber-800'>Please contact the site administrator or try again shortly</p>
 								</div>
 							) : (
 								<a

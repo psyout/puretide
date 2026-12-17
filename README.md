@@ -70,6 +70,8 @@ privacy-shop/
 
 The App Router renders server components by default, with client components for the interactive cart and checkout. `context/CartContext.tsx` persists cart state in `localStorage`.
 
+Matomo loads only on `puretide.ca` and `www.puretide.ca`. Cart changes send full Ecommerce cart updates, and checkout sends non-personal step/error events. The `matomo-orders` cron sends paid orders from the server so delayed e-Transfers are included. Set `MATOMO_ECOMMERCE_START_AT` to the UTC ISO timestamp at which paid-order reporting should begin (for example `2026-12-18T00:00:00Z`), then deploy the code and cron together. This prevents an accidental historical backfill. The cron requires the existing `CRON_SECRET` and stores a delivered flag on each order. Before using client reports, verify one paid card order, one paid e-Transfer, and an abandoned cart against the live Matomo Ecommerce report. Server-delivered orders currently count revenue but do not retain the visitor's original acquisition attribution.
+
 Checkout requests are recalculated and validated on the server. The server does not trust product prices, discounts, shipping costs, or totals supplied by the browser. An idempotency key reduces duplicate order submissions.
 
 ### Orders and fulfillment

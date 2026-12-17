@@ -4,8 +4,8 @@ export default function TermsContent() {
 			<section>
 				<h3 className='text-lg font-bold mb-2'>1. Introduction</h3>
 				<p className='text-sm leading-relaxed'>
-					Welcome to Pure Tide, a Canadian-owned company located in British Columbia, dedicated to providing high-purity, lab-tested peptides for research purposes only. By accessing
-					our website or purchasing our products, you agree to be bound by these Terms and Conditions, which govern the use of our site and the purchase of our research-grade peptides.
+					Welcome to Pure Tide, a Canadian-owned company located in British Columbia, offering research-grade peptides and topical skincare products. By accessing
+					our website or purchasing our products, you agree to be bound by these Terms and Conditions, which govern the use of our site and the purchase of our products.
 					These terms protect both you, as a researcher or wellness enthusiast, and Pure Tide, ensuring a transparent and trustworthy experience. If you do not agree with these terms,
 					please refrain from using our website or services.
 				</p>
@@ -14,8 +14,8 @@ export default function TermsContent() {
 			<section>
 				<h3 className='text-lg font-bold mb-2'>2. Research Use Only</h3>
 				<p className='text-sm leading-relaxed'>
-					All peptides offered by Pure Tide are for research use only and are not intended for human or animal consumption. They are not intended for medical, therapeutic, or veterinary
-					use. By purchasing, you confirm that you are a qualified researcher or individual conducting legitimate scientific studies. It is your responsibility to ensure compliance with
+					Research peptide products offered by Pure Tide are for research use only and are not intended for human or animal consumption. Topical skincare products have their own directions on their product pages. Research peptides are not intended for medical, therapeutic, or veterinary
+					use. By purchasing research peptide products, you confirm that you are a qualified researcher or individual conducting legitimate scientific studies. It is your responsibility to ensure compliance with
 					all applicable local, national, or international laws regarding the purchase, possession, and use of research peptides.
 				</p>
 			</section>
@@ -25,7 +25,7 @@ export default function TermsContent() {
 				<p className='text-sm leading-relaxed mb-2'>To use our website or purchase our products, you must:</p>
 				<ul className='text-sm leading-relaxed list-disc pl-5 space-y-1'>
 					<li>Be at least 19 years of age, aligning with the age of majority in British Columbia for purchasing research chemicals.</li>
-					<li>Use our products solely for lawful research purposes in controlled laboratory settings (e.g., in vitro studies or animal models).</li>
+					<li>Use research peptide products solely for lawful research purposes in controlled laboratory settings (e.g., in vitro studies or animal models).</li>
 					<li>Refrain from engaging in any unlawful, abusive, or harmful activities on our website, including attempting to misuse peptides for non-research purposes.</li>
 				</ul>
 				<p className='text-sm leading-relaxed mt-2'>Pure Tide reserves the right to refuse service or cancel orders if we suspect misuse, fraud, or violation of these terms.</p>

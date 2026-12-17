@@ -86,6 +86,12 @@ const getPromoKind = (promo: PromoCode): PromoCodeKind => {
 	return 'general';
 };
 
+const prunePromoProductDiscounts = (promo: PromoCode): PromoCode => {
+	const productIds = promo.productIds ?? [];
+	const productDiscounts = Object.fromEntries(Object.entries(promo.productDiscounts ?? {}).filter(([id]) => productIds.includes(id)));
+	return { ...promo, productDiscounts };
+};
+
 const buildNewProduct = (fallbackImage: string): Product => {
 	const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `p_${Date.now()}`;
 	return {
@@ -364,7 +370,7 @@ export default function StockDashboardPage() {
 				const data = (await response.json()) as { ok?: boolean; codes?: PromoCode[]; error?: string };
 				if (cancelled) return;
 				if (response.ok && data.ok && data.codes) {
-					setPromoCodes(data.codes.map((promo) => ({ ...promo, kind: getPromoKind(promo) })));
+					setPromoCodes(data.codes.map((promo) => prunePromoProductDiscounts({ ...promo, kind: getPromoKind(promo) })));
 				} else {
 					setPromoCodesError(data.error ?? 'Failed to load promo codes.');
 				}
@@ -742,7 +748,7 @@ export default function StockDashboardPage() {
 		const response = await fetch('/api/dashboard/promo', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ codes: promoCodes.filter((p) => p.code.trim()) }),
+			body: JSON.stringify({ codes: promoCodes.filter((p) => p.code.trim()).map(prunePromoProductDiscounts) }),
 			credentials: 'include',
 		});
 		const data = (await response.json()) as { ok?: boolean; error?: string };

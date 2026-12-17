@@ -20,8 +20,6 @@ export default function AffiliatesPanel() {
 
 	useEffect(() => {
 		let cancelled = false;
-		setLoading(true);
-		setError(null);
 		(async () => {
 			try {
 				const response = await fetch(`/api/dashboard/affiliates?month=${encodeURIComponent(month)}`, { credentials: 'include', cache: 'no-store' });
@@ -56,7 +54,13 @@ export default function AffiliatesPanel() {
 					<input
 						type='month'
 						value={month}
-						onChange={(event) => setMonth(event.target.value)}
+						onChange={(event) => {
+							const nextMonth = event.target.value;
+							if (nextMonth === month) return;
+							setLoading(true);
+							setError(null);
+							setMonth(nextMonth);
+						}}
 						className='bg-transparent text-sm font-medium text-[#2f2f2f] outline-none'
 					/>
 				</label>

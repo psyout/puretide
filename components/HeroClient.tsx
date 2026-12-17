@@ -1,18 +1,19 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useSyncExternalStore, useCallback } from 'react';
 import Image from 'next/image';
 import { LoaderCircle, ShoppingBag } from 'lucide-react';
 import LogoHorizontal from './LogoHorizotal';
 
 type HeroSlide = {
 	backgroundImage?: string;
+	productImage?: string;
 	video?: {
 		src: string;
 		mobileSrc?: string;
 		poster: string;
 	};
-	variant?: 'default' | 'sale';
+	variant?: 'default' | 'sale' | 'product';
 	eyebrow?: string;
 	title?: string;
 	offer?: string;
@@ -24,38 +25,38 @@ type HeroClientProps = {
 	slides: HeroSlide[];
 };
 
+function useMediaQuery(query: string): boolean {
+	const subscribe = useCallback(
+		(onStoreChange: () => void) => {
+			const mediaQueryList = window.matchMedia(query);
+			mediaQueryList.addEventListener('change', onStoreChange);
+			return () => mediaQueryList.removeEventListener('change', onStoreChange);
+		},
+		[query],
+	);
+	return useSyncExternalStore(
+		subscribe,
+		() => window.matchMedia(query).matches,
+		() => false,
+	);
+}
+
 export default function HeroClient({ slides }: HeroClientProps) {
 	const [currentIndex, setCurrentIndex] = useState(0);
-	const [isMobile, setIsMobile] = useState(false);
+	const isMobile = useMediaQuery('(max-width: 639px)');
 	const [readyVideos, setReadyVideos] = useState<Set<string>>(() => new Set());
-	const [showVideoLoader, setShowVideoLoader] = useState(false);
+	const [videoLoaderFor, setVideoLoaderFor] = useState<string | null>(null);
 	const [isPaused, setIsPaused] = useState(false);
-	const [reduceMotion, setReduceMotion] = useState(false);
-
-	useEffect(() => {
-		const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-		setReduceMotion(preference.matches);
-		const update = () => setReduceMotion(preference.matches);
-		preference.addEventListener('change', update);
-		return () => preference.removeEventListener('change', update);
-	}, []);
+	const reduceMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
 
 	useEffect(() => {
 		if (slides.length <= 1 || isPaused || reduceMotion) return;
 		const interval = setInterval(() => {
 			setCurrentIndex((prevIndex) => (prevIndex + 1) % slides.length);
-		}, 7000);
+		}, 5000);
 
 		return () => clearInterval(interval);
 	}, [slides.length, isPaused, reduceMotion]);
-
-	useEffect(() => {
-		const m = window.matchMedia('(max-width: 639px)');
-		setIsMobile(m.matches);
-		const fn = () => setIsMobile(m.matches);
-		m.addEventListener('change', fn);
-		return () => m.removeEventListener('change', fn);
-	}, []);
 
 	const goToSlide = (index: number) => {
 		setIsPaused(true);
@@ -74,9 +75,11 @@ export default function HeroClient({ slides }: HeroClientProps) {
 
 	const currentSlide = slides[currentIndex];
 	const isSaleSlide = currentSlide.variant === 'sale';
+	const isProductSlide = currentSlide.variant === 'product';
 	const hasMultipleSlides = slides.length > 1;
 	const currentVideoSrc = currentSlide.video?.src;
 	const currentVideoReady = !currentVideoSrc || readyVideos.has(currentVideoSrc);
+	const showVideoLoader = videoLoaderFor !== null && videoLoaderFor === currentVideoSrc && !currentVideoReady;
 
 	useEffect(() => {
 		document.querySelectorAll<HTMLVideoElement>('.hero-section video').forEach((video) => {
@@ -87,11 +90,10 @@ export default function HeroClient({ slides }: HeroClientProps) {
 	}, [currentIndex, isPaused, reduceMotion]);
 
 	useEffect(() => {
-		setShowVideoLoader(false);
 		if (!currentVideoSrc || currentVideoReady) return;
 
-		const showTimeout = window.setTimeout(() => setShowVideoLoader(true), 500);
-		const hideTimeout = window.setTimeout(() => setShowVideoLoader(false), 12000);
+		const showTimeout = window.setTimeout(() => setVideoLoaderFor(currentVideoSrc), 500);
+		const hideTimeout = window.setTimeout(() => setVideoLoaderFor(null), 12000);
 		return () => {
 			window.clearTimeout(showTimeout);
 			window.clearTimeout(hideTimeout);
@@ -105,7 +107,7 @@ export default function HeroClient({ slides }: HeroClientProps) {
 			next.add(src);
 			return next;
 		});
-		setShowVideoLoader(false);
+		setVideoLoaderFor(null);
 	};
 
 	return (
@@ -113,12 +115,14 @@ export default function HeroClient({ slides }: HeroClientProps) {
 			aria-label='Featured content'
 			aria-roledescription='carousel'
 			onFocusCapture={() => setIsPaused(true)}
-			className='hero-section relative h-[100svh] w-full overflow-hidden'>
+			className={`hero-section relative w-full overflow-hidden ${isProductSlide ? 'h-auto' : 'h-[max(100svh,48rem)] sm:h-[100svh]'}`}>
 			{/* Background image/video slider */}
-			<div className='absolute inset-0 w-full h-full' aria-hidden='true'>
+			<div
+				className='absolute inset-0 w-full h-full'
+				aria-hidden='true'>
 				{slides.map((slide, index) => (
 					<div
-						key={slide.backgroundImage || slide.video?.src}
+						key={slide.productImage || slide.backgroundImage || slide.video?.src}
 						data-active-slide={index === currentIndex}
 						aria-hidden={index !== currentIndex}
 						inert={index !== currentIndex}
@@ -142,7 +146,7 @@ export default function HeroClient({ slides }: HeroClientProps) {
 									playsInline
 									preload={index === currentIndex ? 'metadata' : 'none'}
 									onCanPlay={() => markVideoReady(slide.video!.src)}
-									onError={() => setShowVideoLoader(false)}
+									onError={() => setVideoLoaderFor(null)}
 									className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${readyVideos.has(slide.video.src) ? 'opacity-100' : 'opacity-0'}`}>
 									{slide.video.mobileSrc ? (
 										<source
@@ -155,7 +159,12 @@ export default function HeroClient({ slides }: HeroClientProps) {
 										src={slide.video.src}
 										type='video/mp4'
 									/>
-									<track kind='captions' src='/hero/silent-captions.vtt' srcLang='en' label='English' />
+									<track
+										kind='captions'
+										src='/hero/silent-captions.vtt'
+										srcLang='en'
+										label='English'
+									/>
 								</video>
 							</>
 						) : slide.backgroundImage ? (
@@ -203,7 +212,38 @@ export default function HeroClient({ slides }: HeroClientProps) {
 			</div>
 
 			{/* Text overlay */}
-			{isSaleSlide ? (
+			{isProductSlide && currentSlide.productImage ? (
+				<div
+					className='relative z-10 grid min-h-[max(100svh,48rem)] grid-rows-[auto_1fr] bg-deep-tidal-teal-700 sm:min-h-[100svh] sm:grid-cols-2 sm:grid-rows-1'
+					style={{ paddingTop: 'var(--site-header-height, 3.75rem)' }}>
+					<div
+						className='relative aspect-[4/3] overflow-hidden bg-muted-sage sm:aspect-auto sm:min-h-[clamp(30rem,75vw,52rem)]'
+						aria-hidden='true'>
+						<Image
+							src={currentSlide.productImage}
+							alt=''
+							fill
+							sizes='(min-width: 640px) 50vw, 100vw'
+							preload={currentIndex === 0}
+							className='object-cover object-center'
+						/>
+					</div>
+					<div className='flex items-center bg-gradient-to-br from-deep-tidal-teal-700 to-deep-tidal-teal-800 px-6 pb-24 pt-7 text-mineral-white sm:p-10 lg:pl-[clamp(1.75rem,4vw,5rem)] lg:pr-20'>
+						<div className='max-w-xl'>
+							<p className='mb-2 text-xs font-semibold uppercase tracking-[0.23em] text-muted-sage-200 sm:mb-4'>{currentSlide.eyebrow}</p>
+							<h1 className='text-balance text-[clamp(2rem,4.5vw,5rem)] font-semibold leading-[0.99] tracking-[-0.035em]'>{currentSlide.title}</h1>
+							<p className='mt-3 max-w-sm text-pretty text-sm leading-relaxed text-mineral-white/90 sm:mt-5 sm:text-lg'>{currentSlide.description}</p>
+							{currentSlide.cta ? (
+								<a
+									href={currentSlide.cta.href}
+									className='site-cta cta-inverse cta-primary mt-4 sm:mt-7'>
+									{currentSlide.cta.label}
+								</a>
+							) : null}
+						</div>
+					</div>
+				</div>
+			) : isSaleSlide ? (
 				<div
 					className='hero-content absolute inset-x-0 bottom-0 z-10 flex items-center'
 					style={{ top: 'var(--site-header-height, 3.75rem)' }}>
@@ -245,7 +285,7 @@ export default function HeroClient({ slides }: HeroClientProps) {
 					className='hero-content absolute inset-x-0 bottom-0 z-10 flex items-center justify-center'
 					style={{ top: 'var(--site-header-height, 3.75rem)' }}>
 					<div className='mx-auto flex max-w-6xl flex-col items-center px-6 text-center text-pretty'>
-							<h1 className='sr-only'>Pure Tide Wellness</h1>
+						<h1 className='sr-only'>Pure Tide Wellness</h1>
 						<div className='mb-4 lg:mb-6'>
 							<LogoHorizontal
 								className='mx-auto h-24 w-auto drop-shadow-2xl sm:h-28 md:h-32 lg:h-36'
@@ -263,7 +303,11 @@ export default function HeroClient({ slides }: HeroClientProps) {
 
 			{/* Navigation arrows */}
 			{!reduceMotion && (hasMultipleSlides || Boolean(currentSlide.video)) && (
-				<button type='button' onClick={() => setIsPaused((paused) => !paused)} className='absolute bottom-4 left-4 z-30 rounded bg-deep-tidal-teal-900 px-3 py-2 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white' aria-label={isPaused ? 'Play background motion' : 'Pause background motion'}>
+				<button
+					type='button'
+					onClick={() => setIsPaused((paused) => !paused)}
+					className={`absolute left-4 z-30 rounded bg-deep-tidal-teal-900 px-3 py-2 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${isProductSlide ? 'top-[calc(var(--site-header-height,3.75rem)+0.75rem)] sm:bottom-4 sm:top-auto' : 'bottom-4'}`}
+					aria-label={isPaused ? 'Play background motion' : 'Pause background motion'}>
 					{isPaused ? 'Play motion' : 'Pause motion'}
 				</button>
 			)}
@@ -316,7 +360,7 @@ export default function HeroClient({ slides }: HeroClientProps) {
 							<button
 								key={index}
 								onClick={() => goToSlide(index)}
-								className={`w-3 h-3 rounded-full transition-all duration-300 ${index === currentIndex ? 'bg-deep-tidal-teal w-8' : 'bg-deep-tidal-teal/50 hover:bg-deep-tidal-teal/75'}`}
+								className={`w-3 h-3 rounded-full transition-all duration-300 ${index === currentIndex ? 'w-8 bg-deep-tidal-teal' : 'bg-deep-tidal-teal/50 hover:bg-deep-tidal-teal/75'}`}
 								aria-label={`Go to slide ${index + 1}`}
 								aria-current={index === currentIndex ? 'true' : undefined}
 							/>

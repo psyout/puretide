@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Check, CircleAlert, Eye, Loader2, ShoppingCart } from 'lucide-react';
@@ -24,7 +24,7 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 	const [selectedFormulaSlug, setSelectedFormulaSlug] = useState(baseProduct.slug);
 	const product = formulaProducts?.find((item) => item.slug === selectedFormulaSlug) ?? baseProduct;
 	const hasFormulaSelector = Boolean(formulaProducts && formulaProducts.length > 1);
-	const [hasReportedImageLoaded, setHasReportedImageLoaded] = useState(false);
+	const hasReportedImageLoaded = useRef(false);
 	const [justAdded, setJustAdded] = useState(false);
 	const [isNavigating, setIsNavigating] = useState(false);
 	const variants = product.variants ?? [];
@@ -44,22 +44,28 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 	const productHref = `/product/${product.slug}${selectedVariant ? `?variant=${encodeURIComponent(selectedVariant.key)}` : ''}`;
 	const saleDiscount = automaticPromotion?.discount ?? 0;
 
-	useEffect(() => {
-		setHasReportedImageLoaded(false);
+	const resetKey = `${product.id}:${defaultVariant?.key ?? ''}`;
+	const [prevResetKey, setPrevResetKey] = useState(resetKey);
+	if (prevResetKey !== resetKey) {
+		setPrevResetKey(resetKey);
 		setJustAdded(false);
 		setSelectedVariantKey(defaultVariant?.key ?? null);
-	}, [product.id, defaultVariant?.key]);
+	}
 
 	useEffect(() => {
-		if (!onImageLoaded || hasReportedImageLoaded || hasProductImage(cardImage)) return;
+		hasReportedImageLoaded.current = false;
+	}, [resetKey]);
+
+	useEffect(() => {
+		if (!onImageLoaded || hasReportedImageLoaded.current || hasProductImage(cardImage)) return;
 		onImageLoaded(product.id);
-		setHasReportedImageLoaded(true);
-	}, [cardImage, hasReportedImageLoaded, onImageLoaded, product.id]);
+		hasReportedImageLoaded.current = true;
+	}, [cardImage, onImageLoaded, product.id]);
 
 	const reportImageLoaded = () => {
-		if (!onImageLoaded || hasReportedImageLoaded) return;
+		if (!onImageLoaded || hasReportedImageLoaded.current) return;
 		onImageLoaded(product.id);
-		setHasReportedImageLoaded(true);
+		hasReportedImageLoaded.current = true;
 	};
 
 	const handleAdd = () => {

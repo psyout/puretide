@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { isLiveStorefront } from '@/lib/matomoCommerce';
 
 declare global {
 	interface Window {
@@ -12,6 +13,7 @@ const CONTAINER_URL = 'https://cdn.matomo.cloud/puretide.matomo.cloud/container_
 
 export default function MatomoTagManager() {
 	useEffect(() => {
+		if (!isLiveStorefront()) return;
 		if (document.querySelector('script[data-matomo-container]')) return;
 
 		window._mtm = window._mtm || [];

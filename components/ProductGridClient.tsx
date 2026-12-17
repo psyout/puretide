@@ -17,19 +17,12 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 	const { automaticPromotion } = useCart();
 	const [selectedCategory, setSelectedCategory] = useState<ProductFilterCategory>('All');
 	const [searchQuery, setSearchQuery] = useState('');
-	const [items, setItems] = useState<Product[]>(initialItems);
-	const [isLoading, setIsLoading] = useState(initialItems.length === 0);
 	const [loadedImageIds, setLoadedImageIds] = useState<Set<string>>(new Set());
 	const [imageGateExpired, setImageGateExpired] = useState(false);
 
 	useEffect(() => {
 		if (stockUnavailable) console.warn('[stock] Rendering the product grid without real-time inventory.');
 	}, [stockUnavailable]);
-
-	useEffect(() => {
-		setItems(initialItems);
-		setIsLoading(false);
-	}, [initialItems]);
 
 	useEffect(() => {
 		const selectCategoryFromUrl = () => {
@@ -46,10 +39,10 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 		return () => window.removeEventListener(PRODUCT_CATEGORY_EVENT, handleCategorySelection);
 	}, []);
 
-	const oralTabletProducts = useMemo(() => getOralTabletProducts(items), [items]);
+	const oralTabletProducts = useMemo(() => getOralTabletProducts(initialItems), [initialItems]);
 	const visibleProducts = useMemo(() => {
 		const query = searchQuery.trim().toLowerCase();
-		const matchingProducts = items.filter((product) => {
+		const matchingProducts = initialItems.filter((product) => {
 			const matchesCategory = selectedCategory === 'All' || getProductFilterCategory(product.category) === selectedCategory;
 			if (!matchesCategory) return false;
 			if (!query) return true;
@@ -59,14 +52,16 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 		});
 		const firstMatchingTablet = matchingProducts.find(isOralTabletProduct);
 		return matchingProducts.filter((product) => !isOralTabletProduct(product) || product.id === firstMatchingTablet?.id);
-	}, [items, searchQuery, selectedCategory]);
+	}, [initialItems, searchQuery, selectedCategory]);
 	const expectedImageIds = useMemo(() => visibleProducts.map((product) => product.id), [visibleProducts]);
 	const expectedImageIdsKey = expectedImageIds.join('|');
 
-	useEffect(() => {
+	const [prevImageKey, setPrevImageKey] = useState(expectedImageIdsKey);
+	if (prevImageKey !== expectedImageIdsKey) {
+		setPrevImageKey(expectedImageIdsKey);
 		setLoadedImageIds(new Set());
 		setImageGateExpired(false);
-	}, [expectedImageIdsKey]);
+	}
 
 	useEffect(() => {
 		if (expectedImageIds.length === 0) return;
@@ -84,7 +79,7 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 	}, []);
 
 	const allImagesLoaded = expectedImageIds.length === 0 || expectedImageIds.every((id) => loadedImageIds.has(id));
-	const showSkeleton = isLoading || (visibleProducts.length > 0 && !imageGateExpired && !allImagesLoaded);
+	const showSkeleton = visibleProducts.length > 0 && !imageGateExpired && !allImagesLoaded;
 	const skeletonCount = visibleProducts.length || initialItems.length || 6;
 
 	return (
@@ -213,7 +208,7 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 								</div>
 							))}
 						</div>
-					) : isLoading ? null : (
+					) : (
 						<div className='rounded-[1.75rem] border border-dashed border-deep-tidal-teal-800/20 bg-white/60 px-6 py-16 text-center'>
 							<p className='text-lg font-bold text-deep-tidal-teal-800'>No products match your filters.</p>
 							<button

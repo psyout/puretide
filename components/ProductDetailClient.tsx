@@ -111,7 +111,7 @@ export default function ProductDetailClient({
 			};
 		}
 		return product;
-	}, [product, currentVariant]);
+	}, [product, currentVariant, hasOralTabletVariantSelector]);
 
 	return (
 		<div className='grid grid-cols-1 gap-y-6'>
@@ -150,15 +150,23 @@ export default function ProductDetailClient({
 					{!displaySubtitle && <div className='mb-1' />}
 					{hasOralTabletVariantSelector && (
 						<div className='mb-6'>
-							<label htmlFor='product-formula' className='mb-2 block text-sm font-semibold text-deep-tidal-teal-700'>Formula</label>
+							<label
+								htmlFor='product-formula'
+								className='mb-2 block text-sm font-semibold text-deep-tidal-teal-700'>
+								Formula
+							</label>
 							<select
 								id='product-formula'
 								value={selectedVariant?.key ?? ''}
 								onChange={(event) => handleVariantChange(event.target.value)}
 								className='min-h-11 w-full rounded-xl border border-deep-tidal-teal/25 bg-white px-3 py-2 text-sm font-semibold text-deep-tidal-teal-800 outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal/20 sm:max-w-sm'>
 								{variants.map((variant) => (
-									<option key={variant.key} value={variant.key} disabled={!isProductVariantSellable(variant)}>
-										{getOralTabletFormulaLabel(variant.label)}{!isProductVariantSellable(variant) ? ' (Sold out)' : ''}
+									<option
+										key={variant.key}
+										value={variant.key}
+										disabled={!isProductVariantSellable(variant)}>
+										{getOralTabletFormulaLabel(variant.label)}
+										{!isProductVariantSellable(variant) ? ' (Sold out)' : ''}
 									</option>
 								))}
 							</select>
@@ -361,6 +369,7 @@ export default function ProductDetailClient({
 						details={details}
 						ingredients={product.ingredients}
 						freeShippingThreshold={FREE_SHIPPING_THRESHOLD}
+						researchUseOnly={product.slug !== 'ghk-cu-cream'}
 					/>
 				</div>
 			</div>

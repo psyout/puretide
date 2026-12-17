@@ -3,36 +3,36 @@ Hi {{first_name}},
 A little thank-you from us to you: the Pure Tide Fire Sale is on new and exclusive products. The offer ends Monday at midnight.
 
 Use PUREFIRE at checkout.
-Shop the sale: https://puretide.ca/#products
+Shop the sale: https://puretide.ca/?promo=PUREFIRE#products
 
 NEW ARRIVAL
-GHK-CU Cream 50mg — $39.99 CAD, 25% off with PUREFIRE
+GHK-CU Cream 50mg — $29.99 CAD with PUREFIRE (regular $39.99 CAD, 25% off)
 Rich texture, smooth finish. Made with GHK-CU copper peptide, vitamin E, aloe vera, collagen and elastin, wheat germ oil, sunflower seed oil, squalane and glycerin.
-https://puretide.ca/product/ghk-cu-cream
+https://puretide.ca/product/ghk-cu-cream?promo=PUREFIRE
 
 MORE TO EXPLORE
 5-Amino-1MQ 50 mg — 40% off, $48.00 CAD (regular $80.00 CAD)
-https://puretide.ca/product/5-amino
+https://puretide.ca/product/5-amino?promo=PUREFIRE
 
 Tirzepatide 30 mg — 40% off, $66.00 CAD (regular $110.00 CAD)
-https://puretide.ca/product/tirzepatide
+https://puretide.ca/product/tirzepatide?promo=PUREFIRE
 
 Epitalon 50 mg — 40% off, $57.00 CAD (regular $95.00 CAD)
-https://puretide.ca/product/epitalon
+https://puretide.ca/product/epitalon?promo=PUREFIRE
 
 Cartalax — 40% off, $42.00 CAD (regular $70.00 CAD)
-https://puretide.ca/product/cartalax
+https://puretide.ca/product/cartalax?promo=PUREFIRE
 
 CJC-1295 10 mg — 30% off, $38.50 CAD (regular $55.00 CAD)
-https://puretide.ca/product/cjc-without-dac
+https://puretide.ca/product/cjc-without-dac?promo=PUREFIRE
 
 Ipamorelin 10 mg — 30% off, $49.00 CAD (regular $70.00 CAD)
-https://puretide.ca/product/ipamorelin
+https://puretide.ca/product/ipamorelin?promo=PUREFIRE
 
 GLOW — 30% off, $87.50 CAD (regular $125.00 CAD)
-https://puretide.ca/product/glow-stack
+https://puretide.ca/product/glow-stack?promo=PUREFIRE
 
-Shop the full collection: https://puretide.ca/#products
+Shop the full collection: https://puretide.ca/?promo=PUREFIRE#products
 
 Research compounds are for laboratory and bench research only.
 You are receiving this because you subscribed to Pure Tide updates.

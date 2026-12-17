@@ -40,7 +40,10 @@ export default function CartDrawer() {
 						exit={{ x: '100%' }}
 						transition={{ type: 'spring', damping: 30, stiffness: 300 }}
 						className='absolute right-0 top-0 flex h-full w-full max-w-[31rem] flex-col bg-white shadow-2xl'>
-						<p className='sr-only' role='status' aria-live='polite'>
+						<p
+							className='sr-only'
+							role='status'
+							aria-live='polite'>
 							Your cart now contains {itemCount} {itemCount === 1 ? 'item' : 'items'}.
 						</p>
 						<div className='flex items-center justify-between border-b border-deep-tidal-teal/10 px-6 py-5 sm:px-8'>
@@ -110,13 +113,15 @@ export default function CartDrawer() {
 																	{automaticPromotion ? `${automaticPromotion.discount}% off` : `Save C$${savingsPerItem.toFixed(2)} each`}
 																</span>
 															)}
-																	<h3 className={`${isDiscounted ? 'mt-1' : ''} font-semibold leading-tight text-deep-tidal-teal-900`}>{getProductDisplayName(item.name, item.mg, item.id !== item.slug)}</h3>
+															<h3 className={`${isDiscounted ? 'mt-1' : ''} font-semibold leading-tight text-deep-tidal-teal-900`}>
+																{getProductDisplayName(item.name, item.mg, item.id !== item.slug)}
+															</h3>
 														</div>
 														<button
 															type='button'
 															onClick={() => removeFromCart(item.id)}
 															aria-label={`Remove ${item.name}`}
-													className='flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-red-500 transition-colors duration-200 ease-out hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30'>
+															className='flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-red-500 transition-colors duration-200 ease-out hover:bg-red-50 hover:text-red-700 focus-visible:bg-red-50 focus-visible:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30'>
 															<Trash2 className='h-4 w-4' />
 														</button>
 													</div>
@@ -172,7 +177,7 @@ export default function CartDrawer() {
 										className='site-cta cta-secondary mt-3 w-full'>
 										Keep shopping
 									</button>
-									<p className='mt-4 text-center text-xs text-deep-tidal-teal-500'>Shipping and any promo-code adjustments are confirmed at checkout.</p>
+									<p className='mt-4 text-center text-xs text-deep-tidal-teal-500'>Shipping and any promo-code adjustments are confirmed at checkout</p>
 								</div>
 							</>
 						)}

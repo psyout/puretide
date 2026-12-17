@@ -8,13 +8,14 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { hasProductImage } from '@/lib/productImage';
 import ProductImagePlaceholder from '@/components/ProductImagePlaceholder';
-import { Plus, Minus, Trash2, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import TermsContent from './TermsContent';
-import { SHIPPING_COSTS, getEffectiveShippingCost, FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
+import { getEffectiveShippingCost, FREE_SHIPPING_THRESHOLD } from '@/lib/constants';
 import { AUTOMATIC_SITEWIDE_PROMO_CODE, getPromoDiscountForItem, getPromoDiscountAmount, getSalePrice } from '@/lib/promo';
 import StoreBreadcrumb from './StoreBreadcrumb';
 import { getProductDisplayName } from '@/lib/productVariant';
 import { useDialogFocus } from '@/components/useDialogFocus';
+import { trackCheckout } from '@/lib/matomoCommerce';
 
 const ETRANSFER_PROVIDER = String(process.env.NEXT_PUBLIC_ETRANSFER_PROVIDER ?? 'manual').toLowerCase() === 'bluepeak' ? 'bluepeak' : 'manual';
 const FRIENDS_FAMILY_ENABLED = String(process.env.NEXT_PUBLIC_FRIENDS_FAMILY_ENABLED ?? '').toLowerCase() === 'true';
@@ -49,11 +50,25 @@ function isTrustedPaymentRedirect(urlRaw: string): boolean {
 	}
 }
 
+function getOrCreateIdempotencyKey(ref: { current: string | null }): string {
+	if (!ref.current) {
+		ref.current = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `idem-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+	}
+	return ref.current;
+}
+
 export default function CheckoutClient({ enableCreditCard }: { enableCreditCard: boolean }) {
-	const { cartItems, getTotal, clearCart, getItemPrice, updateQuantity, removeFromCart, paymentMethod, setPaymentMethod, automaticPromotion: scheduledPromotion } = useCart();
+	const { cartItems, getTotal, clearCart, getItemPrice, paymentMethod, setPaymentMethod, automaticPromotion: scheduledPromotion } = useCart();
 	const router = useRouter();
 	useEffect(() => {
-		if (!enableCreditCard && paymentMethod === 'creditcard') setPaymentMethod('etransfer');
+		if (enableCreditCard || paymentMethod !== 'creditcard') return;
+		let cancelled = false;
+		queueMicrotask(() => {
+			if (!cancelled) setPaymentMethod('etransfer');
+		});
+		return () => {
+			cancelled = true;
+		};
 	}, [enableCreditCard, paymentMethod, setPaymentMethod]);
 
 	const initialFormData = {
@@ -107,6 +122,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 		...initialShippingAddress,
 	});
 	const idempotencyKeyRef = useRef<string | null>(null);
+	const checkoutTrackedRef = useRef(false);
 	const [friendsFamilyExpanded, setFriendsFamilyExpanded] = useState(false);
 	const [friendsFamilyStartLoading, setFriendsFamilyStartLoading] = useState(false);
 	const [friendsFamilyVerifyLoading, setFriendsFamilyVerifyLoading] = useState(false);
@@ -115,13 +131,6 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 	const [friendsFamilyCode, setFriendsFamilyCode] = useState('');
 	const [friendsFamilyVerified, setFriendsFamilyVerified] = useState(false);
 	const [friendsFamilyEligible, setFriendsFamilyEligible] = useState<boolean | null>(null);
-	const getOrCreateIdempotencyKey = () => {
-		if (!idempotencyKeyRef.current) {
-			idempotencyKeyRef.current = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `idem-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-		}
-		return idempotencyKeyRef.current;
-	};
-
 	// When promo is applied, do not stack with volume discount: use raw subtotal and apply promo only
 	const subtotalWithVolume = getTotal();
 	const subtotalRaw = cartItems.reduce((s, item) => s + item.price * item.quantity, 0);
@@ -143,8 +152,14 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 	const isCreditCardDisabled = cardTotal > CREDIT_CARD_LIMIT;
 	const isCreditCardOverLimit = useCreditCard && isCreditCardDisabled;
 
+	useEffect(() => {
+		if (!cartItems.length || checkoutTrackedRef.current) return;
+		checkoutTrackedRef.current = true;
+		trackCheckout('started');
+	}, [cartItems.length]);
+
 	const isPromoEligibleItem = (item: (typeof cartItems)[0]) => getPromoDiscountForItem(activePromo, item.id) > 0;
-	const getDisplayPrice = (item: (typeof cartItems)[0]) => promoApplied ? getSalePrice(item.price, getPromoDiscountForItem(activePromo, item.id)) : getItemPrice(item);
+	const getDisplayPrice = (item: (typeof cartItems)[0]) => (promoApplied ? getSalePrice(item.price, getPromoDiscountForItem(activePromo, item.id)) : getItemPrice(item));
 
 	// Canadian postal code
 	const isValidCanadianPostalCode = (zip: string) => /^[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d$/.test((zip || '').trim().replace(/\s{2,}/g, ' '));
@@ -160,48 +175,62 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 	}, [cartItems.length, hasSubmitted, router]);
 
 	useEffect(() => {
-		if (scheduledPromotion) {
-			setPromoCode(scheduledPromotion.code);
-			setAppliedPromoCode(scheduledPromotion.code);
-			setAppliedDiscount(scheduledPromotion.discount);
-			setAppliedFreeShipping(Boolean(scheduledPromotion.freeShipping));
-			setAppliedProductIds(scheduledPromotion.productIds ?? []);
-			setAppliedProductDiscounts(scheduledPromotion.productDiscounts ?? {});
-			storeCartPromo({
-				code: scheduledPromotion.code,
-				discount: scheduledPromotion.discount,
-				freeShipping: Boolean(scheduledPromotion.freeShipping),
-				productIds: scheduledPromotion.productIds ?? [],
-				productDiscounts: scheduledPromotion.productDiscounts ?? {},
-			});
-			return;
-		}
-		const storedPromo = readStoredCartPromo();
-		if (!storedPromo) {
-			return;
-		}
-		if (storedPromo.code === AUTOMATIC_SITEWIDE_PROMO_CODE && !scheduledPromotion) {
-			storeCartPromo(null);
-			return;
-		}
-		setPromoCode(storedPromo.code);
-		setAppliedPromoCode(storedPromo.code);
-		setAppliedDiscount(storedPromo.discount);
-		setAppliedFreeShipping(storedPromo.freeShipping);
-		setAppliedProductIds(storedPromo.productIds ?? []);
-		setAppliedProductDiscounts(storedPromo.productDiscounts ?? {});
-		setShowPromoInput(true);
+		let cancelled = false;
+		queueMicrotask(() => {
+			if (cancelled) return;
+			if (scheduledPromotion) {
+				setPromoCode(scheduledPromotion.code);
+				setAppliedPromoCode(scheduledPromotion.code);
+				setAppliedDiscount(scheduledPromotion.discount);
+				setAppliedFreeShipping(Boolean(scheduledPromotion.freeShipping));
+				setAppliedProductIds(scheduledPromotion.productIds ?? []);
+				setAppliedProductDiscounts(scheduledPromotion.productDiscounts ?? {});
+				storeCartPromo({
+					code: scheduledPromotion.code,
+					discount: scheduledPromotion.discount,
+					freeShipping: Boolean(scheduledPromotion.freeShipping),
+					productIds: scheduledPromotion.productIds ?? [],
+					productDiscounts: scheduledPromotion.productDiscounts ?? {},
+				});
+				return;
+			}
+			const storedPromo = readStoredCartPromo();
+			if (!storedPromo) {
+				return;
+			}
+			if (storedPromo.code === AUTOMATIC_SITEWIDE_PROMO_CODE && !scheduledPromotion) {
+				storeCartPromo(null);
+				return;
+			}
+			setPromoCode(storedPromo.code);
+			setAppliedPromoCode(storedPromo.code);
+			setAppliedDiscount(storedPromo.discount);
+			setAppliedFreeShipping(storedPromo.freeShipping);
+			setAppliedProductIds(storedPromo.productIds ?? []);
+			setAppliedProductDiscounts(storedPromo.productDiscounts ?? {});
+			setShowPromoInput(true);
+		});
+		return () => {
+			cancelled = true;
+		};
 	}, [scheduledPromotion]);
 
 	useEffect(() => {
 		if (scheduledPromotion || appliedPromoCode !== AUTOMATIC_SITEWIDE_PROMO_CODE) return;
-		setPromoCode('');
-		setAppliedPromoCode(null);
-		setAppliedDiscount(0);
-		setAppliedFreeShipping(false);
-		setAppliedProductIds([]);
-		setAppliedProductDiscounts({});
-		storeCartPromo(null);
+		let cancelled = false;
+		queueMicrotask(() => {
+			if (cancelled) return;
+			setPromoCode('');
+			setAppliedPromoCode(null);
+			setAppliedDiscount(0);
+			setAppliedFreeShipping(false);
+			setAppliedProductIds([]);
+			setAppliedProductDiscounts({});
+			storeCartPromo(null);
+		});
+		return () => {
+			cancelled = true;
+		};
 	}, [appliedPromoCode, scheduledPromotion]);
 
 	useEffect(() => {
@@ -263,6 +292,11 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 		setAbandonedCartConsent(false);
 		abandonedCartConsentAtRef.current = null;
 		if (typeof window !== 'undefined') localStorage.removeItem(ABANDONED_CART_STORAGE_KEY);
+	};
+
+	const clearSubmissionState = () => {
+		submissionInProgressRef.current = false;
+		setIsProcessing(false);
 	};
 
 	useEffect(() => {
@@ -332,7 +366,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 				setAppliedPromoCode(null);
 				storeCartPromo(null);
 			}
-		} catch (error) {
+		} catch {
 			setPromoError('Failed to verify code');
 			setAppliedDiscount(0);
 			setAppliedFreeShipping(false);
@@ -369,10 +403,22 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 				const response = await fetch('/api/promo/verify', {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
-					body: JSON.stringify({ code: appliedPromoCode, email: formData.email, subtotal: subtotalRaw, cartItems: cartItems.map(({ id, price, quantity }) => ({ id, price, quantity })) }),
+					body: JSON.stringify({
+						code: appliedPromoCode,
+						email: formData.email,
+						subtotal: subtotalRaw,
+						cartItems: cartItems.map(({ id, price, quantity }) => ({ id, price, quantity })),
+					}),
 					signal: controller.signal,
 				});
-				const data = (await response.json()) as { ok?: boolean; discount?: number; freeShipping?: boolean; productIds?: string[]; productDiscounts?: Record<string, number>; error?: string };
+				const data = (await response.json()) as {
+					ok?: boolean;
+					discount?: number;
+					freeShipping?: boolean;
+					productIds?: string[];
+					productDiscounts?: Record<string, number>;
+					error?: string;
+				};
 				if (data.ok) {
 					const discount = Number(data.discount ?? 0);
 					const freeShipping = Boolean(data.freeShipping);
@@ -451,7 +497,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 			subtotal,
 			shippingCost,
 			total,
-			idempotencyKey: getOrCreateIdempotencyKey(),
+			idempotencyKey: getOrCreateIdempotencyKey(idempotencyKeyRef),
 			cartItems: cartItems.map((item) => ({
 				id: item.id,
 				name: getProductDisplayName(item.name, item.mg, item.id !== item.slug),
@@ -461,33 +507,6 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 				description: item.description ?? '',
 			})),
 		};
-	};
-
-	const clearSubmissionState = () => {
-		submissionInProgressRef.current = false;
-		setIsProcessing(false);
-	};
-
-	const resetCheckoutState = () => {
-		setFormData({ ...initialFormData });
-		setShipToDifferentAddress(false);
-		setShippingAddress({ ...initialShippingAddress });
-		setAgreedToTerms(false);
-		clearAbandonedCartClientState();
-		setShowTermsModal(false);
-		setCheckoutError(null);
-		setPromoCode('');
-		setAppliedPromoCode(null);
-		setAppliedDiscount(0);
-		setAppliedFreeShipping(false);
-		setAppliedProductIds([]);
-		setAppliedProductDiscounts({});
-		setPromoError(null);
-		setShowPromoInput(false);
-		storeCartPromo(null);
-		setHasSubmitted(false);
-		clearSubmissionState();
-		setPaymentMethod('etransfer');
 	};
 
 	// Keeping hasSubmitted=true prevents the cart-empty guard from redirecting to /cart mid-navigation.
@@ -521,21 +540,25 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 		setCheckoutError(null);
 
 		if (!agreedToTerms) {
+			trackCheckout('failed', 'terms');
 			clearSubmissionState();
 			return;
 		}
 		if (hasInvalidPostalCodeFormat) {
+			trackCheckout('failed', 'postal_code');
 			setCheckoutError('Please enter a valid Canadian postal code (e.g. A1A 1A1).');
 			clearSubmissionState();
 			return;
 		}
 		if (useCreditCard && total > CREDIT_CARD_LIMIT) {
+			trackCheckout('failed', 'card_limit');
 			setCheckoutError('Credit card payments are limited to $500 per transaction. Please select another payment method or split your order.');
 			clearSubmissionState();
 			return;
 		}
 
 		try {
+			trackCheckout('submitted', useCreditCard ? 'card' : 'etransfer');
 			if (useCreditCard) {
 				const response = await fetch('/api/creditcard/create', {
 					method: 'POST',
@@ -552,7 +575,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 					}
 
 					resetCheckoutStateForExit(true);
-					window.location.href = data.redirectUrl;
+					window.location.assign(data.redirectUrl);
 					return;
 				}
 				throw new Error('Invalid response from payment');
@@ -589,7 +612,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 					const response = await fetch('/api/payments/etransfer/create', {
 						method: 'POST',
 						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({ orderNumber, confirmationToken, idempotencyKey: getOrCreateIdempotencyKey() }),
+						body: JSON.stringify({ orderNumber, confirmationToken, idempotencyKey: getOrCreateIdempotencyKey(idempotencyKeyRef) }),
 					});
 					if (!response.ok) {
 						const data = await response.json().catch(() => ({}));
@@ -608,6 +631,7 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 			clearCart();
 			resetCheckoutStateForExit();
 		} catch (error) {
+			trackCheckout('failed', 'order_request');
 			console.error('Checkout error', error);
 			setCheckoutError(error instanceof Error ? error.message : 'We could not place your order. Please try again.');
 			clearSubmissionState();
@@ -627,12 +651,20 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 				tabIndex={-1}
 				className='fixed inset-0 z-50 flex items-center justify-center bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50 px-6'
 				aria-labelledby='checkout-processing-title'>
-				<div className='text-center' role='status' aria-live='polite' aria-atomic='true'>
+				<div
+					className='text-center'
+					role='status'
+					aria-live='polite'
+					aria-atomic='true'>
 					<div
 						aria-hidden='true'
 						className='mx-auto mb-6 h-16 w-16 animate-spin rounded-full border-4 border-deep-tidal-teal-200 border-t-deep-tidal-teal'
 					/>
-					<h1 id='checkout-processing-title' className='mb-3 text-2xl font-bold text-deep-tidal-teal-800'>Processing your order</h1>
+					<h1
+						id='checkout-processing-title'
+						className='mb-3 text-2xl font-bold text-deep-tidal-teal-800'>
+						Processing your order
+					</h1>
 					<p className='max-w-md text-deep-tidal-teal-600'>Please wait while we create your order...</p>
 				</div>
 			</main>
@@ -640,7 +672,10 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 	}
 
 	return (
-		<main id='main-content' tabIndex={-1} className='checkout-page min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
+		<main
+			id='main-content'
+			tabIndex={-1}
+			className='checkout-page min-h-screen bg-gradient-to-br from-mineral-white via-deep-tidal-teal-50 to-eucalyptus-50'>
 			<div className='max-w-6xl mx-auto px-6 pt-32 pb-24'>
 				<StoreBreadcrumb items={[{ label: 'Shop', href: '/#products' }, { label: 'Cart', href: '/cart' }, { label: 'Checkout' }]} />
 				<h1 className='text-3xl font-bold mb-8 text-deep-tidal-teal-800'>Checkout</h1>
@@ -653,8 +688,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 								<div className='pb-4 border-b border-deep-tidal-teal/10 mb-4'>
 									<h2 className='mb-4 text-lg font-semibold text-deep-tidal-teal-800'>Contact Information</h2>
 									<div>
-										<label htmlFor='checkout-email' className='block text-[0.9rem]  mb-2 text-deep-tidal-teal-800'>Email Address *</label>
-										<input id='checkout-email'
+										<label
+											htmlFor='checkout-email'
+											className='block text-[0.9rem]  mb-2 text-deep-tidal-teal-800'>
+											Email Address *
+										</label>
+										<input
+											id='checkout-email'
 											type='email'
 											form='checkout-form'
 											value={formData.email}
@@ -694,8 +734,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 											className='space-y-4'>
 											<div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
 												<div>
-													<label htmlFor='checkout-first-name' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>First name *</label>
-													<input id='checkout-first-name'
+													<label
+														htmlFor='checkout-first-name'
+														className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+														First name *
+													</label>
+													<input
+														id='checkout-first-name'
 														type='text'
 														value={formData.firstName}
 														onChange={(e) => {
@@ -715,8 +760,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 													{checkoutError && checkoutError.includes('First name') && <p className='mt-1.5 text-red-700 text-xs'>{checkoutError}</p>}
 												</div>
 												<div>
-													<label htmlFor='checkout-last-name' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Last name *</label>
-													<input id='checkout-last-name'
+													<label
+														htmlFor='checkout-last-name'
+														className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+														Last name *
+													</label>
+													<input
+														id='checkout-last-name'
 														type='text'
 														value={formData.lastName}
 														onChange={(e) => {
@@ -738,8 +788,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 											</div>
 
 											<div>
-												<label htmlFor='checkout-billing-street' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Street address *</label>
-												<input id='checkout-billing-street'
+												<label
+													htmlFor='checkout-billing-street'
+													className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+													Street address *
+												</label>
+												<input
+													id='checkout-billing-street'
 													type='text'
 													value={formData.address}
 													onChange={(e) => setFormData({ ...formData, address: e.target.value })}
@@ -756,8 +811,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 												/>
 											</div>
 											<div>
-												<label htmlFor='checkout-billing-unit' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Apartment, suite, unit, etc.</label>
-												<input id='checkout-billing-unit'
+												<label
+													htmlFor='checkout-billing-unit'
+													className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+													Apartment, suite, unit, etc.
+												</label>
+												<input
+													id='checkout-billing-unit'
 													type='text'
 													value={formData.addressLine2}
 													onChange={(e) => setFormData({ ...formData, addressLine2: e.target.value })}
@@ -774,8 +834,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 											</div>
 											<div className='checkout-address-grid'>
 												<div>
-													<label htmlFor='checkout-billing-city' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Town / City *</label>
-													<input id='checkout-billing-city'
+													<label
+														htmlFor='checkout-billing-city'
+														className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+														Town / City *
+													</label>
+													<input
+														id='checkout-billing-city'
 														type='text'
 														value={formData.city}
 														onChange={(e) => setFormData({ ...formData, city: e.target.value })}
@@ -791,8 +856,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 													/>
 												</div>
 												<div>
-													<label htmlFor='checkout-billing-province' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Province *</label>
-													<select id='checkout-billing-province'
+													<label
+														htmlFor='checkout-billing-province'
+														className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+														Province *
+													</label>
+													<select
+														id='checkout-billing-province'
 														value={formData.province}
 														onChange={(e) => setFormData({ ...formData, province: e.target.value })}
 														autoComplete='address-level1'
@@ -808,8 +878,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 													</select>
 												</div>
 												<div>
-													<label htmlFor='checkout-billing-postal' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Postal code *</label>
-													<input id='checkout-billing-postal'
+													<label
+														htmlFor='checkout-billing-postal'
+														className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+														Postal code *
+													</label>
+													<input
+														id='checkout-billing-postal'
 														type='text'
 														value={formData.zipCode}
 														onChange={(e) => setFormData({ ...formData, zipCode: e.target.value.toUpperCase().slice(0, 7) })}
@@ -848,8 +923,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 													id='shipping-address-fields'
 													className='space-y-4 rounded-lg bg-mineral-white border border-black/10 p-4'>
 													<div>
-														<label htmlFor='checkout-shipping-street' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Street address *</label>
-														<input id='checkout-shipping-street'
+														<label
+															htmlFor='checkout-shipping-street'
+															className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+															Street address *
+														</label>
+														<input
+															id='checkout-shipping-street'
 															type='text'
 															value={shippingAddress.address}
 															onChange={(e) => setShippingAddress({ ...shippingAddress, address: e.target.value })}
@@ -866,8 +946,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 														/>
 													</div>
 													<div>
-														<label htmlFor='checkout-shipping-unit' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Apartment, suite, unit, etc.</label>
-														<input id='checkout-shipping-unit'
+														<label
+															htmlFor='checkout-shipping-unit'
+															className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+															Apartment, suite, unit, etc.
+														</label>
+														<input
+															id='checkout-shipping-unit'
 															type='text'
 															value={shippingAddress.addressLine2}
 															onChange={(e) => setShippingAddress({ ...shippingAddress, addressLine2: e.target.value })}
@@ -884,8 +969,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 													</div>
 													<div className='checkout-address-grid'>
 														<div>
-															<label htmlFor='checkout-shipping-city' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Town / City *</label>
-															<input id='checkout-shipping-city'
+															<label
+																htmlFor='checkout-shipping-city'
+																className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+																Town / City *
+															</label>
+															<input
+																id='checkout-shipping-city'
 																type='text'
 																value={shippingAddress.city}
 																onChange={(e) => setShippingAddress({ ...shippingAddress, city: e.target.value })}
@@ -901,8 +991,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 															/>
 														</div>
 														<div>
-															<label htmlFor='checkout-shipping-province' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Province *</label>
-															<select id='checkout-shipping-province'
+															<label
+																htmlFor='checkout-shipping-province'
+																className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+																Province *
+															</label>
+															<select
+																id='checkout-shipping-province'
 																value={shippingAddress.province}
 																onChange={(e) => setShippingAddress({ ...shippingAddress, province: e.target.value })}
 																autoComplete='shipping address-level1'
@@ -918,8 +1013,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 															</select>
 														</div>
 														<div>
-															<label htmlFor='checkout-shipping-postal' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Postal code *</label>
-															<input id='checkout-shipping-postal'
+															<label
+																htmlFor='checkout-shipping-postal'
+																className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+																Postal code *
+															</label>
+															<input
+																id='checkout-shipping-postal'
 																type='text'
 																value={shippingAddress.zipCode}
 																onChange={(e) => setShippingAddress({ ...shippingAddress, zipCode: e.target.value.toUpperCase().slice(0, 7) })}
@@ -953,8 +1053,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 													</button>
 												) : (
 													<>
-														<label htmlFor='checkout-order-notes' className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>Order notes (optional)</label>
-														<textarea id='checkout-order-notes'
+														<label
+															htmlFor='checkout-order-notes'
+															className='block text-[0.9rem] font-regular mb-1 text-deep-tidal-teal-800'>
+															Order notes (optional)
+														</label>
+														<textarea
+															id='checkout-order-notes'
 															value={formData.orderNotes}
 															onChange={(e) => setFormData({ ...formData, orderNotes: e.target.value })}
 															placeholder='Notes about your order, e.g. special notes for delivery.'
@@ -1009,7 +1114,10 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 							<div className='bento-card p-5'>
 								<h2 className='mb-3 text-lg font-semibold text-deep-tidal-teal-800'>Shipping</h2>
 								<div className='flex items-center gap-3 rounded-xl border border-deep-tidal-teal bg-eucalyptus-50/50 px-4 py-3 ring-1 ring-deep-tidal-teal/20'>
-									<span aria-hidden='true' className='h-4 w-4 shrink-0 rounded-full border-[5px] border-deep-tidal-teal bg-white' />
+									<span
+										aria-hidden='true'
+										className='h-4 w-4 shrink-0 rounded-full border-[5px] border-deep-tidal-teal bg-white'
+									/>
 									<span className='min-w-0 flex-1'>
 										<span className='block font-semibold text-deep-tidal-teal-900'>Express Shipping</span>
 										<span className='block text-sm text-deep-tidal-teal-600'>
@@ -1021,8 +1129,14 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 							</div>
 
 							{/* Payment Section */}
-							<section className='bento-card min-w-0 p-5' aria-labelledby='payment-method-title'>
-								<h2 id='payment-method-title' className='mb-4 text-lg font-semibold text-deep-tidal-teal-800'>Payment Method</h2>
+							<section
+								className='bento-card min-w-0 p-5'
+								aria-labelledby='payment-method-title'>
+								<h2
+									id='payment-method-title'
+									className='mb-4 text-lg font-semibold text-deep-tidal-teal-800'>
+									Payment Method
+								</h2>
 								<div className='space-y-3'>
 									<div
 										className={`overflow-hidden rounded-xl border transition-colors ${
@@ -1073,8 +1187,8 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 													<div className='mt-4 space-y-3'>
 														{(friendsFamilyError || friendsFamilyMessage) && (
 															<div
-															role={friendsFamilyError ? 'alert' : 'status'}
-															aria-live={friendsFamilyError ? 'assertive' : 'polite'}
+																role={friendsFamilyError ? 'alert' : 'status'}
+																aria-live={friendsFamilyError ? 'assertive' : 'polite'}
 																className={`rounded-lg px-4 py-3 text-sm border ${
 																	friendsFamilyError
 																		? 'bg-rose-50 border-rose-200 text-rose-800'
@@ -1127,13 +1241,13 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 																<>
 																	<input
 																		type='text'
-														aria-label='Friends & Family verification code'
+																		aria-label='Friends & Family verification code'
 																		value={friendsFamilyCode}
 																		onChange={(e) => setFriendsFamilyCode(e.target.value)}
 																		placeholder='6-digit code'
 																		inputMode='numeric'
-														autoComplete='one-time-code'
-														maxLength={6}
+																		autoComplete='one-time-code'
+																		maxLength={6}
 																		className='w-full bg-white border border-black/10 rounded-lg px-4 py-2 text-sm text-[#2f2f2f] focus:outline-none focus:border-[#6c5dd3] focus:ring-2 focus:ring-[#6c5dd3]/20'
 																	/>
 																	<button
@@ -1200,7 +1314,9 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 													<span className='flex flex-wrap items-center gap-x-2 gap-y-1'>
 														<span className='font-semibold text-base text-deep-tidal-teal-900'>Credit card</span>
 														{isCreditCardDisabled && (
-															<span className='rounded-full bg-deep-tidal-teal-100 px-2 py-0.5 text-xs font-semibold text-deep-tidal-teal-800'>Unavailable over $500</span>
+															<span className='rounded-full bg-deep-tidal-teal-100 px-2 py-0.5 text-xs font-semibold text-deep-tidal-teal-800'>
+																Unavailable over $500
+															</span>
 														)}
 													</span>
 													<span className='mt-0.5 block text-sm text-deep-tidal-teal-600'>
@@ -1214,7 +1330,8 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 												className='mx-4 border-t border-deep-tidal-teal/15 pb-4 pt-3'
 												role='status'>
 												<p className='mb-3 text-sm leading-relaxed text-deep-tidal-teal-700'>
-													The secure checkout may display the amount in Mexican pesos (MXN). Your card issuer will convert it and bill your card in its currency, such as CAD. Exchange rates and any conversion fees are set by your card issuer.
+													The secure checkout may display the amount in Mexican pesos (MXN). Your card issuer will convert it and bill your card in its currency,
+													such as CAD. Exchange rates and any conversion fees are set by your card issuer.
 												</p>
 												<label
 													htmlFor='card-phone'
@@ -1241,16 +1358,16 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 										)}
 									</div>
 								)}
-								{!enableCreditCard && <p className='mt-3 text-sm text-deep-tidal-teal-700'>Credit card payments are temporarily unavailable. Please use e-transfer.</p>}
+								{!enableCreditCard && <p className='mt-3 text-sm text-deep-tidal-teal-700'>Credit card payments are temporarily unavailable. Please use e-transfer</p>}
 								{isCreditCardOverLimit && (
 									<div className='mt-3 bg-red-50 border border-red-200 rounded-lg p-3'>
 										<p className='text-sm text-red-700 leading-relaxed'>
-											Credit card payments are limited to $500 per transaction. Please select another payment method or split your order.
+											Credit card payments are limited to $500 per transaction. Please select another payment method or split your order
 										</p>
 									</div>
 								)}
 							</section>
-					</div>
+						</div>
 					</div>
 
 					<div className='order-2 min-w-0 lg:order-2 lg:col-span-1'>
@@ -1334,57 +1451,64 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 										className='flex items-center justify-between text-sm text-deep-tidal-teal-800 hover:text-deep-tidal-teal w-full'>
 										<span>Have a promo code?</span>
 										<svg
-										className={`w-4 h-4 transition-transform ${showPromoInput ? 'rotate-180' : ''}`}
-										fill='none'
-										stroke='currentColor'
-										viewBox='0 0 24 24'
-										aria-hidden='true'>
-										<path
-											strokeLinecap='round'
-											strokeLinejoin='round'
-											strokeWidth={2}
-											d='M19 9l-7 7-7-7'
-										/>
-									</svg>
-								</button>
-								)}
-								<div id='checkout-promo-input' hidden={!showPromoInput || Boolean(scheduledPromotion)} className='space-y-2 mt-2 animate-in fade-in slide-in-from-top-2 duration-300'>
-										<div className='flex gap-2'>
-											<input
-												aria-label='Promo code'
-												type='text'
-												value={promoCode}
-												onChange={(e) => setPromoCode(e.target.value)}
-												placeholder='Promo code'
-												disabled={isVerifyingPromo || Boolean(appliedPromoCode)}
-												className='flex-1 bg-white border border-black/10 rounded px-4 py-2 text-sm text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal/20 disabled:opacity-50'
+											className={`w-4 h-4 transition-transform ${showPromoInput ? 'rotate-180' : ''}`}
+											fill='none'
+											stroke='currentColor'
+											viewBox='0 0 24 24'
+											aria-hidden='true'>
+											<path
+												strokeLinecap='round'
+												strokeLinejoin='round'
+												strokeWidth={2}
+												d='M19 9l-7 7-7-7'
 											/>
-											{appliedPromoCode ? (
-												<button
-													type='button'
-													onClick={handleClearPromo}
-													disabled={isVerifyingPromo}
-													className='site-cta cta-secondary cta-compact px-3'>
-													Remove
-												</button>
-											) : (
-												<button
-													type='button'
-													onClick={handleApplyPromo}
-													disabled={isVerifyingPromo || !promoCode.trim()}
-													className='site-cta cta-primary cta-compact'>
-													{isVerifyingPromo ? '...' : 'Apply'}
-												</button>
-											)}
-										</div>
-										{promoError && <p className='text-xs text-red-500 font-medium'>{promoError}</p>}
-										{(appliedDiscount > 0 || appliedFreeShipping) && (
-											<p className='text-xs text-deep-tidal-teal-400 font-bold'>
-												Promo applied!
-												{Object.keys(appliedProductDiscounts).length ? ' Product discounts applied.' : appliedDiscount > 0 ? ` ${appliedDiscount}% off eligible products.` : ''}
-												{appliedFreeShipping ? ' Free shipping.' : ''}
-											</p>
+										</svg>
+									</button>
+								)}
+								<div
+									id='checkout-promo-input'
+									hidden={!showPromoInput || Boolean(scheduledPromotion)}
+									className='space-y-2 mt-2 animate-in fade-in slide-in-from-top-2 duration-300'>
+									<div className='flex gap-2'>
+										<input
+											aria-label='Promo code'
+											type='text'
+											value={promoCode}
+											onChange={(e) => setPromoCode(e.target.value)}
+											placeholder='Promo code'
+											disabled={isVerifyingPromo || Boolean(appliedPromoCode)}
+											className='flex-1 bg-white border border-black/10 rounded px-4 py-2 text-sm text-deep-tidal-teal-800 focus:outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal/20 disabled:opacity-50'
+										/>
+										{appliedPromoCode ? (
+											<button
+												type='button'
+												onClick={handleClearPromo}
+												disabled={isVerifyingPromo}
+												className='site-cta cta-secondary cta-compact px-3'>
+												Remove
+											</button>
+										) : (
+											<button
+												type='button'
+												onClick={handleApplyPromo}
+												disabled={isVerifyingPromo || !promoCode.trim()}
+												className='site-cta cta-primary cta-compact'>
+												{isVerifyingPromo ? '...' : 'Apply'}
+											</button>
 										)}
+									</div>
+									{promoError && <p className='text-xs text-red-500 font-medium'>{promoError}</p>}
+									{(appliedDiscount > 0 || appliedFreeShipping) && (
+										<p className='text-xs text-deep-tidal-teal-400 font-bold'>
+											Promo applied!
+											{Object.keys(appliedProductDiscounts).length
+												? ' Product discounts applied.'
+												: appliedDiscount > 0
+													? ` ${appliedDiscount}% off eligible products.`
+													: ''}
+											{appliedFreeShipping ? ' Free shipping.' : ''}
+										</p>
+									)}
 								</div>
 							</div>
 							{/* Subtotal */}
@@ -1396,8 +1520,9 @@ export default function CheckoutClient({ enableCreditCard }: { enableCreditCard:
 								{appliedDiscount > 0 && (
 									<>
 										<div className='flex justify-between text-deep-tidal-teal font-bold'>
-											<span className='checkout-discount-amount text-lg'>
-												{scheduledPromotion ? 'Sitewide discount' : 'Discount'} {Object.keys(appliedProductDiscounts).length ? '(product rates)' : `(${appliedDiscount}%)`}
+											<span className='checkout-discount-amount text-[1rem]'>
+												{scheduledPromotion ? 'Sitewide discount' : 'Discount'}{' '}
+												{Object.keys(appliedProductDiscounts).length ? '(product rates)' : `(${appliedDiscount}%)`}
 											</span>
 											<span className='checkout-discount-amount text-lg'>-${discountAmount.toFixed(2)}</span>
 										</div>

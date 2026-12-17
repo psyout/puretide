@@ -8,7 +8,6 @@ import { Plus, X } from 'lucide-react';
 import { crossSellProducts, type CrossSellProduct } from '@/lib/crossSell';
 import { useCart } from '@/context/CartContext';
 import { hasProductImage } from '@/lib/productImage';
-import { iconMap } from '@/lib/productIcons';
 import ProductImagePlaceholder from './ProductImagePlaceholder';
 import { getSalePrice } from '@/lib/promo';
 
@@ -52,7 +51,7 @@ export default function CrossSellSection({ className = '' }: CrossSellSectionPro
 
 	return (
 		<AnimatePresence>
-			{!shouldHide && (
+			{isVisible && !shouldHide && (
 				<motion.div
 					initial={{ opacity: 0, y: -20, height: 0 }}
 					animate={{ opacity: 1, y: 0, height: 'auto' }}
@@ -127,12 +126,15 @@ export default function CrossSellSection({ className = '' }: CrossSellSectionPro
 											) : null}
 										</div>
 										<button
-							type='button'
+											type='button'
 											onClick={() => handleAddToCart(product)}
 											disabled={addingProductId === product.id}
-							aria-label={`${addingProductId === product.id ? 'Adding' : 'Add'} ${product.name} to cart`}
+											aria-label={`${addingProductId === product.id ? 'Adding' : 'Add'} ${product.name} to cart`}
 											className='site-cta cta-primary cta-compact gap-1 px-3 py-1.5'>
-							<Plus className='w-3 h-3' aria-hidden='true' />
+											<Plus
+												className='w-3 h-3'
+												aria-hidden='true'
+											/>
 											{addingProductId === product.id ? 'Adding...' : 'Add'}
 										</button>
 									</div>
