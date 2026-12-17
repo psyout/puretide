@@ -1,6 +1,11 @@
 import type { Product } from '@/types/product';
 
 export const ORAL_TABLET_SLUGS = ['bpc-157-oral-tablets', 'kpv-oral-tablets', 'slu-322'] as const;
+export const ORAL_TABLET_CARD_IMAGE = '/add-on/oral-tablets.webp';
+
+export function getOralTabletCardImage(selectedProductImage: string, hasFormulaSelector: boolean) {
+	return hasFormulaSelector ? ORAL_TABLET_CARD_IMAGE : selectedProductImage;
+}
 
 export function isOralTabletProduct(product: Product) {
 	return ORAL_TABLET_SLUGS.some((slug) => slug === product.slug);

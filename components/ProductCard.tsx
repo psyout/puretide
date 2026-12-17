@@ -10,7 +10,7 @@ import { useCart } from '@/context/CartContext';
 import { hasProductImage } from '@/lib/productImage';
 import ProductImagePlaceholder from '@/components/ProductImagePlaceholder';
 import { isProductVariantSellable } from '@/lib/productVariant';
-import { getOralTabletFormulaLabel } from '@/lib/oralTabletFamily';
+import { getOralTabletCardImage, getOralTabletFormulaLabel } from '@/lib/oralTabletFamily';
 
 type ProductCardProps = {
 	product: Product;
@@ -37,7 +37,8 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 	const isSoldOut = selectedVariant ? !isProductVariantSellable(selectedVariant) : Number(product.stock) <= 0 || product.status === 'stock-out';
 	const isLowStock = !isSoldOut && Number(selectedVariant?.stock ?? product.stock) < 10;
 	const selectedPrice = selectedVariant?.price ?? product.price;
-	const selectedImage = selectedVariant?.image || product.image;
+	const selectedProductImage = selectedVariant?.image || product.image;
+	const cardImage = getOralTabletCardImage(selectedProductImage, hasFormulaSelector);
 	const productHref = `/product/${product.slug}${selectedVariant ? `?variant=${encodeURIComponent(selectedVariant.key)}` : ''}`;
 	const saleDiscount = automaticPromotion?.discount ?? 0;
 
@@ -48,10 +49,10 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 	}, [product.id, defaultVariant?.key]);
 
 	useEffect(() => {
-		if (!onImageLoaded || hasReportedImageLoaded || hasProductImage(product.image)) return;
+		if (!onImageLoaded || hasReportedImageLoaded || hasProductImage(cardImage)) return;
 		onImageLoaded(product.id);
 		setHasReportedImageLoaded(true);
-	}, [hasReportedImageLoaded, onImageLoaded, product.id, product.image]);
+	}, [cardImage, hasReportedImageLoaded, onImageLoaded, product.id]);
 
 	const reportImageLoaded = () => {
 		if (!onImageLoaded || hasReportedImageLoaded) return;
@@ -68,7 +69,7 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 				price: selectedVariant.price,
 				stock: selectedVariant.stock,
 				mg: selectedVariant.label,
-				image: selectedImage,
+				image: selectedProductImage,
 				subtitle: selectedVariant.subtitle ?? product.subtitle,
 				zohoItemId: selectedVariant.zohoItemId,
 				sku: selectedVariant.sku,
@@ -116,14 +117,14 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 						{isSoldOut ? 'Sold out' : 'Low stock'}
 					</span>
 				)}
-				{hasProductImage(selectedImage) ? (
+				{hasProductImage(cardImage) ? (
 					<div className='relative h-[74%] w-[74%] min-[400px]:h-[64%] min-[400px]:w-[64%] min-[680px]:h-[78%]'>
 						<Image
-							src={selectedImage}
-							alt={product.name}
+							src={cardImage}
+							alt={hasFormulaSelector ? 'Oral Tablets' : product.name}
 							fill
 							sizes='(max-width: 640px) 42vw, (max-width: 1024px) 32vw, 16vw'
-							unoptimized={selectedImage.startsWith('http')}
+							unoptimized={cardImage.startsWith('http')}
 							className='object-contain'
 							onLoad={reportImageLoaded}
 							onError={reportImageLoaded}

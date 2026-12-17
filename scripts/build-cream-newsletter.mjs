@@ -3,22 +3,22 @@ import path from 'node:path';
 
 // Rates verified against the active PUREFIRE promotion on 2026-12-16.
 const products = [
-  ['5-Amino-1MQ', '5-amino', '5-amino.webp', 40, 80, '50 mg'],
-  ['Tirzepatide', 'tirzepatide', 'tirzepatide.webp', 40, 110, '30 mg'],
-  ['Epitalon', 'epitalon', 'v17.webp', 40, 95, '50 mg'],
-  ['Cartalax', 'cartalax', 'cartalax.webp', 40, 70, ''],
-  ['CJC-1295', 'cjc-without-dac', 'v12.webp', 30, 55, '10 mg'],
-  ['Ipamorelin', 'ipamorelin', 'v04.webp', 30, 70, '10 mg'],
-  ['GLOW', 'glow-stack', 'glow-stack.webp', 30, 125, ''],
+	['5-Amino-1MQ', '5-amino', '5-amino.webp', 40, 80, '50 mg'],
+	['Tirzepatide', 'tirzepatide', 'tirzepatide.webp', 40, 110, '30 mg'],
+	['Epitalon', 'epitalon', 'v17.webp', 40, 95, '50 mg'],
+	['Cartalax', 'cartalax', 'cartalax.webp', 40, 70, ''],
+	['CJC-1295', 'cjc-without-dac', 'v12.webp', 30, 55, '10 mg'],
+	['Ipamorelin', 'ipamorelin', 'v04.webp', 30, 70, '10 mg'],
+	['GLOW', 'glow-stack', 'glow-stack.webp', 30, 125, ''],
 ];
 const ink = '#123b46';
 const type = "Matimo,'Trebuchet MS',Arial,sans-serif";
 const cardColors = ['#a9cbd2', '#c8d9d7', '#c4d5c6', '#b5d2dd', '#d5ded7', '#b9d6d2', '#b4d1dc'];
 
 function productCard([name, slug, image, discount, price, size], assets, index, right = false) {
-  const link = `https://puretide.ca/product/${slug}`;
-  const sale = (price * (1 - discount / 100)).toFixed(2);
-  return `<td class="grid-cell" width="50%" valign="top" style="width:50%;padding:0 ${right ? '0' : '8px'} 16px ${right ? '8px' : '0'}">
+	const link = `https://puretide.ca/product/${slug}`;
+	const sale = (price * (1 - discount / 100)).toFixed(2);
+	return `<td class="grid-cell" width="50%" valign="top" style="width:50%;padding:0 ${right ? '0' : '8px'} 16px ${right ? '8px' : '0'}">
     <a href="${link}" aria-label="View ${name}${size ? ` ${size}` : ''}, regular price ${price.toFixed(2)} CAD, PUREFIRE price ${sale} CAD" style="display:block;text-decoration:none">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:separate;border-spacing:0;border-radius:10px;overflow:hidden;background:#315b61">
       <tr><td class="card-visual" height="182" align="center" valign="middle" style="height:182px;background:${cardColors[index]};border-radius:10px 10px 0 0">
@@ -45,10 +45,12 @@ function productCard([name, slug, image, discount, price, size], assets, index, 
 }
 
 function productGrid(assets) {
-  let rows = '';
-  for (let i = 0; i < products.length; i += 2) {
-    const left = productCard(products[i], assets, i);
-    const right = products[i + 1] ? productCard(products[i + 1], assets, i + 1, true) : `<td class="grid-cell" width="50%" valign="top" style="width:50%;padding:0 0 16px 8px">
+	let rows = '';
+	for (let i = 0; i < products.length; i += 2) {
+		const left = productCard(products[i], assets, i);
+		const right = products[i + 1]
+			? productCard(products[i + 1], assets, i + 1, true)
+			: `<td class="grid-cell" width="50%" valign="top" style="width:50%;padding:0 0 16px 8px">
       <a href="https://puretide.ca/#products" aria-label="Explore all Pure Tide products" style="display:block;text-decoration:none">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;background:transparent">
         <tr><td class="card-visual" height="182" align="center" valign="middle" style="height:182px;padding:0 13px;background:transparent">
@@ -66,20 +68,25 @@ function productGrid(assets) {
           <table role="presentation" width="100%" height="40" cellpadding="0" cellspacing="0" style="width:100%;height:40px;background:#f7fbfa;border-radius:4px"><tr><td align="center" valign="middle" style="color:${ink};font-size:11px;font-weight:700;letter-spacing:.4px">SHOP THE COLLECTION</td></tr></table>
         </td></tr>
       </table></a></td>`;
-    rows += `<tr>${left}${right}</tr>`;
-  }
-  return rows;
+		rows += `<tr>${left}${right}</tr>`;
+	}
+	return rows;
 }
 
 function ingredientList(items) {
-  return items.map((item) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse"><tr><td width="20" valign="middle" style="width:20px;padding:6px 0;color:#72a6aa;font-size:13px;line-height:1">●</td><td valign="middle" style="padding:6px 0;color:${ink};font-size:16px;font-weight:600;line-height:1.35">${item}</td></tr></table>`).join('');
+	return items
+		.map(
+			(item) =>
+				`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse"><tr><td width="20" valign="middle" style="width:20px;padding:6px 0;color:#72a6aa;font-size:13px;line-height:1">●</td><td valign="middle" style="padding:6px 0;color:${ink};font-size:16px;font-weight:600;line-height:1.35">${item}</td></tr></table>`,
+		)
+		.join('');
 }
 
 function render(assets, preview) {
-  const footer = preview
-    ? 'Design preview. The sent email will include your business mailing address and unsubscribe link.'
-    : '{{postal_address}}<br><a href="{{unsubscribe_url}}" style="color:#6a8084">Unsubscribe</a>';
-  return `<!doctype html>
+	const footer = preview
+		? 'Design preview. The sent email will include your business mailing address and unsubscribe link.'
+		: '{{postal_address}}<br><a href="{{unsubscribe_url}}" style="color:#6a8084">Unsubscribe</a>';
+	return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PUREFIRE | A new Pure Tide arrival</title>
 <style>
@@ -108,7 +115,7 @@ function render(assets, preview) {
 }
 </style></head>
 <body style="margin:0;padding:0;background:#e8efef;color:${ink};font-family:${type}">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px">A new 50 mL cream, plus a thank-you offer for Pure Tide customers. Use PUREFIRE at checkout.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;font-size:1px">A new 50mg cream, plus a thank-you offer for Pure Tide customers. Use PUREFIRE at checkout.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e8efef"><tr><td align="center" style="padding:26px 10px 38px">
 <table role="presentation" class="shell" width="640" cellpadding="0" cellspacing="0" style="width:640px;max-width:640px;border-collapse:collapse;background:#fff">
 <tr><td class="side" style="padding:15px 36px;background:${ink};color:#dbe8e7;font-size:10px;font-weight:600;letter-spacing:1.5px">ADVANCED PEPTIDE WELLNESS <span style="float:right">EXCLUSIVE FOR OUR CUSTOMERS</span></td></tr>
@@ -127,7 +134,7 @@ function render(assets, preview) {
   <a href="https://puretide.ca/#products" style="display:inline-block;padding:12px 21px;background:#fff;color:${ink};font-size:12px;font-weight:700;letter-spacing:.5px;text-decoration:none">SHOP THE OFFER</a>
 </td></tr>
 <tr><td><table role="presentation" dir="rtl" width="100%" cellpadding="0" cellspacing="0"><tr>
-  <td class="stack" dir="ltr" width="50%" height="320" align="right" valign="top" background="${assets}newsletter/ghk-cu-cream-hero.jpg" role="img" aria-label="Pure Tide GHK-Cu Copper Peptide Cream, 50 mL" style="width:50%;height:320px;background-color:#e9e2dc;background-image:url('${assets}newsletter/ghk-cu-cream-hero.jpg');background-size:cover;background-position:center">
+  <td class="stack" dir="ltr" width="50%" height="320" align="right" valign="top" background="${assets}newsletter/ghk-cu-cream-hero.jpg" role="img" aria-label="Pure Tide GHK-Cu Copper Peptide Cream, 50mg" style="width:50%;height:320px;background-color:#e9e2dc;background-image:url('${assets}newsletter/ghk-cu-cream-hero.jpg');background-size:cover;background-position:center">
     <!--[if gte mso 9]><v:rect xmlns:v="urn:schemas-microsoft-com:vml" fill="true" stroke="false" style="width:320px;height:320px"><v:fill type="frame" src="${assets}newsletter/ghk-cu-cream-hero.jpg" color="#e9e2dc"/><v:textbox inset="0,0,0,0"><![endif]-->
     <table role="presentation" width="100%" height="320" cellpadding="0" cellspacing="0"><tr><td align="right" valign="top" style="padding:16px">
       <table role="presentation" width="60" height="60" cellpadding="0" cellspacing="0" style="width:60px;height:60px;border-radius:50%;background:#ffffff"><tr><td align="center" valign="middle" style="color:${ink};font-size:18px;font-weight:700;line-height:1">25%<span style="display:block;margin-top:2px;font-size:9px;letter-spacing:.5px">OFF</span></td></tr></table>
@@ -135,10 +142,10 @@ function render(assets, preview) {
     <!--[if gte mso 9]></v:textbox></v:rect><![endif]-->
   </td>
   <td class="stack hero-copy" dir="ltr" width="50%" valign="middle" style="width:50%;padding:30px 26px 28px 36px">
-    <p style="margin:0;color:#6b898e;font-size:11px;font-weight:700;letter-spacing:2px">NEW ARRIVAL <span class="cream-mobile-size" style="display:none">50 mL</span></p>
+    <p style="margin:0;color:#6b898e;font-size:11px;font-weight:700;letter-spacing:2px">NEW ARRIVAL <span class="cream-mobile-size" style="display:none">50mg</span></p>
     <h2 style="margin:18px 0 12px;color:${ink};font-size:38px;font-weight:600;letter-spacing:-1.2px;line-height:1.05">GHK-Cu<br class="cream-title-break"> Cream</h2>
     <p class="cream-description" style="margin:0 0 8px;color:#48656a;font-size:15px;font-weight:500;line-height:1.45">Rich texture, smooth finish</p>
-    <p class="cream-size" style="margin:0 0 22px;color:#6b898e;font-size:12px;font-weight:600;letter-spacing:.5px">50 mL</p>
+    <p class="cream-size" style="margin:0 0 22px;color:#6b898e;font-size:12px;font-weight:600;letter-spacing:.5px">50mg</p>
     <a class="cream-cta" href="https://puretide.ca/product/ghk-cu-cream" style="display:inline-block;padding:13px 18px;background:${ink};color:#fff;font-size:12px;font-weight:700;letter-spacing:.6px;text-decoration:none">SHOP THE CREAM</a>
   </td>
 </tr></table></td></tr>
@@ -166,8 +173,8 @@ function render(assets, preview) {
 const root = path.resolve(import.meta.dirname, '..');
 const local = path.join(root, 'outputs/amino-engine/puretide-cream-newsletter-mockup.html');
 const publicPreview = path.join(root, 'public/previews/cream-newsletter.html');
-fs.mkdirSync(path.dirname(local), {recursive:true});
-fs.mkdirSync(path.dirname(publicPreview), {recursive:true});
+fs.mkdirSync(path.dirname(local), { recursive: true });
+fs.mkdirSync(path.dirname(publicPreview), { recursive: true });
 fs.writeFileSync(local, render('../../public/', false));
 fs.writeFileSync(publicPreview, render('https://puretide.ca/', true));
 console.log(`Updated ${local} and ${publicPreview}`);
