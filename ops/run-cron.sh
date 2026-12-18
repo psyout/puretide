@@ -61,6 +61,14 @@ case "$JOB" in
 		/usr/bin/curl --fail --show-error --silent --retry 3 --max-time 180 \
 			-X POST "http://127.0.0.1:3000/api/cron/matomo-orders" -H "x-cron-secret: $CRON_SECRET"
 		;;
+	amino-orders)
+		if [[ -z "${AMINO_ENGINE_SERVER_KEY:-}" || -z "${AMINO_ENGINE_START_AT:-}" ]]; then
+			echo "$(date -Is) $JOB waiting for Amino Engine configuration"
+			exit 0
+		fi
+		/usr/bin/curl --fail --show-error --silent --retry 3 --max-time 180 \
+			-X POST "http://127.0.0.1:3000/api/cron/amino-orders" -H "x-cron-secret: $CRON_SECRET"
+		;;
 	card-payments)
 		/usr/bin/curl --fail --show-error --silent --retry 2 --max-time 180 \
 			-X POST "http://127.0.0.1:3000/api/cron/card-payments" -H "x-cron-secret: $CRON_SECRET"

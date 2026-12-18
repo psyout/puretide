@@ -1,12 +1,13 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect, useRef } from 'react';
 import { Product, CartItem, PromoCode } from '@/types/product';
 import { getDiscountedPrice } from '@/lib/pricing';
 import { getSalePrice } from '@/lib/promo';
 import { useScheduledPromotion } from '@/lib/useScheduledPromotion';
 import { CART_PROMO_STORAGE_KEY } from '@/lib/cartPromo';
 import { trackCart } from '@/lib/matomoCommerce';
+import { trackAminoCart } from '@/lib/aminoBrowser';
 
 export type PaymentMethod = 'etransfer' | 'creditcard';
 
@@ -76,6 +77,8 @@ export function CartProvider({ children, automaticPromotion: automaticPromotionP
 	const [lastAddedItemId, setLastAddedItemId] = useState<string | null>(null);
 	const [paymentMethod, setPaymentMethodState] = useState<PaymentMethod>('etransfer');
 	const [isInitialized, setIsInitialized] = useState(false);
+	const pendingAminoAdd = useRef<string | null>(null);
+	const hadAminoCart = useRef(false);
 	const openCartDrawer = useCallback(() => setIsCartDrawerOpen(true), []);
 	const closeCartDrawer = useCallback(() => setIsCartDrawerOpen(false), []);
 
@@ -120,6 +123,11 @@ export function CartProvider({ children, automaticPromotion: automaticPromotionP
 		if (isInitialized && typeof window !== 'undefined') {
 			localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
 			trackCart(cartItems, getItemPrice);
+			if (cartItems.length > 0 || hadAminoCart.current) {
+				trackAminoCart(cartItems, getItemPrice, pendingAminoAdd.current ?? undefined);
+			}
+			hadAminoCart.current = cartItems.length > 0;
+			pendingAminoAdd.current = null;
 		}
 	// Price is derived from the current promotion, so update Matomo when it changes.
 	// eslint-disable-next-line react-hooks/exhaustive-deps
@@ -135,6 +143,7 @@ export function CartProvider({ children, automaticPromotion: automaticPromotionP
 		const stock = Number(product.stock) || 0;
 		const maxQ = stock > 0 ? Math.min(stock, CART_MAX_QUANTITY) : CART_MAX_QUANTITY;
 		const toAdd = Math.min(Math.max(1, quantity), maxQ);
+		pendingAminoAdd.current = canonicalId;
 		setLastAddedItemId(canonicalId);
 		if (options?.openDrawer !== false) setIsCartDrawerOpen(true);
 		setCartItems((prevItems) => {

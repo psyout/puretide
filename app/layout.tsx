@@ -4,6 +4,7 @@ import './globals.css';
 import { Providers } from './providers';
 import MetaPixel from '@/components/MetaPixel';
 import MatomoTagManager from '@/components/MatomoTagManager';
+import Script from 'next/script';
 import Footer from '@/components/Footer';
 import { getCachedAutomaticSitewidePromo } from '@/lib/sheetCache';
 
@@ -47,6 +48,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 				/>
 			</head>
 			<body className='min-h-screen antialiased'>
+				<Script id='amino-engine-queue' strategy='beforeInteractive' data-cfasync='false'>
+					{"window.ae=window.ae||function(){(window.ae.q=window.ae.q||[]).push(arguments)};"}
+				</Script>
+				<Script
+					src='https://t.mail.puretide.ca/ae.js'
+					strategy='afterInteractive'
+					data-cfasync='false'
+					data-key='ae_pub__gjETQOEvuVNMOdoMKOyrw'
+				/>
 				<a
 					href='#main-content'
 					className='skip-link'>

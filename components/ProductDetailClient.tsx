@@ -112,9 +112,17 @@ export default function ProductDetailClient({
 		}
 		return product;
 	}, [product, currentVariant, hasOralTabletVariantSelector]);
-
 	return (
-		<div className='grid grid-cols-1 gap-y-6'>
+		<div
+			className='grid grid-cols-1 gap-y-6'
+			data-ae-product={JSON.stringify({
+				product_id: String(productForActions.id),
+				name: productForActions.name,
+				url: `https://puretide.ca/product/${productForActions.slug}`,
+				price: Math.round(Number(productForActions.price) * 100),
+				currency: 'CAD',
+				in_stock: Number(productForActions.stock) > 0,
+			})}>
 			<div className='grid grid-cols-1 gap-y-6 md:grid-cols-2 md:items-start md:gap-x-8 lg:gap-x-10'>
 				<div className='flex min-h-[300px] items-center justify-center rounded-2xl bg-gradient-to-br from-eucalyptus-50 via-mineral-white to-deep-tidal-teal/10 p-6 md:sticky md:top-24 md:min-h-[560px] md:self-start md:p-10'>
 					{hasProductImage(displayImage) ? (
