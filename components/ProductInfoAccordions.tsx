@@ -56,7 +56,7 @@ function IngredientList({ value }: { value: string }) {
 				)}
 				<h3
 					id='formula-details-heading'
-					className='mt-3 rounded-lg bg-[#08789f] px-4 py-2.5 text-[1rem] font-bold text-white sm:text-[1rem]'>
+					className='mt-3 rounded-lg bg-[#6EB4CC] px-4 py-2.5 text-[1rem] font-bold text-white sm:text-[1rem]'>
 					Formula details
 				</h3>
 				<div className='mt-3 min-w-0 overflow-hidden'>
@@ -85,7 +85,7 @@ function IngredientList({ value }: { value: string }) {
 				<section aria-labelledby='base-ingredients-heading'>
 					<h3
 						id='base-ingredients-heading'
-						className='rounded-lg bg-[#078b98] px-4 py-2.5 text-[1rem] font-bold text-white sm:text-[1rem]'>
+						className='rounded-lg bg-[#6EB4CC] px-4 py-2.5 text-[1rem] font-bold text-white sm:text-[1rem]'>
 						Base ingredients from reference
 					</h3>
 					<div className='mt-3 grid grid-cols-1 rounded-lg border-deep-tidal-teal/10 px-4 text-sm leading-6 text-deep-tidal-teal-800 sm:grid-cols-2 sm:p-5'>

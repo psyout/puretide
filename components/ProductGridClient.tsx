@@ -195,7 +195,7 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 							className={`grid grid-cols-1 items-start gap-3 transition-opacity duration-300 min-[400px]:grid-cols-2 min-[400px]:gap-5 min-[680px]:grid-cols-3 lg:items-stretch lg:gap-6 xl:grid-cols-4 ${showSkeleton ? 'pointer-events-none absolute inset-0 opacity-0' : 'opacity-100'}`}
 								aria-hidden={showSkeleton}
 								inert={showSkeleton}>
-							{visibleProducts.map((product) => (
+							{visibleProducts.map((product, index) => (
 								<div
 									key={product.id}
 									className='self-start lg:h-full lg:self-stretch'>
@@ -204,6 +204,7 @@ export default function ProductGridClient({ initialItems, stockUnavailable = fal
 										formulaProducts={isOralTabletProduct(product) ? oralTabletProducts : undefined}
 										onImageLoaded={handleImageLoaded}
 										automaticPromotion={automaticPromotion}
+										eagerImage={index < 4}
 									/>
 								</div>
 							))}

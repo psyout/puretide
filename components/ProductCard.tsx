@@ -17,9 +17,10 @@ type ProductCardProps = {
 	formulaProducts?: Product[];
 	onImageLoaded?: (productId: string) => void;
 	automaticPromotion?: PromoCode | null;
+	eagerImage?: boolean;
 };
 
-export default function ProductCard({ product: baseProduct, formulaProducts, onImageLoaded, automaticPromotion }: ProductCardProps) {
+export default function ProductCard({ product: baseProduct, formulaProducts, onImageLoaded, automaticPromotion, eagerImage = false }: ProductCardProps) {
 	const { addToCart } = useCart();
 	const [selectedFormulaSlug, setSelectedFormulaSlug] = useState(baseProduct.slug);
 	const product = formulaProducts?.find((item) => item.slug === selectedFormulaSlug) ?? baseProduct;
@@ -134,6 +135,7 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 							fill
 							sizes='(max-width: 640px) 42vw, (max-width: 1024px) 32vw, 16vw'
 							unoptimized={cardImage.startsWith('http')}
+							loading={eagerImage ? 'eager' : 'lazy'}
 							className='object-contain'
 							onLoad={reportImageLoaded}
 							onError={reportImageLoaded}

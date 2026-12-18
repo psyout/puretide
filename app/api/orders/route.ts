@@ -98,6 +98,17 @@ export async function POST(request: Request) {
 		}
 
 		const rawPayload = (await request.json()) as OrderPayload & { company?: string; idempotencyKey?: string };
+		const checkoutHost = (request.headers.get('host') ?? new URL(request.url).host).toLowerCase();
+		const isLocalCheckout = /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(checkoutHost);
+		const hasLiveOrderNotifications =
+			String(process.env.ENABLE_WRIKE_INTEGRATION ?? '').toLowerCase() === 'true' ||
+			String(process.env.ENABLE_EMAIL_NOTIFICATIONS ?? '').toLowerCase() !== 'false';
+		if (isLocalCheckout && rawPayload.paymentMethod === 'etransfer' && hasLiveOrderNotifications) {
+			return NextResponse.json(
+				{ ok: false, error: 'Place e-Transfer orders on puretide.ca to use the payment and fulfillment workflow.' },
+				{ status: 409 },
+			);
+		}
 
 		const idemKey = getIdempotencyKey(request, rawPayload);
 		if (idemKey) {

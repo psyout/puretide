@@ -118,7 +118,7 @@ export default function HeroClient({ slides }: HeroClientProps) {
 			className={`hero-section relative w-full overflow-hidden ${isProductSlide ? 'h-auto' : 'h-[max(100svh,48rem)] sm:h-[100svh]'}`}>
 			{/* Background image/video slider */}
 			<div
-				className='absolute inset-0 w-full h-full'
+				className='absolute inset-0'
 				aria-hidden='true'>
 				{slides.map((slide, index) => (
 					<div
@@ -126,7 +126,7 @@ export default function HeroClient({ slides }: HeroClientProps) {
 						data-active-slide={index === currentIndex}
 						aria-hidden={index !== currentIndex}
 						inert={index !== currentIndex}
-						className={`absolute inset-0 w-full h-full transition-opacity duration-1000 ${index === currentIndex ? 'opacity-100' : 'opacity-0'}`}>
+						className={`absolute inset-0 transition-opacity duration-1000 ${index === currentIndex ? 'opacity-100' : 'opacity-0'}`}>
 						{index === 1 ? <div className='absolute inset-0 bg-black/15 z-[1]' /> : null}
 						{slide.video ? (
 							<>
@@ -170,7 +170,7 @@ export default function HeroClient({ slides }: HeroClientProps) {
 						) : slide.backgroundImage ? (
 							<>
 								{/* Image slide */}
-								<div className='absolute inset-0 w-full h-full block sm:hidden blur-xs z-0'>
+								<div className='absolute inset-0 block sm:hidden blur-xs z-0'>
 									<Image
 										src={slide.backgroundImage}
 										alt=''
@@ -224,7 +224,7 @@ export default function HeroClient({ slides }: HeroClientProps) {
 							alt=''
 							fill
 							sizes='(min-width: 640px) 50vw, 100vw'
-							preload={currentIndex === 0}
+							loading='eager'
 							className='object-cover object-center'
 						/>
 					</div>
