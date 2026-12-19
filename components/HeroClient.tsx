@@ -214,7 +214,8 @@ export default function HeroClient({ slides }: HeroClientProps) {
 			{/* Text overlay */}
 			{isProductSlide && currentSlide.productImage ? (
 				<div
-					className='relative z-10 grid min-h-[max(100svh,48rem)] grid-rows-[auto_1fr] bg-deep-tidal-teal-700 sm:min-h-[100svh] sm:grid-cols-2 sm:grid-rows-1'
+					key={`hero-content-${currentIndex}`}
+					className='hero-slide-enter relative z-10 grid min-h-[max(100svh,48rem)] grid-rows-[auto_1fr] bg-deep-tidal-teal-700 sm:min-h-[100svh] sm:grid-cols-2 sm:grid-rows-1'
 					style={{ paddingTop: 'var(--site-header-height, 3.75rem)' }}>
 					<div
 						className='relative aspect-[4/3] overflow-hidden bg-muted-sage sm:aspect-auto sm:min-h-[clamp(30rem,75vw,52rem)]'
@@ -245,7 +246,8 @@ export default function HeroClient({ slides }: HeroClientProps) {
 				</div>
 			) : isSaleSlide ? (
 				<div
-					className='hero-content absolute inset-x-0 bottom-0 z-10 flex items-center'
+					key={`hero-content-${currentIndex}`}
+					className='hero-content hero-slide-enter absolute inset-x-0 bottom-0 z-10 flex items-center'
 					style={{ top: 'var(--site-header-height, 3.75rem)' }}>
 					<div className='mx-auto w-full max-w-6xl px-6 py-10 sm:px-8 lg:px-6'>
 						<div className='max-w-[42rem] text-left text-white'>
@@ -282,7 +284,8 @@ export default function HeroClient({ slides }: HeroClientProps) {
 				</div>
 			) : (
 				<div
-					className='hero-content absolute inset-x-0 bottom-0 z-10 flex items-center justify-center'
+					key={`hero-content-${currentIndex}`}
+					className='hero-content hero-slide-enter absolute inset-x-0 bottom-0 z-10 flex items-center justify-center'
 					style={{ top: 'var(--site-header-height, 3.75rem)' }}>
 					<div className='mx-auto flex max-w-6xl flex-col items-center px-6 text-center text-pretty'>
 						<h1 className='sr-only'>Pure Tide Wellness</h1>
