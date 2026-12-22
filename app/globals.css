@@ -48,9 +48,6 @@
 	.hero-slide-enter {
 		animation: none;
 	}
-	.hero-section video {
-		display: none;
-	}
 }
 
 :root {

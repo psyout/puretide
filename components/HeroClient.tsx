@@ -84,10 +84,10 @@ export default function HeroClient({ slides }: HeroClientProps) {
 	useEffect(() => {
 		document.querySelectorAll<HTMLVideoElement>('.hero-section video').forEach((video) => {
 			const active = video.closest('[data-active-slide="true"]');
-			if (isPaused || reduceMotion || !active) video.pause();
-			else void video.play().catch(() => undefined);
+			if (!active) return;
+			void video.play().catch(() => undefined);
 		});
-	}, [currentIndex, isPaused, reduceMotion]);
+	}, [currentIndex]);
 
 	useEffect(() => {
 		if (!currentVideoSrc || currentVideoReady) return;
@@ -140,7 +140,7 @@ export default function HeroClient({ slides }: HeroClientProps) {
 								/>
 								<video
 									aria-hidden='true'
-									autoPlay={index === currentIndex && !isPaused && !reduceMotion}
+							autoPlay={index === currentIndex}
 									muted
 									loop
 									playsInline
@@ -304,16 +304,7 @@ export default function HeroClient({ slides }: HeroClientProps) {
 				</div>
 			)}
 
-			{/* Navigation arrows */}
-			{!reduceMotion && (hasMultipleSlides || Boolean(currentSlide.video)) && (
-				<button
-					type='button'
-					onClick={() => setIsPaused((paused) => !paused)}
-					className={`absolute left-4 z-30 rounded bg-deep-tidal-teal-900 px-3 py-2 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${isProductSlide ? 'top-[calc(var(--site-header-height,3.75rem)+0.75rem)] sm:bottom-4 sm:top-auto' : 'bottom-4'}`}
-					aria-label={isPaused ? 'Play background motion' : 'Pause background motion'}>
-					{isPaused ? 'Play motion' : 'Pause motion'}
-				</button>
-			)}
+			{/* Slide navigation */}
 			{hasMultipleSlides ? (
 				<>
 					<button
