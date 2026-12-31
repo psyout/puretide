@@ -122,7 +122,7 @@ export default function HeroClient({ slides }: HeroClientProps) {
 				aria-hidden='true'>
 				{slides.map((slide, index) => (
 					<div
-						key={slide.productImage || slide.backgroundImage || slide.video?.src}
+						key={`hero-background-${index}`}
 						data-active-slide={index === currentIndex}
 						aria-hidden={index !== currentIndex}
 						inert={index !== currentIndex}
