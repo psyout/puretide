@@ -17,8 +17,8 @@ test('shows Ingredients only when Zoho provides nonblank content', () => {
 	}));
 
 	assert.match(withIngredients, />Ingredients</);
-	assert.match(withIngredients, /<dt[^>]*>GHK-Cu Copper Peptide<\/dt><dd[^>]*>200 mg \/ reported 10%\*<\/dd>/);
-	assert.match(withIngredients, /<dt[^>]*>Vitamin E<\/dt><dd[^>]*>Approx\. 1–1\.45%<\/dd>/);
+	assert.match(withIngredients, /<th[^>]*>GHK-Cu Copper Peptide<\/th><td[^>]*>200 mg \/ reported 10%\*<\/td>/);
+	assert.match(withIngredients, /<th[^>]*>Vitamin E<\/th><td[^>]*>Approx\. 1–1\.45%<\/td>/);
 	assert.doesNotMatch(withoutIngredients, />Ingredients</);
 });
 

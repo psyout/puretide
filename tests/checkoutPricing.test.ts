@@ -6,7 +6,7 @@ import type { PromoCode } from '../types/product';
 
 const item = { id: 'wolverine-stack', price: 60, quantity: 1 };
 
-test('sitewide sale prices an e-transfer order at 25% off before shipping', () => {
+test('sitewide sale prices an e-transfer order at 27% off before shipping', () => {
 	const result = calculateCheckoutPricing({
 		trustedCartItems: [item],
 		promoCodes: [],
@@ -18,13 +18,13 @@ test('sitewide sale prices an e-transfer order at 25% off before shipping', () =
 
 	assert.equal(result.ok, true);
 	if (!result.ok) return;
-	assert.equal(result.appliedPromo?.code, 'SITEWIDE25');
+	assert.equal(result.appliedPromo?.code, 'SITEWIDE27');
 	assert.equal(result.subtotal, 60);
-	assert.equal(result.discountAmount, 15);
-	assert.equal(result.subtotalAfterDiscounts, 45);
+	assert.equal(result.discountAmount, 16.2);
+	assert.equal(result.subtotalAfterDiscounts, 43.8);
 	assert.equal(result.shippingCost, 20);
 	assert.equal(result.cardFee, 0);
-	assert.equal(result.total, 65);
+	assert.equal(result.total, 63.8);
 });
 
 test('sitewide sale computes the credit-card fee from the discounted merchandise subtotal', () => {
@@ -38,9 +38,9 @@ test('sitewide sale computes the credit-card fee from the discounted merchandise
 
 	assert.equal(result.ok, true);
 	if (!result.ok) return;
-	assert.equal(result.discountAmount, 15);
-	assert.equal(result.cardFee, 2.25);
-	assert.equal(result.total, 67.25);
+	assert.equal(result.discountAmount, 16.2);
+	assert.equal(result.cardFee, 2.19);
+	assert.equal(result.total, 65.99);
 });
 
 test('normal promo and quantity behavior returns when the sitewide flag is disabled', () => {

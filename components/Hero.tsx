@@ -12,6 +12,15 @@ function isSaleHeroEnabled() {
 
 const standardSlides = [
 	{
+		backgroundImage: '/newsletter/puretide-new-year-2027-hero.png',
+		variant: 'sale' as const,
+		eyebrow: 'Welcome 2027',
+		title: 'New Year, New You',
+		offer: '27% off site-wide',
+		description: 'Start the new year with 27% off your Pure Tide favourites.',
+		cta: { label: 'Shop products', href: '/#products' },
+	},
+	{
 		backgroundImage: '/hero/hero-2-poster.jpg',
 		video: ENABLE_HERO_VIDEO
 			? {
@@ -34,14 +43,6 @@ const standardSlides = [
 		description: 'A rich, silky face cream with copper peptides and squalane',
 		cta: { label: 'Shop the cream', href: '/product/ghk-cu-cream' },
 	},
-	{
-		backgroundImage: '/hero/hero-1.webp',
-		description: (
-			<>
-				<strong>Quality You Can Verify:</strong> Third-party tested in Canada. GMP-grade standards. COAs for every batch
-			</>
-		),
-	},
 ];
 
 const saleSlides = [
@@ -56,9 +57,9 @@ const saleSlides = [
 			: undefined,
 		variant: 'sale' as const,
 		eyebrow: 'The sale is on',
-		title: 'Cyber Monday',
-		offer: '25% off sitewide',
-		description: 'No code needed. Your 25% discount is applied automatically in your cart for a limited time',
+		title: 'New Year Sale',
+		offer: '27% off sitewide',
+		description: 'No code needed. Your 27% discount is applied automatically in your cart for a limited time',
 		cta: { label: 'Shop the sale', href: '#products' },
 	},
 ];

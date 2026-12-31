@@ -7,7 +7,7 @@ import type { PromoCode } from '@/types/product';
 export default function PromoLinkCapture({ automaticPromotion }: { automaticPromotion?: PromoCode | null }) {
 	useEffect(() => {
 		const code = new URLSearchParams(window.location.search).get('promo')?.trim().toUpperCase();
-		if (code !== 'PUREFIRE' || automaticPromotion) return;
+		if (!code || !['PUREFIRE', 'PURE2027'].includes(code) || automaticPromotion) return;
 
 		let cancelled = false;
 		void fetch('/api/promo/verify', {

@@ -47,23 +47,31 @@ test('one campaign code applies 40%, 30%, and 25% only to selected products', ()
 	assert.equal(getPromoDiscountAmount(promo, cart), 125);
 });
 
-test('SITEWIDE25 reuses a valid active sheet row only while the sale flag is enabled', () => {
+test('SITEWIDE27 reuses a valid active sheet row only while the sale flag is enabled', () => {
 	const promos: PromoCode[] = [
 		{ code: 'SAVE10', discount: 10, active: true },
-		{ code: 'SITEWIDE25', discount: 25, active: true, freeShipping: true },
+		{ code: 'SITEWIDE27', discount: 27, active: true, freeShipping: true },
 	];
-	assert.equal(getAutomaticSitewidePromo(promos, new Date(), true)?.discount, 25);
+	assert.equal(getAutomaticSitewidePromo(promos, new Date(), true)?.discount, 27);
 	assert.equal(getAutomaticSitewidePromo(promos, new Date(), true)?.freeShipping, true);
 	assert.equal(getAutomaticSitewidePromo(promos, new Date(), false), null);
 });
 
 test('enabled sitewide sale does not depend on a promo-sheet row', () => {
 	assert.deepEqual(getAutomaticSitewidePromo([], new Date(), true), {
-		code: 'SITEWIDE25',
-		discount: 25,
+		code: 'SITEWIDE27',
+		discount: 27,
 		active: true,
 		productIds: [],
 	});
+});
+
+test('the previous SITEWIDE25 sheet row cannot change the new sale rate', () => {
+	const promo: PromoCode = { code: 'SITEWIDE25', discount: 25, active: true, freeShipping: true };
+	const selected = getAutomaticSitewidePromo([promo], new Date(), true);
+	assert.equal(selected?.code, 'SITEWIDE27');
+	assert.equal(selected?.discount, 27);
+	assert.equal(selected?.freeShipping, undefined);
 });
 
 test('sale prices are rounded to currency precision', () => {
@@ -72,21 +80,21 @@ test('sale prices are rounded to currency precision', () => {
 });
 
 test('promo date range is inclusive in Vancouver time', () => {
-	const promo: PromoCode = { code: 'SITEWIDE25', discount: 25, active: true, startDate: '2026-10-09', endDate: '2026-10-12' };
+	const promo: PromoCode = { code: 'SITEWIDE27', discount: 27, active: true, startDate: '2026-10-09', endDate: '2026-10-12' };
 	assert.equal(isPromoActive(promo, new Date('2026-10-09T07:00:00.000Z')), true);
 	assert.equal(isPromoActive(promo, new Date('2026-10-13T06:59:59.000Z')), true);
 	assert.equal(isPromoActive(promo, new Date('2026-10-13T07:00:00.000Z')), false);
 });
 
 test('the feature flag keeps the fixed sale active even when an old sheet row is out of schedule', () => {
-	const promo: PromoCode = { code: 'SITEWIDE25', discount: 25, active: true, startDate: '2026-10-10', endDate: '2026-10-12' };
-	assert.equal(getAutomaticSitewidePromo([promo], new Date('2026-10-09T19:00:00.000Z'), true)?.code, 'SITEWIDE25');
-	assert.equal(getAutomaticSitewidePromo([promo], new Date('2026-10-11T19:00:00.000Z'), true)?.code, 'SITEWIDE25');
-	assert.equal(getAutomaticSitewidePromo([promo], new Date('2026-10-14T19:00:00.000Z'), true)?.code, 'SITEWIDE25');
+	const promo: PromoCode = { code: 'SITEWIDE27', discount: 27, active: true, startDate: '2026-10-10', endDate: '2026-10-12' };
+	assert.equal(getAutomaticSitewidePromo([promo], new Date('2026-10-09T19:00:00.000Z'), true)?.code, 'SITEWIDE27');
+	assert.equal(getAutomaticSitewidePromo([promo], new Date('2026-10-11T19:00:00.000Z'), true)?.code, 'SITEWIDE27');
+	assert.equal(getAutomaticSitewidePromo([promo], new Date('2026-10-14T19:00:00.000Z'), true)?.code, 'SITEWIDE27');
 });
 
 test('Google Sheets North American date formatting remains an inclusive date', () => {
-	const promo: PromoCode = { code: 'SITEWIDE25', discount: 25, active: true, startDate: '10/9/2026', endDate: '10/12/2026' };
+	const promo: PromoCode = { code: 'SITEWIDE27', discount: 27, active: true, startDate: '10/9/2026', endDate: '10/12/2026' };
 	assert.equal(isPromoActive(promo, new Date('2026-10-13T06:59:59.000Z')), true);
 	assert.equal(isPromoActive(promo, new Date('2026-10-13T07:00:00.000Z')), false);
 });
@@ -94,17 +102,17 @@ test('Google Sheets North American date formatting remains an inclusive date', (
 test('active sitewide sale overrides quantity pricing and any submitted promo code', () => {
 	const promos: PromoCode[] = [
 		{ code: 'AFFILIATE10', discount: 10, active: true },
-		{ code: 'SITEWIDE25', discount: 25, active: true, startDate: '2026-10-09', endDate: '2026-10-31' },
+		{ code: 'SITEWIDE27', discount: 27, active: true, startDate: '2026-10-09', endDate: '2026-10-31' },
 	];
 	const selected = getPromotionForOrder(promos, 'AFFILIATE10', new Date('2026-10-15T19:00:00.000Z'), true);
-	assert.equal(selected?.code, 'SITEWIDE25');
-	assert.equal(selected?.discount, 25);
+	assert.equal(selected?.code, 'SITEWIDE27');
+	assert.equal(selected?.discount, 27);
 });
 
 test('regular promo selection returns when the sitewide sale flag is disabled', () => {
 	const promos: PromoCode[] = [
 		{ code: 'AFFILIATE10', discount: 10, active: true },
-		{ code: 'SITEWIDE25', discount: 25, active: true, endDate: '2026-10-31' },
+		{ code: 'SITEWIDE27', discount: 27, active: true, endDate: '2026-10-31' },
 	];
 	assert.equal(getPromotionForOrder(promos, 'AFFILIATE10', new Date('2026-11-01T20:00:00.000Z'), false)?.code, 'AFFILIATE10');
 });

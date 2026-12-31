@@ -2,12 +2,12 @@ import type { PromoCode } from '@/types/product';
 
 type PromoCartItem = { id: string | number; price: number; quantity: number };
 
-export const AUTOMATIC_SITEWIDE_PROMO_CODE = 'SITEWIDE25';
-export const AUTOMATIC_SITEWIDE_DISCOUNT = 25;
+export const AUTOMATIC_SITEWIDE_PROMO_CODE = 'SITEWIDE27';
+export const AUTOMATIC_SITEWIDE_DISCOUNT = 27;
 
 export function isAutomaticSitewideSaleEnabled(): boolean {
 	return (
-		String(process.env.SITEWIDE_25_SALE_ENABLED ?? '')
+		String(process.env.SITEWIDE_27_SALE_ENABLED ?? '')
 			.trim()
 			.toLowerCase() === 'true'
 	);
