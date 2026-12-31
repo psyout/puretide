@@ -140,7 +140,7 @@ export default function HeroClient({ slides }: HeroClientProps) {
 								/>
 								<video
 									aria-hidden='true'
-							autoPlay={index === currentIndex}
+									autoPlay={index === currentIndex}
 									muted
 									loop
 									playsInline

@@ -165,7 +165,7 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 							</label>
 							<select
 								id={`card-formula-${baseProduct.id}`}
-								value={isOralTabletVariantProduct ? selectedVariant?.key ?? '' : product.slug}
+								value={isOralTabletVariantProduct ? (selectedVariant?.key ?? '') : product.slug}
 								onChange={(event) => {
 									if (isOralTabletVariantProduct) setSelectedVariantKey(event.target.value);
 									else setSelectedFormulaSlug(event.target.value);
@@ -174,12 +174,16 @@ export default function ProductCard({ product: baseProduct, formulaProducts, onI
 								className='min-h-9 w-full rounded-lg border border-deep-tidal-teal/25 bg-white px-2 py-1.5 text-xs font-semibold text-deep-tidal-teal-800 outline-none focus:border-deep-tidal-teal focus:ring-2 focus:ring-deep-tidal-teal/20 sm:text-sm'>
 								{isOralTabletVariantProduct
 									? variants.map((variant) => (
-											<option key={variant.key} value={variant.key}>
+											<option
+												key={variant.key}
+												value={variant.key}>
 												{getOralTabletFormulaLabel(variant.label)}
 											</option>
 										))
 									: formulaProducts?.map((formula) => (
-											<option key={formula.id} value={formula.slug}>
+											<option
+												key={formula.id}
+												value={formula.slug}>
 												{getOralTabletFormulaLabel(formula.name)}
 											</option>
 										))}
