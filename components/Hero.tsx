@@ -12,7 +12,7 @@ function isSaleHeroEnabled() {
 
 const standardSlides = [
 	{
-		backgroundImage: '/newsletter/puretide-new-year-2027-hero.png',
+		backgroundImage: '/newsletter/puretide-new-year-2027-hero.jpg',
 		variant: 'sale' as const,
 		eyebrow: 'Welcome 2027',
 		title: 'New Year, New You',

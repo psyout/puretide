@@ -51,6 +51,11 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Test
+        run: npm test
+        env:
+          NODE_ENV: test
+
       - name: Build
         run: NODE_OPTIONS="--max-old-space-size=4096" npm run build
         env:
@@ -174,7 +179,7 @@ jobs:
           # preserved across this deployment. Without this, any browser tab
           # or cache still holding HTML from the previous build would 404 on
           # its CSS/JS the moment this deployment replaces .next/static.
-          ssh puretide-deploy "set -euo pipefail; test -d \"${VPS_PATH}\"; test -f \"${VPS_PATH}/.env\"; mkdir -p \"${VPS_PATH}/.deploy/next/static\" \"${VPS_PATH}/.deploy/public\" \"${VPS_PATH}/data\"; command -v npm; command -v pm2; cd \"${VPS_PATH}\"; if [ -d .next/static ]; then rsync -a .next/static/ .deploy/next/static/; fi"
+          ssh puretide-deploy "set -euo pipefail; test -d \"${VPS_PATH}\"; test -f \"${VPS_PATH}/.env\"; mkdir -p \"${VPS_PATH}/.deploy/next/static\" \"${VPS_PATH}/.deploy/public\" \"${VPS_PATH}/data\"; command -v pm2; cd \"${VPS_PATH}\"; if [ -d .next/static ]; then rsync -a .next/static/ .deploy/next/static/; fi"
 
       - name: Sync complete build to VPS staging area
         shell: bash
@@ -191,7 +196,6 @@ jobs:
           rsync -az --delete --exclude='static' -e ssh .next/ "puretide-deploy:${VPS_PATH}/.deploy/next/"
           rsync -az --delete -e ssh public/ "puretide-deploy:${VPS_PATH}/.deploy/public/"
           rsync -az --delete -e ssh ops/ "puretide-deploy:${VPS_PATH}/.deploy/ops/"
-          rsync -az -e ssh package.json package-lock.json "puretide-deploy:${VPS_PATH}/.deploy/"
       - name: Activate build, restart PM2, and health-check
         shell: bash
         run: |
@@ -201,7 +205,7 @@ jobs:
             set -euo pipefail
             cd \"${VPS_PATH}\"
             echo \"Deploying commit ${COMMIT_SHA}\"
-            echo \"Node: \$(node --version)  npm: \$(npm --version)\"
+            echo \"Node: \$(node --version)\"
             test -f .deploy/next/BUILD_ID
             test -f .env
             test -d data
@@ -250,12 +254,34 @@ jobs:
               exit 1
             fi
 
-            rm -rf .deploy/previous-next .deploy/previous-public
+            rollback() {
+              trap - ERR
+              echo 'Rolling back to previous release...'
+              pm2 stop \"${PM2_APP}\" || true
+              if [ -d .deploy/previous-next ]; then
+                rm -rf .next
+                mv .deploy/previous-next .next
+              fi
+              if [ -d .deploy/previous-public ]; then
+                rm -rf public
+                mv .deploy/previous-public public
+              fi
+              if [ -d .deploy/previous-ops ]; then
+                rm -rf ops
+                mv .deploy/previous-ops ops
+                install -m 0644 ops/puretide.cron /etc/cron.d/puretide || true
+              fi
+              HOSTNAME=0.0.0.0 ORDERS_DB_PATH=\"${VPS_PATH}/data/orders.sqlite\" pm2 restart \"${PM2_APP}\" --update-env || true
+              echo 'Rollback complete.'
+            }
+
+            rm -rf .deploy/previous-next .deploy/previous-public .deploy/previous-ops
+            trap rollback ERR
             if [ -d .next ]; then mv .next .deploy/previous-next; fi
             if [ -d public ]; then mv public .deploy/previous-public; fi
+            if [ -d ops ]; then mv ops .deploy/previous-ops; fi
             mv .deploy/next .next
             mv .deploy/public public
-            rm -rf ops
             mv .deploy/ops ops
             chmod 700 ops/run-cron.sh
             install -m 0644 ops/puretide.cron /etc/cron.d/puretide
@@ -279,23 +305,8 @@ jobs:
             cp -R .next/static .next/standalone/.next/static
             cp -R public .next/standalone/public
 
-            cp package.json .deploy/package.json
-            cp package-lock.json .deploy/package-lock.json
-
-            npm ci --omit=dev --no-audit --no-fund
-
             set -a; . ./.env; set +a
             HOSTNAME=0.0.0.0 ORDERS_DB_PATH=\"${VPS_PATH}/data/orders.sqlite\" pm2 restart \"${PM2_APP}\" --update-env
-
-            rollback() {
-              echo 'Rolling back to previous release...'
-              pm2 stop \"${PM2_APP}\" || true
-              rm -rf .next public
-              if [ -d .deploy/previous-next ]; then mv .deploy/previous-next .next; fi
-              if [ -d .deploy/previous-public ]; then mv .deploy/previous-public public; fi
-              HOSTNAME=0.0.0.0 ORDERS_DB_PATH=\"${VPS_PATH}/data/orders.sqlite\" pm2 restart \"${PM2_APP}\" --update-env || true
-              echo 'Rollback complete.'
-            }
 
             HEALTHY=0
             for i in \$(seq 1 30); do
@@ -347,6 +358,7 @@ jobs:
             fi
 
             pm2 save
+            trap - ERR
             echo \"Deployment verified: homepage, CSS assets, and product images returned HTTP 200 for commit ${COMMIT_SHA}.\"
             pm2 describe \"${PM2_APP}\" | sed -n '1,120p'
           "
